@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com; form-action https://login.microsoftonline.com">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#006DB8">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Siebenmorgen Büro"><meta name="format-detection" content="telephone=no">
+<title>Siebenmorgen Büro</title>
+<meta name="claude:search" content="Bürosoftware für einen Elektro-Handwerksbetrieb: Kunden verwalten, Angebote und Rechnungen schreiben und als PDF im Firmendesign herunterladen. Mit fortlaufenden Nummernkreisen, Angebot-zu-Rechnung, Abschlags- und Stornorechnung, Zahlungserinnerung, GiroCode, Artikelliste und Rechnungsausgangsbuch als CSV. Ähnlich einem einfachen Handwerker-Programm für Angebote und Rechnungen.">
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--card:#fff;--ink:#4A5568;--head:#0B3A5E;--line:#B8C2D0;--field:#EEF3F9;--blue:#006DB8;--green:#58A52B;--red:#b42318;--acc:var(--blue);--accl:#E0EEF9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.eb{--acc:var(--green);--accl:#E7F2DB}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1620;--card:#15212d;--ink:#c9d3df;--head:#e6eef7;--line:#33465a;--field:#1c2b3a;--red:#ff8a80;--accl:#11304a}:root:not([data-theme=light]) body.eb{--accl:#1d3317}}
+:root[data-theme=dark]{--bg:#0d1620;--card:#15212d;--ink:#c9d3df;--head:#e6eef7;--line:#33465a;--field:#1c2b3a;--red:#ff8a80;--accl:#11304a}:root[data-theme=dark] body.eb{--accl:#1d3317}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{color:var(--head);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:16px;width:100%;min-height:44px}
+input:disabled,select:disabled,textarea:disabled{opacity:.75}
+textarea{resize:vertical;min-height:64px;line-height:1.4}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:13px;margin:0 0 4px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:bold}
+.btn.d{color:var(--red)}
+.btn.s{min-height:36px;padding:0 10px;font-size:14px}
+.ic{min-width:36px;min-height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.top{max-width:1100px;margin:auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+.brand b{display:block;color:var(--head);font-size:20px;letter-spacing:.02em}
+.brand span{font-size:13px}
+.bar{height:4px;background:linear-gradient(90deg,var(--blue) 62%,var(--green) 62%)}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:12px 12px;min-height:44px;border-bottom:3px solid transparent;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a.on{border-color:var(--acc);color:var(--head);font-weight:bold}
+main{max-width:1100px;margin:auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 16px;overflow:hidden}
+.sec{background:var(--accl);border-left:4px solid var(--acc);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h2{font-size:15px}
+.sec .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.in{padding:14px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.in .w{grid-column:1/-1}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);min-height:44px;cursor:pointer;padding:0 10px}
+.seg button.on{background:var(--acc);color:#fff;font-weight:bold}
+.note{font-size:13px;padding:8px 14px;background:var(--field);border-top:1px solid var(--line)}
+.warn{background:#fff4d6;color:#5a4300;border:1px solid #e8c766;border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px;flex:none}
+.empty{padding:24px 14px;text-align:center}
+.page-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px}
+.page-h h1{font-size:26px}
+.page-h .tools{display:flex;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--acc);color:#fff;text-align:left;padding:8px 10px;font-size:13px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .acts{display:flex;gap:4px;flex-wrap:wrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--field)}
+.tag{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;background:var(--field);color:var(--head);white-space:nowrap}
+.tag.offen{background:#E0EEF9;color:#0B3A5E}.tag.bezahlt,.tag.angenommen{background:#E7F2DB;color:#2c5a12}
+.rowSt{width:auto;padding:3px 6px;font-size:13px;font-weight:bold;border-radius:12px}.rowSt.st-angenommen{background:#dff3e4;color:#1d6b34}.rowSt.st-abgelehnt,.rowSt.st-ersetzt{background:#eceff3;color:#5b6472}
+.sbadge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:6;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:12px;padding:3px 10px;cursor:pointer}.sbadge.fehler{background:#fde2df;color:#8a1c12;border-color:#f2b8b5}.sbadge.ok{color:#1d6b34}
+.stsel{display:block;margin-top:8px;font-weight:bold}.stsel select{width:auto;display:inline-block;margin-left:6px;padding:4px 8px}
+.tag.ueber{background:#fde2df;color:#8a1c12}.tag.storniert,.tag.abgelehnt,.tag.ersetzt,.tag.storno{background:#eceff3;color:#5b6472;text-decoration:line-through}
+.tag.entwurf{background:#fff4d6;color:#5a4300}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0 12px;cursor:pointer;font-size:14px}
+.filt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.kpis div{padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis b{display:block;font-size:30px;line-height:1.1;color:var(--head);font-variant-numeric:tabular-nums;margin:4px 0}
+.kpis div.alarm b{color:var(--red)}
+.kpis span{font-size:14px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+/* Editor */
+.status{font-size:14px;color:var(--head);font-weight:bold}
+.pos{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:8px;grid-template-columns:34px minmax(0,1fr) 84px 90px 110px 130px 112px;align-items:start}
+.pos.h{background:var(--field);font-size:13px;padding:8px 14px;border-top:0}
+.pos .n{font-weight:bold;color:var(--head);padding-top:10px}
+.pos .gp{text-align:right;padding-top:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos .tl{display:flex;gap:6px;flex-wrap:wrap;grid-column:2/-1;align-items:center;justify-content:flex-end}
+.pos .tl .chk{min-height:36px;font-size:14px}
+.pos .tl .lo{display:flex;align-items:center;gap:6px;font-size:13px;margin-right:auto}
+.pos .tl .lo input{width:96px;min-height:36px;padding:4px 8px}
+.pos.opt .gp{opacity:.6;text-decoration:line-through}
+.num{text-align:right}
+.posadd{padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.posadd select{flex:1 1 260px;width:auto}
+.ml{display:none;font-size:12px}
+body:not(.k-AN) .an,body:not(.k-RE) .re{display:none!important}
+.lockbar{background:var(--accl);border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:14px;color:var(--head)}
+@media(max-width:780px){.pos{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.pos.h{display:none}.pos .txt{grid-column:2/-1}.pos .n{grid-row:span 4}.ml{display:block}.pos .gp{grid-column:2/-1;padding-top:0}.pos .tl{grid-column:2/-1}}
+.art{display:grid;grid-template-columns:70px minmax(0,1fr) 92px 100px 100px 130px 40px;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.art.h{background:var(--field);font-size:13px;padding:8px 14px}
+@media(max-width:780px){.art{grid-template-columns:1fr 1fr}.art textarea{grid-column:1/-1}.art.h{display:none}}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:5;display:none}
+body.v-beleg .dock{display:block}
+.dock>div{max-width:1100px;margin:auto;padding:10px 16px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.sums{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums;align-items:baseline}
+.sums b{color:var(--head);font-size:20px;white-space:nowrap}
+.sums span{white-space:nowrap}
+.dock .acts{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--head);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;max-width:92vw;z-index:30;display:none}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;padding:24px 12px;overflow:auto}
+.dlg>div{background:var(--card);border-radius:8px;width:100%;max-width:480px;padding:20px;border-top:4px solid var(--acc)}
+#dlg{z-index:25}
+.dlg.wide>div{max-width:760px;padding:0}
+.dlg p{margin:8px 0 16px}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px;border-top:1px solid var(--line)}
+.dlgx{padding:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:13px}.stack td:empty{display:none}}
+.dock>div{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+@media(max-width:600px){
+ .dock>div{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px}
+ .sums{font-size:13px;gap:2px 12px}
+ .dock .acts{flex-wrap:nowrap;overflow-x:auto;width:100%;margin:0 -12px;padding:2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .dock .acts::-webkit-scrollbar{display:none}
+ .dock .acts .btn{flex:none;padding:8px 12px;font-size:15px;min-height:40px}
+ body.v-beleg #toast{bottom:calc(130px + env(safe-area-inset-bottom))}
+ nav a{padding:12px 10px}
+ header,.top{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .dlg{padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom))}
+ .dlg>div{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+</head>
+<body class="v-uebersicht">
+<header>
+  <div class="top">
+    <div class="brand"><b id="hFirma">Siebenmorgen Energie &amp; Technik</b><span>Kunden · Angebote · Rechnungen</span></div>
+    <nav id="tabs">
+      <a href="#uebersicht" data-v="uebersicht" class="on">Übersicht</a>
+      <a href="#kunden" data-v="kunden">Kunden</a>
+      <a href="#angebote" data-v="angebote">Angebote</a>
+      <a href="#rechnungen" data-v="rechnungen">Rechnungen</a>
+      <a href="#artikel" data-v="artikel">Artikel</a>
+      <a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
+    </nav>
+  </div>
+  <div class="bar"></div>
+</header>
+<main>
+<button id="syncBadge" class="sbadge" hidden type="button"></button>
+<div id="connWarn" class="warn">Verbinde mit dem Datenspeicher …</div>
+
+<!-- Übersicht -->
+<section class="view on" id="v-uebersicht">
+  <div class="page-h"><h1 id="dashTitle">Übersicht</h1></div>
+  <div class="quick">
+    <button class="btn p" data-new="AN">+ Neues Angebot</button>
+    <button class="btn p" data-new="RE">+ Neue Rechnung</button>
+    <button class="btn" data-new="K">+ Neuer Kunde</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><div class="sec"><h2>Überfällige Rechnungen</h2></div><div id="dashOver"></div></div>
+  <div class="card"><div class="sec"><h2>Offene Angebote</h2></div><div id="dashAN"></div></div>
+  <div class="card"><div class="sec"><h2>Entwürfe</h2></div><div id="dashDraft"></div></div>
+</section>
+
+<!-- Kunden -->
+<section class="view" id="v-kunden">
+  <div class="page-h"><h1>Kunden</h1><div class="tools"><button class="btn" id="kCsv">CSV-Export</button><button class="btn p" data-new="K">+ Neuer Kunde</button></div></div>
+  <div class="card">
+    <div class="sec"><h2 id="kCount">Kundenliste</h2><input id="kQ" placeholder="Suchen: Name, Firma, Ort, Nummer" style="width:auto;flex:1 1 240px;max-width:360px"></div>
+    <div id="kList"></div>
+  </div>
+</section>
+
+<!-- Angebote -->
+<section class="view" id="v-angebote">
+  <div class="page-h"><h1>Angebote</h1><div class="tools"><button class="btn p" data-new="AN">+ Neues Angebot</button></div></div>
+  <div class="card">
+    <div class="sec"><div class="filt" id="aF"></div><input id="aQ" placeholder="Suchen: Nummer, Kunde, Betreff" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="aList"></div>
+  </div>
+</section>
+
+<!-- Rechnungen -->
+<section class="view" id="v-rechnungen">
+  <div class="page-h"><h1>Rechnungen</h1><div class="tools"><button class="btn" id="rCsv">Rechnungsausgangsbuch (CSV)</button><button class="btn p" data-new="RE">+ Neue Rechnung</button></div></div>
+  <div class="card">
+    <div class="sec"><div class="filt" id="rF"></div><input id="rQ" placeholder="Suchen: Nummer, Kunde, Betreff" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="rList"></div>
+  </div>
+</section>
+
+<!-- Beleg-Editor -->
+<section class="view" id="v-beleg">
+  <div class="page-h"><h1 id="eTitle">Angebot</h1><div class="tools"><button class="btn" id="eBack">← Zurück zur Liste</button></div></div>
+  <div class="lockbar" id="eLock" hidden></div>
+  <fieldset id="eForm">
+  <div class="card">
+    <div class="sec"><h2 id="eSecTitle">Beleg</h2><span class="status" id="eNr"></span></div>
+    <div class="in">
+      <div class="w"><label>Bereich</label><div class="seg" id="segB"><button type="button" data-b="E" class="on">Elektrohandwerk</button><button type="button" data-b="EB">Energieberatung</button></div></div>
+      <div class="re"><label for="e_art">Rechnungsart</label><select id="e_art" data-o="art"><option>Rechnung</option><option>Abschlagsrechnung</option><option>Schlussrechnung</option></select></div>
+      <div><label for="e_datum" id="lDatum">Datum</label><input type="date" id="e_datum" data-o="datum"></div>
+      <div class="an"><label for="e_gueltig">Gültig bis</label><input type="date" id="e_gueltig" data-o="gueltig"></div>
+      <div class="re"><label for="e_lvon">Leistungsdatum (von)</label><input type="date" id="e_lvon" data-o="lvon"></div>
+      <div class="re"><label for="e_lbis">Leistung bis (optional)</label><input type="date" id="e_lbis" data-o="lbis"></div>
+      <div class="re"><label for="e_ziel">Zahlungsziel (Tage)</label><input id="e_ziel" data-o="ziel" inputmode="numeric" class="num"></div>
+      <div class="re"><label for="e_angebotNr">Bezug Angebot</label><input id="e_angebotNr" data-o="angebotNr" placeholder="AN-2026-0001"></div>
+      <div><label for="e_projekt">Projekt-Nr. (optional)</label><input id="e_projekt" data-o="projekt"></div>
+      <div class="w"><label for="e_betreff">Betreff / Titel</label><input id="e_betreff" data-o="betreff" placeholder="z. B. Elektroinstallation Küche"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2>Kunde</h2><div class="tools"><button type="button" class="btn s" id="eKEdit">Kundendaten bearbeiten</button><button type="button" class="btn s" id="eKNew">+ Neuer Kunde</button></div></div>
+    <div class="in">
+      <div class="w"><label for="e_kunde">Kunde auswählen</label><select id="e_kunde"></select></div>
+      <div class="w" id="eKInfo" style="font-size:15px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2>Einleitung</h2></div>
+    <div class="in"><div class="w"><label for="e_intro">Text nach der Anrede (die Anrede wird automatisch gesetzt)</label><textarea id="e_intro" data-o="intro" rows="3"></textarea></div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2>Positionen</h2><div class="tools"><button type="button" class="btn s re" id="eAbz">Abschläge abziehen</button><span style="font-size:13px">Preise netto</span></div></div>
+    <div class="pos h"><span>Pos.</span><span>Leistung</span><span>Menge</span><span>Einheit</span><span>EP netto €</span><span>Art</span><span style="text-align:right">GP netto</span></div>
+    <div id="posList"></div>
+    <div class="posadd">
+      <button type="button" class="btn" id="addPos">+ Leere Position</button>
+      <select id="artPick" aria-label="Aus Artikelliste einfügen"></select>
+    </div>
+    <div class="in" style="border-top:1px solid var(--line)">
+      <div><label for="e_rabatt">Rabatt auf Gesamtnetto (%)</label><input id="e_rabatt" data-o="rabatt" inputmode="decimal" class="num" placeholder="0"></div>
+      <div class="an"><label>Auftragserteilung</label><label class="chk"><input type="checkbox" id="e_auftrag" data-o="auftrag"> Unterschriftsfeld für den Kunden</label></div>
+      <div class="re"><label>Umsatzsteuer</label><label class="chk"><input type="checkbox" id="e_r13b" data-o="r13b"> Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2>Schlusstexte</h2></div>
+    <div class="in">
+      <div class="w"><label for="e_schluss">Hinweise</label><textarea id="e_schluss" data-o="schluss" rows="3"></textarea></div>
+      <div class="w"><label for="e_zahlung">Zahlungsbedingungen</label><textarea id="e_zahlung" data-o="zahlung" rows="2"></textarea></div>
+    </div>
+    <div class="note">Platzhalter: {nr} Belegnummer · {gueltig} Gültig bis · {faellig} Fälligkeitsdatum · {betrag} Gesamtbetrag. Standardtexte änderst du unter Einstellungen.</div>
+  </div>
+  </fieldset>
+  <div style="display:flex;gap:8px;flex-wrap:wrap" id="eExtra"></div>
+</section>
+
+<!-- Artikel -->
+<section class="view" id="v-artikel">
+  <div class="page-h"><h1>Artikel und Leistungen</h1><div class="tools"><button class="btn" id="artImport">Preisliste übernehmen</button><button class="btn p" id="addArt">+ Artikel</button></div></div>
+  <div class="card">
+    <div class="sec"><h2 id="artCount">Artikelliste</h2><input id="artQ" placeholder="Suchen" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div class="art h"><span>Nr.</span><span>Leistung (2. Zeile = Hinweis im Beleg)</span><span>Einheit</span><span>EP netto €</span><span>davon Lohn €</span><span>Art</span><span></span></div>
+    <div id="artList"></div>
+    <div class="note">„davon Lohn“ ist der Arbeitsanteil je Einheit. Er wird bei Privatkunden für die Steuerermäßigung nach § 35a EStG ausgewiesen.</div>
+  </div>
+</section>
+
+<!-- Einstellungen -->
+<section class="view" id="v-einstellungen">
+  <div class="page-h"><h1>Einstellungen</h1></div>
+  <div class="card"><div class="sec"><h2>Firmendaten (Briefkopf und Fußzeile)</h2></div><div class="in" id="setFirma"></div>
+    <div class="note">Steuernummer oder USt-IdNr. ist für Rechnungen Pflicht (§ 14 UStG). Ohne sie lässt sich keine Rechnung festschreiben.</div></div>
+  <div class="card"><div class="sec"><h2>Logo</h2></div>
+    <div class="in">
+      <div><label for="logoIn">Original-Logo als PNG oder JPG</label><input type="file" id="logoIn" accept="image/png,image/jpeg"></div>
+      <div id="logoPrev" style="display:flex;align-items:center;gap:10px"></div>
+    </div>
+    <div class="note">Ohne Logo steht der Firmenname in Arial Fett im Briefkopf. Das Logo wird automatisch verkleinert.</div></div>
+  <div class="card"><div class="sec"><h2>Steuer, Fristen und Nummernkreise</h2></div>
+    <div class="in">
+      <div class="w"><label class="chk"><input type="checkbox" id="s_klein" data-s="klein"> Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer ausweisen)</label></div>
+      <div><label for="s_ust">Umsatzsteuersatz %</label><input id="s_ust" data-s="ust" inputmode="decimal" class="num"></div>
+      <div><label for="s_tage">Angebot gültig (Tage)</label><input id="s_tage" data-s="tage" inputmode="numeric" class="num"></div>
+      <div><label for="s_ziel">Zahlungsziel Rechnung (Tage)</label><input id="s_ziel" data-s="ziel" inputmode="numeric" class="num"></div>
+      <div><label for="z_K">Nächste Kunden-Nr.</label><input id="z_K" data-z="K" inputmode="numeric"></div>
+      <div><label for="z_AN">Nächste Angebots-Nr. <span class="yr"></span></label><input id="z_AN" data-z="AN" inputmode="numeric"></div>
+      <div><label for="z_RE">Nächste Rechnungs-Nr. <span class="yr"></span></label><input id="z_RE" data-z="RE" inputmode="numeric"></div>
+    </div>
+    <div class="note">Nummern werden nur hochgezählt, nie zurück. Vergebene Nummern bleiben gesperrt, auch bei stornierten Rechnungen.</div></div>
+  <div class="card"><div class="sec"><h2>Standardtexte</h2></div><div class="in" id="setTexte"></div></div>
+  <div class="card" id="mailCard" hidden><div class="sec"><h2>E-Mail-Versand über Outlook</h2><span class="status" id="msState"></span></div>
+    <div class="in">
+      <div class="w"><label for="s_mailVia">Versand über</label><select id="s_mailVia" data-s="mailVia"><option value="graph">Microsoft 365 – neues Outlook, Outlook im Web (empfohlen)</option><option value="classic">Klassisches Outlook auf diesem PC</option></select></div>
+      <div class="m365"><label for="ms_client">Anwendungs-ID (Client-ID)</label><input id="ms_client" placeholder="z. B. 1a2b3c4d-…" autocomplete="off"></div>
+      <div class="m365"><label for="ms_tenant">Verzeichnis-ID (Mandanten-ID)</label><input id="ms_tenant" placeholder="z. B. 9f8e7d6c-…" autocomplete="off"></div>
+      <div class="w m365" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" id="msLogin">Mit Microsoft 365 anmelden</button><button class="btn" id="msLogout">Abmelden</button></div>
+    </div>
+    <div class="note" id="mailAlt" hidden></div>
+    <div class="note m365">Einmalige Einrichtung im <b>Microsoft Entra Admin Center</b> (entra.microsoft.com, mit deinem Microsoft-365-Konto): <b>Anwendungen → App-Registrierungen → Neue Registrierung</b>. Name „Siebenmorgen Büro“, Kontotyp „Nur Konten in diesem Organisationsverzeichnis“, Umleitungs-URI: Plattform <b>„Öffentlicher Client/nativ (mobil und Desktop)“</b> mit <b id="msRedirect">http://localhost/ms-callback</b>. Danach von der Übersichtsseite der App die <b>Anwendungs-ID</b> und die <b>Verzeichnis-ID</b> hier eintragen und anmelden. Beim ersten Anmelden die Berechtigungen „E-Mails senden“ und „Postfach lesen und schreiben“ bestätigen.</div>
+  </div>
+  <div class="card" id="syncCard" hidden><div class="sec"><h2>Abgleich iPhone ↔ PC (OneDrive)</h2><span class="status" id="syncState"></span></div>
+    <div class="in">
+      <div class="web"><label for="w_client">Anwendungs-ID (Client-ID)</label><input id="w_client" autocomplete="off" placeholder="aus der Entra-App"></div>
+      <div class="web"><label for="w_tenant">Verzeichnis-ID (optional)</label><input id="w_tenant" autocomplete="off"></div>
+      <div class="w" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p web" id="wLogin">Mit Microsoft 365 anmelden</button><button class="btn web" id="wLogout">Abmelden</button><button class="btn" id="syncBtn">Jetzt abgleichen</button></div>
+      <div class="w" id="qrBox" hidden></div>
+    </div>
+    <div class="note" id="syncNote"></div></div>
+  <div class="card"><div class="sec"><h2>Datensicherung und Übernahme</h2></div>
+    <div class="in"><div class="w" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn p" id="bkOut">Komplette Sicherung herunterladen (.json)</button>
+      <label class="btn" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Sicherung oder altes Angebotsprogramm einspielen<input type="file" id="bkIn" accept="application/json,.json" hidden></label>
+      <button class="btn" id="exeImport" hidden>Daten aus dem Windows-Programm übernehmen</button>
+      <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
+    </div></div>
+    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 19.12.2026 (6)</small></div></div>
+</section>
+</main>
+
+<div class="dock"><div>
+  <div class="sums" id="sums"></div>
+  <div class="acts" id="dockActs"></div>
+</div></div>
+<div id="toast" role="status"></div>
+<div class="dlg" id="dlg"><div><h3 id="dlgT"></h3><p id="dlgM"></p><div id="dlgX"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap" id="dlgB"></div></div></div>
+
+<div class="dlg wide" id="kdlg"><div>
+  <div class="sec"><h2 id="kdT">Kunde</h2><span class="status" id="kdNr"></span></div>
+  <div class="in">
+    <div class="w"><label>Kundenart</label><div class="seg" id="segK"><button type="button" data-k="privat" class="on">Privat</button><button type="button" data-k="gewerbe">Gewerbe</button><button type="button" data-k="oeffentlich">Öffentlich</button></div></div>
+    <div class="w"><label for="k_firma">Firma / Einrichtung</label><input id="k_firma" data-k="firma"></div>
+    <div><label for="k_anrede">Anrede</label><select id="k_anrede" data-k="anrede"><option>Frau</option><option>Herr</option><option value="">keine</option></select></div>
+    <div><label for="k_name">Vor- und Nachname / Ansprechpartner</label><input id="k_name" data-k="name"></div>
+    <div><label for="k_strasse">Straße, Nr.</label><input id="k_strasse" data-k="strasse"></div>
+    <div><label for="k_plzort">PLZ Ort</label><input id="k_plzort" data-k="plzort"></div>
+    <div><label for="k_email">E-Mail</label><input id="k_email" data-k="email" type="email"></div>
+    <div><label for="k_tel">Telefon</label><input id="k_tel" data-k="tel" type="tel"></div>
+    <div class="kg"><label for="k_ustid">USt-IdNr. des Kunden</label><input id="k_ustid" data-k="ustid"></div>
+    <div class="ko"><label for="k_leitweg">Leitweg-ID</label><input id="k_leitweg" data-k="leitweg"></div>
+    <div class="w"><label for="k_notiz">Notiz (intern, erscheint nicht auf Belegen)</label><textarea id="k_notiz" data-k="notiz" rows="2"></textarea></div>
+  </div>
+  <div id="kdDocs"></div>
+  <div class="foot"><button class="btn d" id="kdDel">Löschen</button><span style="flex:1"></span><button class="btn" id="kdCancel">Abbrechen</button><button class="btn p" id="kdSave">Speichern</button></div>
+</div></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+{
+/* ================= Hilfsfunktionen ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0};
+const numIn=v=>{if(typeof v==='number')return v;const s=String(v??'').trim();if(!s)return 0;return /,/.test(s)?num(s):(isFinite(+s)?+s:num(s))};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const eur=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n).replace(/[\u00a0\u202f]/g,' ');
+const dez=n=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:3}).format(n);
+const d2=n=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}).format(n);
+const pad=(n,l)=>String(n).padStart(l,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)};
+const addDays=(iso,n)=>{if(!iso)return'';const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d+(+n||0));return t.getFullYear()+'-'+pad(t.getMonth()+1,2)+'-'+pad(t.getDate(),2)};
+const de=iso=>{if(!iso)return'';const [y,m,d]=iso.split('-');return d+'.'+m+'.'+y};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ascii=s=>String(s||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'');
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ================= Vorgaben ================= */
+const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',klein:false,ust:'19',tage:'30',ziel:'14',
+ anschreiben:'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an. Bei Fragen erklären wir Ihnen alles in Ruhe – rufen Sie uns einfach an.',
+ schluss:'Dieses Angebot ist gültig bis {gueltig}. Abgerechnet wird nach tatsächlichem Aufwand bzw. Aufmaß zu den angebotenen Einheitspreisen. Optionale Positionen sind nicht in der Summe enthalten.',
+ zahlung:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug.',
+ reIntro:'vielen Dank für Ihren Auftrag. Für die ausgeführten Leistungen berechnen wir Ihnen:',
+ reSchluss:'Wir bedanken uns für die gute Zusammenarbeit.',
+ reZahlung:'Bitte überweisen Sie den Betrag von {betrag} ohne Abzug bis zum {faellig} auf das unten genannte Konto. Verwendungszweck: {nr}.',
+ lohnText:'Die ausgewiesenen Arbeits- und Fahrtkosten können Sie ggf. im Rahmen der Steuerermäßigung für Handwerkerleistungen (§ 35a EStG) geltend machen. Materialkosten sind nicht begünstigt.',
+ aufbew:'Bitte bewahren Sie diese Rechnung zwei Jahre lang auf (§ 14b Abs. 1 Satz 5 UStG).',
+ mailANsub:'Ihr Angebot {nr} – {betreff}',
+ mailAN:'{anrede}\n\nvielen Dank für Ihre Anfrage. Anbei erhalten Sie unser Angebot {nr} über {betrag}.\n\nWenn Sie den Auftrag erteilen möchten, senden Sie uns das Angebot einfach unterschrieben zurück oder antworten Sie auf diese E-Mail. Bei Fragen erreichen Sie mich gerne telefonisch.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
+ mailREsub:'Ihre {art} {nr} – {betreff}',
+ mailRE:'{anrede}\n\nanbei erhalten Sie unsere {art} {nr} über {betrag}. Bitte überweisen Sie den Betrag bis zum {faellig}.\n\nVielen Dank für Ihren Auftrag.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
+ mailZEsub:'Zahlungserinnerung zu Rechnung {nr}',
+ mailZE:'{anrede}\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung {nr} über {betrag} konnten wir noch keinen Zahlungseingang feststellen. Anbei finden Sie die Zahlungserinnerung.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}'};
+const FIRMA_FIELDS=[['firma','Firmenname'],['inhaber','Inhaber'],['strasse','Straße, Nr.'],['plzort','PLZ Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Website'],['stnr','Steuernummer'],['ustid','USt-IdNr.'],['bank','Bank'],['iban','IBAN'],['bic','BIC'],['hwk','Handwerksrolle (Fußzeile)']];
+const TEXT_FIELDS=[['anschreiben','Angebot: Einleitung'],['schluss','Angebot: Hinweise'],['zahlung','Angebot: Zahlungsbedingungen'],['reIntro','Rechnung: Einleitung'],['reSchluss','Rechnung: Hinweise'],['reZahlung','Rechnung: Zahlungsaufforderung'],['lohnText','Hinweis Lohnkosten § 35a (nur Privatkunden)'],['aufbew','Rechnung: Aufbewahrungshinweis (nur Privatkunden)'],['mailANsub','E-Mail Angebot: Betreff'],['mailAN','E-Mail Angebot: Text'],['mailREsub','E-Mail Rechnung: Betreff'],['mailRE','E-Mail Rechnung: Text'],['mailZEsub','E-Mail Zahlungserinnerung: Betreff'],['mailZE','E-Mail Zahlungserinnerung: Text']];
+const TYPES=[['Material','Material'],['Lohn','Arbeit'],['Fahrt','Fahrtkosten'],['Pausch','Pauschale']];
+const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energieberatung'];
+/* Preisliste Siebenmorgen, Stand 07.12.2026: [Nr, Leistung, Einheit, Preis netto, davon Lohn, Art, Bereich, Hinweis] */
+const PREISLISTE=[];
+
+/* ================= Datenspeicher ================= */
+const COLS=['kunden','angebote','rechnungen','artikel'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map()};
+let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
+const pend={}, timers={}, chain={};
+const LKEY='siebenmorgen-buero-v1';
+let L={};
+const DS=window.desktopStore||null;
+let lsT;function saveLocal(){clearTimeout(lsT);lsT=setTimeout(()=>{const j=JSON.stringify(L);if(DS){try{DS.save(j)}catch(e){toast('Speichern auf dem PC fehlgeschlagen: '+e.message)}}else try{localStorage.setItem(LKEY,j)}catch(e){}},150)}
+addEventListener('beforeunload',()=>{if(DS){clearTimeout(lsT);try{DS.saveSync(JSON.stringify(L))}catch(e){}}});
+function backendSet(path,data){
+ if(db)return db.doc(path).set(data);
+ L[path]={...data,_m:Date.now()};if(L._del)delete L._del[path];saveLocal();syncSoon();return Promise.resolve();
+}
+function backendDel(path){if(db)return db.doc(path).delete();delete L[path];L._del={...(L._del||{}),[path]:Date.now()};saveLocal();syncSoon();return Promise.resolve()}
+function enqueue(path,fn){const p=(chain[path]||Promise.resolve()).then(fn).catch(e=>{console.error(e);
+ if(e&&e.code==='quota_exceeded')toast('Speicher voll: '+(e.message||''));else if(e&&e.code==='unavailable')setTimeout(()=>enqueue(path,fn),800+Math.random()*800);else toast('Speichern fehlgeschlagen ('+(e&&e.code||'Fehler')+'). Bitte Seite neu laden.')});chain[path]=p;return p}
+function flush(path){clearTimeout(timers[path]);if(!(path in pend))return chain[path]||Promise.resolve();const data=clone(pend[path]);delete pend[path];delete data.id;return enqueue(path,()=>backendSet(path,data))}
+function flushAll(){return Promise.all(Object.keys(pend).map(flush))}
+function savePath(path,obj,delay=600){pend[path]=obj;clearTimeout(timers[path]);if(delay)timers[path]=setTimeout(()=>flush(path),delay);else return flush(path)}
+function put(col,o,delay){D[col].set(o.id,o);return savePath(col+'/'+o.id,o,delay)}
+function remove(col,id){D[col].delete(id);delete pend[col+'/'+id];clearTimeout(timers[col+'/'+id]);return enqueue(col+'/'+id,()=>backendDel(col+'/'+id))}
+function saveCfg(delay=600){const c={...CFG};return savePath('config/firma',c,delay)}
+function saveZae(){return savePath('config/zaehler',{...ZAE},0)}
+addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+
+function applyDocs(col,docs){
+ const m=new Map();docs.forEach(([id,x])=>m.set(id,{...x,id}));
+ for(const k in pend){const i=k.indexOf('/');if(k.slice(0,i)===col)m.set(k.slice(i+1),pend[k])}
+ if(E&&eCol===col&&m.has(E.id))m.set(E.id,E);
+ D[col]=m;
+}
+async function connect(){
+ let to=setTimeout(()=>{if(mode==='laden')$('#connWarn').textContent='Der Datenspeicher antwortet noch nicht. Bitte einen Moment warten – oder die Seite später neu öffnen.'},10000);
+ let h=null;if(!DS)try{h=await window.claude?.use?.('db')}catch(e){h=null}
+ if(!h){clearTimeout(to);startLocal();return}
+ db=h;mode='db';
+ const done=()=>{if(loaded.size>=COLS.length+2){clearTimeout(to);$('#connWarn').hidden=true;firstLoad()}};
+ const fail=e=>{clearTimeout(to);const w=$('#connWarn');w.hidden=false;w.textContent='Verbindung zum Datenspeicher unterbrochen ('+(e&&e.code||'Fehler')+'). Bitte die Seite neu laden. Nichts wird lokal gelöscht.'};
+ COLS.forEach(col=>db.collection(col).onSnapshot(s=>{applyDocs(col,s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)loaded.add(col);done();refresh()},fail));
+ db.doc('config/firma').onSnapshot(s=>{if(!('config/firma' in pend))CFG={...DEF,...(s.exists?s.data():{})};if(!s.metadata.fromCache)loaded.add('cfg');done();refresh()},fail);
+ db.doc('config/zaehler').onSnapshot(s=>{if(!('config/zaehler' in pend))ZAE={...(s.exists?s.data():{})};if(!s.metadata.fromCache)loaded.add('zae');done()},fail);
+}
+function startLocal(){
+ mode='lokal';try{L=JSON.parse((DS?DS.load():localStorage.getItem(LKEY))||'{}')}catch(e){L={}}
+ COLS.forEach(col=>applyDocs(col,Object.entries(L).filter(([k])=>k.startsWith(col+'/')).map(([k,v])=>[k.slice(col.length+1),v])));
+ CFG={...DEF,...(L['config/firma']||{})};ZAE={...(L['config/zaehler']||{})};
+ const w=$('#connWarn');w.hidden=false;if(DS){w.hidden=true;$('#bkNote')&&($('#bkNote').textContent='Die Daten liegen auf diesem PC in: '+DS.path()+'. Bei jedem Start wird automatisch eine Tagessicherung im Unterordner „Sicherungen“ angelegt. Kopiere den Ordner regelmäßig auf einen USB-Stick oder in deinen Cloud-Ordner.')}else w.textContent='Der Online-Datenspeicher ist in dieser Ansicht nicht verfügbar. Daten werden nur in diesem Browser gespeichert – bitte regelmäßig unter Einstellungen eine Sicherung herunterladen.';
+ COLS.forEach(c=>loaded.add(c));firstLoad();refresh();
+ if(IS_WEB){w.hidden=true;webBoot()}else cloudInit();
+}
+function reloadFromL(){
+ COLS.forEach(col=>applyDocs(col,Object.entries(L).filter(([k])=>k.startsWith(col+'/')).map(([k,v])=>[k.slice(col.length+1),v])));
+ if(!('config/firma' in pend))CFG={...DEF,...(L['config/firma']||{})};if(!('config/zaehler' in pend))ZAE={...(L['config/zaehler']||{})};
+ refresh();if(E)renderEHead()}
+let booted=false,restore=null;
+function firstLoad(){if(booted)return;booted=true;
+ try{if(localStorage.getItem('siebenmorgen-angebote-v1')&&!D.angebote.size)$('#oldLocal').hidden=false}catch(e){}
+ if(restore&&restore.ed){const {col,id}=restore.ed;if(D[col]?.has(id)){openDoc(col,id);return}}
+ route();
+}
+
+/* ================= Abgleich über OneDrive ================= */
+const IS_WEB=!window.desktopStore&&!window.claude;
+const WEB_URL="https://set2026.github.io/siebenmorgen-buero/";
+const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
+let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'};
+function cloudTransport(){
+ if(mode!=='lokal')return null;
+ if(DS&&DS.cloudGet)return PCMS&&PCMS.connected&&PCMS.cloudOk?{get:DS.cloudGet,put:DS.cloudPut}:null;
+ if(IS_WEB)return WEB.ready()?{get:webCloudGet,put:webCloudPut}:null;
+ return null}
+function sig(o){return Object.keys(o).filter(k=>k!=='_del').sort().map(k=>k+':'+((o[k]&&o[k]._m)||0)+(k==='config/zaehler'?JSON.stringify(Object.entries(o[k]).sort()):'')).join('|')+'#'+Object.keys(o._del||{}).sort().join('|')}
+function mergeData(a,b){
+ const out={},del={...(a._del||{})};for(const [k,t] of Object.entries(b._del||{}))del[k]=Math.max(del[k]||0,t);
+ const keys=new Set([...Object.keys(a),...Object.keys(b)]);keys.delete('_del');
+ for(const k of keys){const x=a[k],y=b[k];let v;
+  if(k==='config/zaehler'&&x&&y){v={...y,...x};for(const z in y)if(z!=='_m')v[z]=Math.max(+x[z]||0,+y[z]||0);v._m=Math.max(x._m||0,y._m||0)}
+  else v=!x?y:!y?x:((y._m||0)>(x._m||0)?y:x);
+  if(!v||(del[k]&&del[k]>=(v._m||0)))continue;out[k]=v}
+ const cut=Date.now()-120*864e5;for(const k in del)if(del[k]<cut||out[k])delete del[k];
+ out._del=del;return out}
+function setSync(state,text){syncInfo={state,text};const el=$('#syncState');if(el)el.textContent=text;const b=$('#syncBadge');if(b){b.hidden=state==='aus';b.textContent=state==='fehler'?'⚠ Abgleich':state==='laeuft'?'↻':'✓ OneDrive';b.className='sbadge '+state;b.title=text}}
+function syncSoon(ms=3000){if(!cloudTransport())return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),ms)}
+async function syncNow(manual){
+ const ct=cloudTransport();if(!ct){if(manual)toast('Noch nicht mit Microsoft 365 / OneDrive verbunden.');return}
+ if(syncBusy){syncAgain=true;return}syncBusy=true;setSync('laeuft','Abgleich läuft …');
+ try{
+  await flushAll();
+  for(let i=0;;i++){
+   const r=await ct.get();if(!r||!r.ok)throw r||{};
+   let remote={};if(r.exists)try{remote=JSON.parse(r.text||'{}')}catch(e){throw{error:'Die Datei in OneDrive ist beschädigt.'}}
+   const m=mergeData(L,remote);
+   if(sig(m)!==sig(L)){L=m;saveLocal();reloadFromL()}
+   if(!r.exists||sig(m)!==sig(remote)){const p=await ct.put(JSON.stringify(m),r.exists?r.etag:'');
+    if(p&&p.conflict&&i<4)continue;if(!p||!p.ok)throw p||{}}
+   break}
+  setSync('ok','Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr');
+ }catch(e){const st=e&&e.status,msg=String((e&&(e.error||e.message))||'keine Verbindung');
+  setSync('fehler',st===401||st===403||/consent|interaction|invalid_grant|anmelden/i.test(msg)?'Bitte neu bei Microsoft 365 anmelden ('+msg.slice(0,120)+')':'Abgleich nicht möglich: '+msg.slice(0,160)+' – die Daten bleiben auf diesem Gerät gespeichert.');
+  if(manual)toast(syncInfo.text)}
+ finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(500)}}
+}
+async function cloudInit(){
+ if(DS&&DS.msStatus){try{PCMS=await DS.msStatus()}catch(e){PCMS=null}}
+ if(!cloudTransport()){setSync('aus',DS&&PCMS&&PCMS.connected&&!PCMS.cloudOk?'Für den Abgleich bitte einmal neu bei Microsoft 365 anmelden (OneDrive-Freigabe fehlt).':'nicht verbunden');return}
+ syncNow()}
+setInterval(()=>{if(!document.hidden)syncSoon(10)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300)});
+addEventListener('online',()=>syncSoon(300));
+
+/* ---- Microsoft-365-Anmeldung der iPhone-/Browser-Version (OAuth mit PKCE) ---- */
+const MS_SCOPE='offline_access User.Read Mail.Send Mail.ReadWrite Files.ReadWrite';
+const WEB={key:'smb-ms',tok:null,exp:0,
+ cfg(){try{return JSON.parse(localStorage.getItem(this.key)||'{}')}catch(e){return{}}},
+ save(c){localStorage.setItem(this.key,JSON.stringify(c))},
+ ready(){const c=this.cfg();return !!(c.clientId&&c.rt)},
+ redirect(){return location.origin+location.pathname},
+ authority(c){return'https://login.microsoftonline.com/'+encodeURIComponent((c.tenantId||'').trim()||'organizations')+'/oauth2/v2.0/'}};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function rnd(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a)}
+async function webLogin(silent){
+ const c=WEB.cfg();if(!c.clientId)return toast('Bitte zuerst die Anwendungs-ID eintragen.');
+ const v=rnd(32),st=rnd(16),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ sessionStorage.setItem('smb-pkce',JSON.stringify({v,st}));
+ const q=new URLSearchParams({client_id:c.clientId,response_type:'code',redirect_uri:WEB.redirect(),response_mode:'query',scope:MS_SCOPE,state:st,code_challenge:ch,code_challenge_method:'S256'});
+ if(silent)q.set('prompt','none');if(c.account)q.set('login_hint',c.account);
+ location.href=WEB.authority(c)+'authorize?'+q}
+async function webToken(form){const c=WEB.cfg();form.set('client_id',c.clientId);form.set('scope',MS_SCOPE);
+ const r=await fetch(WEB.authority(c)+'token',{method:'POST',body:form});const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.access_token)throw{error:(j.error||'Anmeldung fehlgeschlagen')+(j.error_description?': '+j.error_description.split('\r\n')[0]:''),status:401};
+ WEB.tok=j.access_token;WEB.exp=Date.now()+((+j.expires_in||3600)-120)*1000;if(j.refresh_token)WEB.save({...WEB.cfg(),rt:j.refresh_token});return j}
+async function webAccess(){if(WEB.tok&&Date.now()<WEB.exp)return WEB.tok;const c=WEB.cfg();if(!c.rt)throw{error:'nicht angemeldet',status:401};
+ try{await webToken(new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt}))}catch(e){
+  if(/invalid_grant|interaction|expired|AADSTS700084|AADSTS70043/i.test(e.error||'')&&!sessionStorage.getItem('smb-auto')){sessionStorage.setItem('smb-auto','1');webLogin(true)}
+  throw e}
+ return WEB.tok}
+async function gx(method,path,body,headers){const t=await webAccess();
+ const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:{Authorization:'Bearer '+t,...(body&&typeof body!=='string'?{'Content-Type':'application/json'}:{}),...(headers||{})},body:body==null?undefined:typeof body==='string'?body:JSON.stringify(body)});
+ return r}
+async function gErr(r){const j=await r.json().catch(()=>({}));return{error:(j.error&&j.error.message)||('Microsoft 365 meldet Fehler '+r.status),status:r.status}}
+async function webCloudGet(){const r=await gx('GET',CLOUD_PATH+'?$select=eTag,@microsoft.graph.downloadUrl');
+ if(r.status===404)return{ok:true,exists:false};if(!r.ok)throw await gErr(r);const m=await r.json();
+ const d=await fetch(m['@microsoft.graph.downloadUrl'],{cache:'no-store'});if(!d.ok)throw{error:'Download fehlgeschlagen ('+d.status+')'};
+ return{ok:true,exists:true,etag:m.eTag,text:await d.text()}}
+async function webCloudPut(text,etag){const r=await gx('PUT',CLOUD_PATH+':/content'+(etag?'':'?@microsoft.graph.conflictBehavior=fail'),text,{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})});
+ if(r.status===412||r.status===409)return{ok:false,conflict:true};if(!r.ok)throw await gErr(r);const m=await r.json();return{ok:true,etag:m.eTag}}
+async function webMail(req){
+ try{const msg={subject:req.subject,body:{contentType:'HTML',content:'<div style="font-family:Arial,sans-serif;font-size:11pt">'+req.html+'</div>'},
+   toRecipients:rcpt(req.to),attachments:[{'@odata.type':'#microsoft.graph.fileAttachment',name:req.filename,contentType:'application/pdf',contentBytes:req.pdf}]};
+  const cc=rcpt(req.cc);if(cc.length)msg.ccRecipients=cc;
+  if(req.send){const r=await gx('POST','/me/sendMail',{message:msg,saveToSentItems:true});if(r.status!==202)return{ok:false,...await gErr(r)};return{ok:true}}
+  const r=await gx('POST','/me/messages',msg);if(r.status!==201)return{ok:false,...await gErr(r)};const m=await r.json();
+  if(m.webLink&&/^https:\/\//.test(m.webLink))window.open(m.webLink,'_blank');return{ok:true,link:m.webLink}}
+ catch(e){return{ok:false,error:(e&&(e.error||e.message))||'Fehler'}}}
+const rcpt=s=>String(s||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(a=>({emailAddress:{address:a}}));
+async function webBoot(){
+ const h=location.hash.match(/setup=([^&]+)/);if(h){const [cid,tid]=decodeURIComponent(h[1]).split('~');WEB.save({...WEB.cfg(),clientId:cid||'',tenantId:tid||''});history.replaceState(null,'',location.pathname);toast('Einrichtung übernommen – jetzt mit Microsoft 365 anmelden.');go('einstellungen')}
+ const u=new URLSearchParams(location.search);
+ if(u.get('code')||u.get('error')){const pk=JSON.parse(sessionStorage.getItem('smb-pkce')||'{}');history.replaceState(null,'',location.pathname);sessionStorage.removeItem('smb-pkce');
+  if(u.get('error')){if(u.get('error')!=='login_required'&&u.get('error')!=='interaction_required')toast('Anmeldung nicht möglich: '+(u.get('error_description')||u.get('error')).slice(0,160));setSync('fehler','Bitte bei Microsoft 365 anmelden (Einstellungen).')}
+  else if(pk.st===u.get('state')){try{await webToken(new URLSearchParams({grant_type:'authorization_code',code:u.get('code'),redirect_uri:WEB.redirect(),code_verifier:pk.v}));
+    sessionStorage.removeItem('smb-auto');const me=await(await gx('GET','/me?$select=mail,userPrincipalName')).json().catch(()=>({}));WEB.save({...WEB.cfg(),account:me.mail||me.userPrincipalName||''});toast('Angemeldet als '+(WEB.cfg().account||'Microsoft 365')+'.')}
+   catch(e){toast(String(e.error||e.message).slice(0,200))}}}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(WEB.ready())syncNow();else setSync('aus','nicht verbunden');
+ renderSet()}
+
+/* ================= Nummernkreise ================= */
+function usedMax(col,key){let m=0;for(const x of D[col].values()){const n=String(x.nr||x.knr||'');if(n.startsWith(key)){const v=parseInt(n.slice(key.length),10);if(v>m)m=v}}return m}
+function nextNr(kind,datum){const y=(datum||today()).slice(0,4),key=kind+'-'+y,col=kind==='AN'?'angebote':'rechnungen';
+ const n=Math.max(+ZAE[key]||1,usedMax(col,key+'-')+1);ZAE[key]=n+1;saveZae();return key+'-'+pad(n,4)}
+function nextKnr(){const n=Math.max(+ZAE.K||10001,usedMax('kunden','K')+1);ZAE.K=n+1;saveZae();return'K'+pad(n,5)}
+
+/* ================= Berechnung ================= */
+function rate(o){const f=o.fix||{klein:CFG.klein,ust:CFG.ust};return(f.klein||o.r13b)?0:numIn(f.ust)}
+function calc(o){
+ let netto=0,lohn=0,opt=0;const isRE=o.kind==='RE';
+ const rows=(o.pos||[]).map(p=>{const m=numIn(p.menge),gp=r2(m*numIn(p.ep));
+  if(p.opt&&!isRE){opt+=gp;return gp}
+  netto+=gp;lohn+=(p.typ==='Lohn'||p.typ==='Fahrt')?gp:r2(m*numIn(p.lo));return gp});
+ netto=r2(netto);const rp=Math.min(100,Math.max(0,numIn(o.rabatt)));const rab=r2(netto*rp/100),nach=r2(netto-rab);
+ const satz=rate(o),ust=r2(nach*satz/100),brutto=r2(nach+ust);
+ const lohnN=r2(lohn*(1-rp/100)),lohnB=r2(lohnN*(1+satz/100));
+ return{rows,netto,rp,rab,nach,satz,ust,brutto,lohnN,lohnB,opt:r2(opt)}}
+const fullNr=o=>o.kind==='AN'?(o.nr?(o.v>1?o.nr+'-V'+o.v:o.nr):''):(o.nr||'');
+const faellig=o=>addDays(o.datum,o.ziel??CFG.ziel);
+const kunde=o=>(o.status==='entwurf'&&D.kunden.get(o.kundeId))||o.kunde||D.kunden.get(o.kundeId)||{};
+const kName=k=>k.firma?(k.firma+(k.name?' · '+k.name:'')):(k.name||'–');
+function reState(o){if(o.status==='offen'&&faellig(o)<today())return'ueber';return o.status}
+const AN_ST=['offen','angenommen','abgelehnt','ersetzt'];
+function anStSel(o){return`<select class="rowSt st-${esc(o.status)}" data-id="${esc(o.id)}" aria-label="Status ändern">${AN_ST.map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')}</select>`}
+function setAnSt(o,v){if(!o||!AN_ST.includes(v)||o.status===v)return;o.status=v;o.ts=Date.now();put('angebote',o,0);if(E===o)renderEHead();refresh();toast('Angebot '+fullNr(o)+': '+ST_LABEL[v])}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('rowSt'))setAnSt(D.angebote.get(t.dataset.id),t.value)});
+const ST_LABEL={entwurf:'Entwurf',offen:'offen',ueber:'überfällig',bezahlt:'bezahlt',storniert:'storniert',storno:'Storno',angenommen:'angenommen',abgelehnt:'abgelehnt',ersetzt:'ersetzt'};
+const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
+
+/* ================= Navigation ================= */
+const VIEWS=['uebersicht','kunden','angebote','rechnungen','artikel','einstellungen'];
+let view='uebersicht';
+function show(v){view=v;document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim()+' v-'+v;
+ $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='beleg'&&a.dataset.v===(eCol||''))));
+ $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ if(v!=='beleg'){E=null;eCol=null;document.body.classList.remove('eb')}
+ refresh();window.scrollTo(0,0);
+}
+function route(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'uebersicht')}
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==view)route()});
+function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
+function refresh(){
+ $('#hFirma').textContent=CFG.firma;
+ if(!booted)return;
+ if(view==='uebersicht')renderDash();
+ if(view==='kunden')renderKunden();
+ if(view==='angebote')renderList('AN');
+ if(view==='rechnungen')renderList('RE');
+ if(view==='artikel'&&!$('#artList').contains(document.activeElement))renderArt();
+ if(view==='einstellungen'&&!$('#v-einstellungen').contains(document.activeElement))renderSet();
+ if(view==='beleg'&&E){renderKSel();renderArtPick()}
+}
+try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null}))}catch(e){}
+
+/* ================= Übersicht ================= */
+function renderDash(){
+ const y=today().slice(0,4),RE=[...D.rechnungen.values()],AN=[...D.angebote.values()];
+ const offen=RE.filter(o=>o.status==='offen'),over=offen.filter(o=>reState(o)==='ueber');
+ const anO=AN.filter(o=>o.status==='offen');
+ const paid=RE.filter(o=>(o.status==='bezahlt')&&(o.bezahltAm||o.datum||'').startsWith(y));
+ const sum=a=>r2(a.reduce((s,o)=>s+calc(o).brutto,0));
+ $('#dashTitle').textContent='Übersicht '+de(today());
+ $('#kpis').innerHTML=[
+  ['Offene Angebote',eur(sum(anO)),anO.length+' Angebot'+(anO.length===1?'':'e')+' brutto',''],
+  ['Offene Rechnungen',eur(sum(offen)),offen.length+' Rechnung'+(offen.length===1?'':'en')+' brutto',''],
+  ['davon überfällig',eur(sum(over)),over.length+' Rechnung'+(over.length===1?'':'en'),over.length?'alarm':''],
+  ['Zahlungseingang '+y,eur(sum(paid)),eur(r2(paid.reduce((s,o)=>s+calc(o).nach,0)))+' netto','']
+ ].map(([a,b,c,cl])=>`<div class="${cl}"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+ $('#dashOver').innerHTML=over.length?docTable(over.sort((a,b)=>faellig(a)<faellig(b)?-1:1),'RE',true):'<div class="empty">Keine überfälligen Rechnungen.</div>';
+ $('#dashAN').innerHTML=anO.length?docTable(anO.sort((a,b)=>(a.gueltig||'')<(b.gueltig||'')?-1:1),'AN',true):'<div class="empty">Keine offenen Angebote.</div>';
+ const dr=[...AN,...RE].filter(o=>o.status==='entwurf').sort((a,b)=>(b.ts||0)-(a.ts||0));
+ $('#dashDraft').innerHTML=dr.length?`<table class="stack"><thead><tr><th>Art</th><th>Kunde</th><th>Betreff</th><th class="r">Brutto</th><th>Zuletzt</th></tr></thead><tbody>${dr.map(o=>`<tr class="click" data-open="${o.kind==='AN'?'angebote':'rechnungen'}" data-id="${esc(o.id)}"><td>${o.kind==='AN'?'Angebot'+(o.nr?' '+esc(fullNr(o)):''):esc(o.art||'Rechnung')}</td><td>${esc(kName(kunde(o)))}</td><td>${esc(o.betreff)}</td><td class="r">${eur(calc(o).brutto)}</td><td>${o.ts?esc(new Date(o.ts).toLocaleDateString('de-DE')):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Keine offenen Entwürfe.</div>';
+}
+
+/* ================= Listen Angebote / Rechnungen ================= */
+const filt={AN:'alle',RE:'alle'};
+const FILTERS={AN:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['angenommen','Angenommen'],['abgelehnt','Abgelehnt']],RE:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['ueber','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']]};
+function docTable(list,kind,short){
+ const col=kind==='AN'?'angebote':'rechnungen';
+ return`<table class="stack"><thead><tr><th>Nummer</th><th>Datum</th><th>Kunde</th>${short?'':'<th>Betreff</th>'}<th class="r">Brutto</th><th>${kind==='AN'?'Gültig bis':'Fällig'}</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${list.map(o=>{const st=kind==='RE'?reState(o):o.status;return`<tr class="click" data-id="${esc(o.id)}" data-col="${col}"><td><b>${esc(fullNr(o)||'—')}</b>${kind==='RE'&&o.art&&o.art!=='Rechnung'?'<br><span style="font-size:13px">'+esc(o.art)+'</span>':''}</td><td>${de(o.datum)}</td><td>${esc(kName(kunde(o)))}</td>${short?'':`<td>${esc(o.betreff)}</td>`}<td class="r">${eur(calc(o).brutto)}</td><td>${de(kind==='AN'?o.gueltig:faellig(o))}</td><td>${kind==='AN'&&o.status!=='entwurf'?anStSel(o):tag(st)}</td><td><div class="acts"><button class="btn s" data-a="open">Öffnen</button>${o.status!=='entwurf'?'<button class="btn s" data-a="pdf">PDF</button>':''}${kind==='RE'&&o.status==='offen'?'<button class="btn s" data-a="paid">Bezahlt</button>':''}${kind==='RE'&&st==='ueber'?'<button class="btn s" data-a="ze">Erinnerung</button>':''}${kind==='AN'&&(o.status==='offen'||o.status==='angenommen')?'<button class="btn s" data-a="tore">→ Rechnung</button>':''}</div></td></tr>`}).join('')}</tbody></table>`}
+function renderList(kind){
+ const col=kind==='AN'?'angebote':'rechnungen',pre=kind==='AN'?'a':'r';
+ $('#'+pre+'F').innerHTML=FILTERS[kind].map(([k,l])=>`<button data-f="${k}" class="${filt[kind]===k?'on':''}">${l}</button>`).join('');
+ const q=($('#'+pre+'Q').value||'').toLowerCase();
+ const list=[...D[col].values()].filter(o=>{const st=kind==='RE'?reState(o):o.status;const f=filt[kind];
+  if(f!=='alle'&&!(st===f||(f==='offen'&&st==='ueber')||(f==='storniert'&&st==='storno')))return false;
+  return!q||[fullNr(o),kName(kunde(o)),kunde(o).knr,o.betreff,kunde(o).plzort].join(' ').toLowerCase().includes(q)})
+  .sort((a,b)=>(b.nr||'~').localeCompare(a.nr||'~')||(b.v||0)-(a.v||0)||(b.ts||0)-(a.ts||0));
+ $('#'+pre+'List').innerHTML=list.length?docTable(list,kind):`<div class="empty">${D[col].size?'Keine Treffer.':(kind==='AN'?'Noch keine Angebote. Lege das erste über „+ Neues Angebot“ an.':'Noch keine Rechnungen. Am schnellsten geht es aus einem Angebot: dort „→ Rechnung“ wählen.')}</div>`;
+}
+['a','r'].forEach(p=>{const kind=p==='a'?'AN':'RE';
+ $('#'+p+'F').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filt[kind]=b.dataset.f;renderList(kind)};
+ $('#'+p+'Q').oninput=()=>renderList(kind)});
+document.addEventListener('click',e=>{
+ const nb=e.target.closest('[data-new]');if(nb){const t=nb.dataset.new;if(t==='K')kDialog(null);else newDoc(t);return}
+ const ob=e.target.closest('[data-open]');if(ob&&!e.target.closest('[data-a]')){openDoc(ob.dataset.open,ob.dataset.id);return}
+ const b=e.target.closest('tr[data-col] [data-a]');if(!b){const tr=e.target.closest('tr[data-col]');if(tr&&!e.target.closest('button,select,input'))openDoc(tr.dataset.col,tr.dataset.id);return}
+ const tr=b.closest('tr'),col=tr.dataset.col,o=D[col].get(tr.dataset.id);if(!o)return;const a=b.dataset.a;
+ if(a==='open')openDoc(col,o.id);
+ if(a==='pdf')pdfOut(o);
+ if(a==='paid')markPaid(o);
+ if(a==='ze')pdfOut(o,'ZE');
+ if(a==='tore')anToRe(o);
+});
+
+/* ================= Kunden ================= */
+function kStats(id){const AN=[...D.angebote.values()].filter(o=>o.kundeId===id),RE=[...D.rechnungen.values()].filter(o=>o.kundeId===id);
+ return{AN,RE,umsatz:r2(RE.filter(o=>o.status==='bezahlt').reduce((s,o)=>s+calc(o).brutto,0)),offen:r2(RE.filter(o=>o.status==='offen').reduce((s,o)=>s+calc(o).brutto,0))}}
+function renderKunden(){
+ const q=($('#kQ').value||'').toLowerCase();
+ const all=[...D.kunden.values()].sort((a,b)=>(a.knr||'').localeCompare(b.knr||''));
+ const list=all.filter(k=>!q||[k.knr,k.firma,k.name,k.plzort,k.strasse,k.email,k.tel].join(' ').toLowerCase().includes(q));
+ $('#kCount').textContent=all.length+' Kunde'+(all.length===1?'':'n');
+ $('#kList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Nr.</th><th>Name / Firma</th><th>Ort</th><th>Kontakt</th><th class="r">Belege</th><th class="r">Offen</th><th>Aktion</th></tr></thead><tbody>${list.map(k=>{const s=kStats(k.id);return`<tr class="click" data-k="${esc(k.id)}"><td><b>${esc(k.knr)}</b></td><td>${esc(kName(k))}<br><span style="font-size:13px">${esc({privat:'Privat',gewerbe:'Gewerbe',oeffentlich:'Öffentlich'}[k.typ]||'')}</span></td><td>${esc(k.plzort)}</td><td>${esc(k.tel)}${k.tel&&k.email?'<br>':''}${esc(k.email)}</td><td class="r">${s.AN.length} AN · ${s.RE.length} RE</td><td class="r">${s.offen?eur(s.offen):''}</td><td><div class="acts"><button class="btn s" data-ka="AN">Angebot</button><button class="btn s" data-ka="RE">Rechnung</button></div></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${all.length?'Keine Treffer.':'Noch keine Kunden. Lege den ersten über „+ Neuer Kunde“ an.'}</div>`;
+}
+$('#kQ').oninput=renderKunden;
+$('#kList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const b=e.target.closest('[data-ka]');if(b)newDoc(b.dataset.ka,tr.dataset.k);else kDialog(tr.dataset.k)});
+let kCur=null,kCb=null;
+function kDialog(id,cb){
+ kCb=cb||null;const k=id?D.kunden.get(id):null;kCur=k?clone(k):{id:uid(),knr:'',typ:'privat',firma:'',anrede:'Frau',name:'',strasse:'',plzort:'',email:'',tel:'',ustid:'',leitweg:'',notiz:''};
+ $('#kdT').textContent=k?'Kunde bearbeiten':'Neuer Kunde';$('#kdNr').textContent=kCur.knr||'Nummer wird beim Speichern vergeben';
+ $$('#kdlg input[data-k],#kdlg select[data-k],#kdlg textarea[data-k]').forEach(el=>el.value=kCur[el.dataset.k]??'');kSeg();
+ const s=k?kStats(k.id):null;$('#kdDel').hidden=!k||!!(s.AN.length||s.RE.length);
+ $('#kdDocs').innerHTML=s&&(s.AN.length||s.RE.length)?`<div class="sec"><h2>Belege dieses Kunden</h2><span class="status">bezahlt ${eur(s.umsatz)}${s.offen?' · offen '+eur(s.offen):''}</span></div><table class="stack"><tbody>${[...s.AN,...s.RE].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')).map(o=>`<tr class="click" data-open="${o.kind==='AN'?'angebote':'rechnungen'}" data-id="${esc(o.id)}"><td>${o.kind==='AN'?'Angebot':esc(o.art||'Rechnung')}</td><td><b>${esc(fullNr(o)||'Entwurf')}</b></td><td>${de(o.datum)}</td><td>${esc(o.betreff)}</td><td class="r">${eur(calc(o).brutto)}</td><td>${tag(o.kind==='RE'?reState(o):o.status)}</td></tr>`).join('')}</tbody></table>`:'';
+ $('#kdlg').style.display='flex';setTimeout(()=>$('#k_'+(kCur.typ==='privat'?'name':'firma')).focus(),30);
+}
+function kSeg(){$$('#segK button').forEach(b=>b.classList.toggle('on',b.dataset.k===kCur.typ));$$('#kdlg .kg').forEach(x=>x.hidden=kCur.typ==='privat');$$('#kdlg .ko').forEach(x=>x.hidden=kCur.typ!=='oeffentlich')}
+$('#segK').onclick=e=>{const b=e.target.closest('button');if(!b)return;kCur.typ=b.dataset.k;if(kCur.typ!=='privat'&&kCur.anrede==='Frau'&&!kCur.name)kCur.anrede='';$('#k_anrede').value=kCur.anrede;kSeg()};
+$('#kdlg').addEventListener('input',e=>{if(e.target.dataset.k)kCur[e.target.dataset.k]=e.target.value});
+$('#kdlg').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('#kdlg').style.display='none'});
+$('#kdCancel').onclick=()=>{$('#kdlg').style.display='none'};
+$('#kdSave').onclick=()=>{
+ if(!(kCur.name.trim()||kCur.firma.trim()))return toast('Bitte Name oder Firma eintragen.');
+ if(!kCur.knr)kCur.knr=nextKnr();kCur.ts=Date.now();put('kunden',kCur,0);
+ $('#kdlg').style.display='none';toast('Kunde '+kCur.knr+' gespeichert.');const cb=kCb;kCb=null;if(cb)cb(kCur.id);refresh();
+};
+$('#kdDel').onclick=()=>{const k=kCur;ask('Kunde löschen',k.knr+' '+kName(k)+' wird gelöscht. Die Nummer wird nicht neu vergeben.',[['Abbrechen'],['Löschen',()=>{remove('kunden',k.id);$('#kdlg').style.display='none';refresh()},1]])};
+$('#kCsv').onclick=()=>csvOut('Kunden_'+today()+'.csv',[['Kunden-Nr.','Art','Firma','Anrede','Name','Straße','PLZ Ort','E-Mail','Telefon','USt-IdNr.','Leitweg-ID','Notiz']].concat([...D.kunden.values()].sort((a,b)=>(a.knr||'').localeCompare(b.knr||'')).map(k=>[k.knr,k.typ,k.firma,k.anrede,k.name,k.strasse,k.plzort,k.email,k.tel,k.ustid,k.leitweg,k.notiz])));
+
+/* ================= Beleg-Editor ================= */
+let E=null,eCol=null;
+const blankPos=()=>({id:uid(),text:'',menge:'1',einheit:'Stk.',ep:'',typ:'Material',lo:'',opt:false});
+function newDoc(kind,kundeId){
+ const base={id:uid(),kind,nr:'',status:'entwurf',bereich:'E',datum:today(),betreff:'',rabatt:'',projekt:'',kundeId:kundeId||'',kunde:null,pos:[blankPos()],ts:Date.now()};
+ const o=kind==='AN'?{...base,v:1,gueltig:addDays(today(),+CFG.tage||30),intro:CFG.anschreiben,schluss:CFG.schluss,zahlung:CFG.zahlung,auftrag:true}
+  :{...base,art:'Rechnung',lvon:today(),lbis:'',ziel:String(CFG.ziel||'14'),angebotNr:'',angebotId:'',r13b:false,intro:CFG.reIntro,schluss:CFG.reSchluss,zahlung:CFG.reZahlung};
+ const col=kind==='AN'?'angebote':'rechnungen';put(col,o);openDoc(col,o.id);
+}
+function openDoc(col,id){const o=D[col].get(id);if(!o)return toast('Beleg nicht gefunden.');
+ $('#kdlg').style.display='none';E=o;eCol=col;
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ show('beleg');fillEditor();
+}
+const locked=()=>E&&E.status!=='entwurf';
+function fillEditor(){
+ const o=E,isAN=o.kind==='AN';
+ document.body.classList.toggle('k-AN',isAN);document.body.classList.toggle('k-RE',!isAN);
+ $$('#eForm [data-o]').forEach(el=>{const v=o[el.dataset.o];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+ $('#lDatum').textContent=isAN?'Angebotsdatum':'Rechnungsdatum';
+ renderEHead();renderKSel();renderPos();renderArtPick();renderSums();
+}
+function renderEHead(){
+ const o=E,isAN=o.kind==='AN',L=locked();
+ document.body.classList.toggle('eb',o.bereich==='EB');
+ $$('#segB button').forEach(b=>b.classList.toggle('on',b.dataset.b===o.bereich));
+ $('#eTitle').textContent=isAN?(o.nr?'Angebot '+fullNr(o):'Neues Angebot'):(o.nr?(o.art||'Rechnung')+' '+o.nr:'Neue '+(o.art||'Rechnung'));
+ $('#eSecTitle').textContent=isAN?'Angebot':'Rechnung';
+ $('#eNr').innerHTML=(o.nr?esc(fullNr(o))+' · ':(isAN?'Nummer beim ersten PDF · ':'Nummer beim Festschreiben · '))+tag(isAN?o.status:reState(o));
+ $('#eForm').disabled=L;
+ const lk=$('#eLock');lk.hidden=!L;
+ if(L)lk.textContent=isAN?'Dieses Angebot wurde als PDF ausgegeben und ist gesperrt. Für Änderungen eine neue Version anlegen – die Nummer bleibt, die Version zählt hoch.'
+  :o.art==='Stornorechnung'?'Stornorechnung zu '+(o.stornoZu||'')+'. Festgeschrieben und nicht änderbar.'
+  :'Festgeschrieben am '+(o.locked?new Date(o.locked).toLocaleDateString('de-DE'):de(o.datum))+'. Rechnungen sind nach GoBD unveränderbar – Korrekturen nur per Storno und neuer Rechnung.'+(o.status==='bezahlt'?' Bezahlt am '+de(o.bezahltAm)+'.':'')+(o.status==='storniert'?' Storniert durch '+(o.stornoDurch||'')+'.':'');
+ if(L&&o.mails&&o.mails.length)lk.textContent+=' Per E-Mail: '+o.mails.map(m=>new Date(m.am).toLocaleDateString('de-DE')+' an '+m.an+(m.wie?' ('+m.wie+')':m.gesendet?'':' (Entwurf)')).join(', ')+'.';
+ if(L&&isAN){const st=document.createElement('label');st.className='stsel';st.innerHTML='Status: <select id="anSt">'+['offen','angenommen','abgelehnt','ersetzt'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')+'</select>';lk.appendChild(st);
+  st.querySelector('select').onchange=e=>setAnSt(o,e.target.value)}
+ $('#eKEdit').disabled=$('#eKNew').disabled=L;
+ $('#eAbz').hidden=!(!isAN&&!L&&o.art==='Schlussrechnung');
+ renderDock();
+}
+function renderKSel(){
+ const o=E;if(!o)return;const ks=[...D.kunden.values()].sort((a,b)=>kName(a).localeCompare(kName(b),'de'));
+ const sel=$('#e_kunde');
+ if(locked()){const k=kunde(o);sel.innerHTML=`<option>${esc(k.knr)} · ${esc(kName(k))}</option>`}
+ else sel.innerHTML='<option value="">– Kunde wählen –</option>'+ks.map(k=>`<option value="${esc(k.id)}"${k.id===o.kundeId?' selected':''}>${esc(k.knr)} · ${esc(kName(k))}${k.plzort?' · '+esc(k.plzort):''}</option>`).join('');
+ const k=kunde(o);
+ $('#eKInfo').innerHTML=k.knr||k.name||k.firma?[k.firma,[k.anrede,k.name].filter(Boolean).join(' '),k.strasse,k.plzort].filter(Boolean).map(esc).join('<br>')+(k.typ==='oeffentlich'&&!k.leitweg?'<br><b>Leitweg-ID fehlt</b>':''):'<span>Noch kein Kunde gewählt.</span>';
+ $('#eKEdit').hidden=!o.kundeId;
+}
+function posRow(p,i,c,isAN){return`<div class="pos${p.opt&&isAN?' opt':''}" data-i="${i}">
+ <span class="n">${i+1}</span>
+ <div class="txt"><label class="ml">Leistung</label><textarea rows="${Math.min(8,Math.max(2,String(p.text).split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(l.length/52)),0)))}" data-p="text" aria-label="Leistung Position ${i+1}">${esc(p.text)}</textarea></div>
+ <div><label class="ml">Menge</label><input data-p="menge" class="num" inputmode="decimal" value="${esc(p.menge)}" aria-label="Menge"></div>
+ <div><label class="ml">Einheit</label><input data-p="einheit" list="units" value="${esc(p.einheit)}" aria-label="Einheit"></div>
+ <div><label class="ml">EP netto €</label><input data-p="ep" class="num" inputmode="decimal" value="${esc(p.ep)}" aria-label="Einzelpreis netto"></div>
+ <div><label class="ml">Art</label><select data-p="typ" aria-label="Art">${TYPES.map(([v,l])=>`<option value="${v}"${p.typ===v?' selected':''}>${l}</option>`).join('')}</select></div>
+ <span class="gp">${eur(c.rows[i])}</span>
+ <div class="tl"><span class="lo"${p.typ==='Lohn'||p.typ==='Fahrt'?' hidden':''}>davon Lohn €/Einh. <input data-p="lo" class="num" inputmode="decimal" value="${esc(p.lo)}" aria-label="davon Lohn je Einheit"></span>
+ ${isAN?`<label class="chk"><input type="checkbox" data-p="opt"${p.opt?' checked':''}> optional</label>`:''}
+ <button type="button" class="ic" data-a="up" title="nach oben" aria-label="nach oben">↑</button><button type="button" class="ic" data-a="down" title="nach unten" aria-label="nach unten">↓</button><button type="button" class="ic" data-a="copy" title="duplizieren" aria-label="duplizieren">⧉</button><button type="button" class="btn s" data-a="save">als Artikel</button><button type="button" class="ic" data-a="del" title="löschen" aria-label="löschen">✕</button></div>
+ </div>`}
+function renderPos(){const o=E,c=calc(o),isAN=o.kind==='AN';
+ $('#posList').innerHTML=o.pos.map((p,i)=>posRow(p,i,c,isAN)).join('')+'<datalist id="units"><option>Stk.</option><option>Stück</option><option>Std.</option><option>m</option><option>m²</option><option>pauschal</option><option>km</option><option>Satz</option><option>Gerät</option><option>Port</option></datalist>'}
+function renderSums(){
+ const o=E,c=calc(o),k=kunde(o),f=o.fix||CFG;
+ $('#sums').innerHTML=`<span>Netto ${eur(c.nach)}</span>${f.klein||o.r13b?'':`<span>USt ${dez(c.satz)} % ${eur(c.ust)}</span>`}<b>${eur(c.brutto)}</b>${c.lohnN&&k.typ==='privat'?`<span>Lohnanteil ${eur(c.lohnB)} brutto</span>`:''}${c.opt?`<span>Optional ${eur(c.opt)} netto</span>`:''}`;
+ $$('#posList .pos').forEach((el,i)=>{const p=o.pos[i];if(!p)return;el.querySelector('.gp').textContent=eur(c.rows[i]);el.classList.toggle('opt',!!p.opt&&o.kind==='AN');const lo=el.querySelector('.lo');if(lo)lo.hidden=p.typ==='Lohn'||p.typ==='Fahrt'});
+}
+function renderArtPick(){
+ const arts=[...D.artikel.values()].sort((a,b)=>(a.nr||'zz').localeCompare(b.nr||'zz','de',{numeric:true}));
+ const groups={};arts.forEach(a=>{(groups[a.bereich||'Sonstige']=groups[a.bereich||'Sonstige']||[]).push(a)});
+ $('#artPick').innerHTML='<option value="">+ Aus Artikelliste einfügen …</option>'+Object.entries(groups).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(a=>`<option value="${esc(a.id)}">${esc(a.nr?a.nr+' ':'')}${esc(String(a.text).split('\n')[0].slice(0,70))} · ${eur(numIn(a.ep))}/${esc(a.einheit)}</option>`).join('')}</optgroup>`).join('');
+}
+function renderDock(){
+ const o=E,isAN=o.kind==='AN',L=locked(),B=[];
+ if(isAN){
+  if(!L)B.push(['Löschen','del','d'],['PDF erstellen','pdf','p']);
+  else{B.push(['PDF','pdf']);if(canMail())B.push(['Per E-Mail senden','mail']);B.push(['Neue Version','ver'],['Als Vorlage kopieren','copy']);
+   if(o.status==='offen'||o.status==='angenommen')B.push(['→ Rechnung erstellen','tore','p'])}
+ }else{
+  if(!L)B.push(['Löschen','del','d'],['Vorschau-PDF','prev'],['Festschreiben & PDF','fin','p']);
+  else{B.push(['PDF','pdf']);if(canMail())B.push(['Per E-Mail senden','mail']);if(o.status==='offen'){if(canMail()&&reState(o)==='ueber')B.push(['Erinnerung per E-Mail','mailze']);B.push(['Zahlungserinnerung','ze'],['Stornieren','storno','d'],['Als bezahlt markieren','paid','p'])}
+   if(o.status==='bezahlt')B.push(['Zahlung zurücknehmen','unpaid']);if(o.art!=='Stornorechnung')B.push(['Als Vorlage kopieren','copy'])}
+ }
+ $('#dockActs').innerHTML=B.map(([l,a,c])=>`<button class="btn${c?' '+c:''}" data-da="${a}">${l}</button>`).join('');
+}
+function touch(){E.ts=Date.now();put(eCol,E)}
+$('#eForm').addEventListener('input',e=>{
+ const el=e.target,o=E;if(!o||locked())return;
+ if(el.dataset.o){o[el.dataset.o]=el.type==='checkbox'?el.checked:el.value;if(['rabatt','r13b'].includes(el.dataset.o))renderSums();if(el.dataset.o==='art')renderEHead()}
+ else if(el.dataset.p){const i=+el.closest('.pos').dataset.i;o.pos[i][el.dataset.p]=el.type==='checkbox'?el.checked:el.value;renderSums()}
+ else return;touch();
+});
+$('#eForm').addEventListener('change',e=>{if(!E||locked())return;if(e.target.dataset.p==='typ'||e.target.dataset.p==='opt'){renderSums();touch()}
+ if(e.target.dataset.o==='art'){E.art=e.target.value;renderEHead();touch()}});
+$('#e_kunde').onchange=e=>{if(locked())return;E.kundeId=e.target.value;E.kunde=E.kundeId?clone(D.kunden.get(E.kundeId)):null;renderKSel();renderSums();touch()};
+$('#eKNew').onclick=()=>kDialog(null,id=>{E.kundeId=id;E.kunde=clone(D.kunden.get(id));renderKSel();renderSums();touch()});
+$('#eKEdit').onclick=()=>{if(E.kundeId)kDialog(E.kundeId,()=>{renderKSel();renderSums()})};
+$('#posList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||locked())return;const o=E,i=+b.closest('.pos').dataset.i,a=b.dataset.a;
+ if(a==='up'&&i>0)[o.pos[i-1],o.pos[i]]=[o.pos[i],o.pos[i-1]];
+ if(a==='down'&&i<o.pos.length-1)[o.pos[i+1],o.pos[i]]=[o.pos[i],o.pos[i+1]];
+ if(a==='copy')o.pos.splice(i+1,0,{...o.pos[i],id:uid()});
+ if(a==='del'){o.pos.splice(i,1);if(!o.pos.length)o.pos.push(blankPos())}
+ if(a==='save'){const p=o.pos[i];if(!p.text.trim())return toast('Bitte zuerst eine Leistung eintragen.');const n={id:uid(),nr:'',text:p.text,einheit:p.einheit,ep:p.ep,lo:p.lo||'',typ:p.typ,bereich:o.bereich==='EB'?'Energieberatung':'Elektro'};put('artikel',n,0);renderArtPick();return toast('In die Artikelliste übernommen.')}
+ renderPos();renderSums();touch();
+});
+$('#addPos').onclick=()=>{if(locked())return;E.pos.push(blankPos());renderPos();renderSums();touch();const t=$$('#posList textarea');t[t.length-1].focus()};
+$('#artPick').onchange=e=>{const a=D.artikel.get(e.target.value);e.target.value='';if(!a||locked())return;
+ const p={id:uid(),text:a.text+(a.hinweis?'\n'+a.hinweis:''),menge:'1',einheit:a.einheit,ep:String(a.ep),typ:a.typ,lo:a.lo?String(a.lo):'',opt:false};
+ const last=E.pos[E.pos.length-1];if(last&&!last.text.trim()&&!numIn(last.ep))E.pos[E.pos.length-1]=p;else E.pos.push(p);renderPos();renderSums();touch()};
+$('#segB').onclick=e=>{const b=e.target.closest('button');if(!b||locked())return;E.bereich=b.dataset.b;renderEHead();touch()};
+$('#eBack').onclick=()=>go(eCol||'uebersicht');
+$('#eAbz').onclick=()=>{
+ if(!E.angebotId&&!E.angebotNr)return toast('Bitte zuerst den Bezug zum Angebot eintragen (oder Rechnung aus dem Angebot erstellen).');
+ const ab=[...D.rechnungen.values()].filter(r=>r.id!==E.id&&r.art==='Abschlagsrechnung'&&r.nr&&r.status!=='storniert'&&((E.angebotId&&r.angebotId===E.angebotId)||(E.angebotNr&&r.angebotNr===E.angebotNr)));
+ if(!ab.length)return toast('Keine festgeschriebenen Abschlagsrechnungen zu diesem Angebot gefunden.');
+ const have=new Set(E.pos.map(p=>p.abzug));let n=0;
+ ab.forEach(r=>{if(have.has(r.nr))return;const c=calc(r);E.pos.push({id:uid(),text:'abzüglich Abschlagsrechnung '+r.nr+' vom '+de(r.datum)+(r.status==='bezahlt'?' (bezahlt)':''),menge:'1',einheit:'pauschal',ep:d2(-c.nach),typ:'Pausch',lo:d2(-(c.lohnN)),opt:false,abzug:r.nr});n++});
+ renderPos();renderSums();touch();toast(n?n+' Abschlag/Abschläge abgezogen.':'Bereits abgezogen.')};
+
+$('#dockActs').addEventListener('click',e=>{const b=e.target.closest('[data-da]');if(!b||!E)return;const a=b.dataset.da,o=E;
+ if(a==='pdf')return o.kind==='AN'?anPdf():pdfOut(o);
+ if(a==='prev')return pdfOut(o,null,true);
+ if(a==='fin')return finalizeRE();
+ if(a==='del')return ask('Entwurf löschen','Der Entwurf wird endgültig gelöscht.',[['Abbrechen'],['Löschen',()=>{const c=eCol;remove(c,o.id);E=null;go(c)},1]]);
+ if(a==='ver')return newVersion(o);
+ if(a==='copy')return copyDoc(o);
+ if(a==='tore')return anToRe(o);
+ if(a==='paid')return markPaid(o);
+ if(a==='unpaid'){o.status='offen';o.bezahltAm='';put('rechnungen',o,0);renderEHead();return toast('Rechnung wieder offen.')}
+ if(a==='ze')return pdfOut(o,'ZE');
+ if(a==='storno')return storno(o);
+ if(a==='mail')return mailDialog(o);
+ if(a==='mailze')return mailDialog(o,'ZE');
+});
+
+/* ================= Abläufe ================= */
+function checkDoc(o){const k=kunde(o);
+ if(!o.kundeId&&!(k.name||k.firma))return'Bitte einen Kunden wählen.';
+ if(!(k.name||k.firma)||!k.plzort)return'Beim Kunden fehlen Name/Firma oder PLZ Ort.';
+ if(!o.pos.some(p=>p.text.trim()))return'Bitte mindestens eine Position eintragen.';return''}
+async function anPdf(){const o=E,err=checkDoc(o);if(err)return toast(err);
+ if(!o.nr)o.nr=nextNr('AN',o.datum);
+ o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.ts=Date.now();
+ if(o.vorgaenger){const p=D.angebote.get(o.vorgaenger);if(p&&p.status==='offen'){p.status='ersetzt';put('angebote',p,0)}}
+ await put('angebote',o,0);fillEditor();pdfOut(o);
+}
+function newVersion(o){
+ const same=[...D.angebote.values()].filter(x=>x.nr===o.nr);const v=Math.max(...same.map(x=>x.v||1))+1;
+ const n={...clone(o),id:uid(),v,status:'entwurf',datum:today(),gueltig:addDays(today(),+CFG.tage||30),vorgaenger:o.id,fix:null,ts:Date.now()};
+ n.pos.forEach(p=>p.id=uid());put('angebote',n,0);openDoc('angebote',n.id);toast('Version '+v+' angelegt. Beim PDF wird die alte Version als „ersetzt“ markiert.');
+}
+function copyDoc(o){const col=o.kind==='AN'?'angebote':'rechnungen';
+ const n={...clone(o),id:uid(),nr:'',v:1,status:'entwurf',datum:today(),fix:null,kunde:null,ts:Date.now(),locked:null,bezahltAm:'',stornoDurch:'',vorgaenger:''};
+ if(o.kind==='AN')n.gueltig=addDays(today(),+CFG.tage||30);else{n.lvon=today();n.lbis='';n.art=o.art==='Stornorechnung'?'Rechnung':o.art}
+ put(col,n,0);openDoc(col,n.id);toast('Kopie als neuer Entwurf angelegt.')}
+function anToRe(an){
+ const prev=[...D.rechnungen.values()].filter(r=>r.angebotId===an.id&&r.status!=='storniert'&&r.art!=='Stornorechnung');
+ const make=art=>{
+  const r={id:uid(),kind:'RE',nr:'',status:'entwurf',art,bereich:an.bereich,datum:today(),lvon:today(),lbis:'',ziel:String(CFG.ziel||'14'),
+   betreff:an.betreff,projekt:an.projekt||'',angebotNr:fullNr(an),angebotId:an.id,r13b:false,rabatt:an.rabatt,kundeId:an.kundeId,kunde:null,
+   intro:CFG.reIntro,schluss:CFG.reSchluss,zahlung:CFG.reZahlung,ts:Date.now(),
+   pos:an.pos.filter(p=>!p.opt&&(p.text.trim()||numIn(p.ep))).map(p=>({...clone(p),id:uid(),opt:false}))};
+  if(art==='Abschlagsrechnung'){r.pos=[{id:uid(),text:'Abschlag gemäß Angebot '+fullNr(an)+(an.betreff?' – '+an.betreff:''),menge:'1',einheit:'pauschal',ep:'',typ:'Pausch',lo:'',opt:false}];r.rabatt=''}
+  if(!D.kunden.has(an.kundeId)&&an.kunde){r.kunde=clone(an.kunde)}
+  put('rechnungen',r,0);
+  if(an.status==='offen'){an.status='angenommen';put('angebote',an,0)}
+  openDoc('rechnungen',r.id);
+  if(art==='Schlussrechnung')setTimeout(()=>$('#eAbz').click(),50);
+  toast(art+' aus Angebot erstellt. Bitte Leistungsdatum und Mengen prüfen.');
+ };
+ ask('Rechnung aus Angebot '+fullNr(an),prev.length?'Zu diesem Angebot gibt es schon '+prev.length+' Rechnung(en): '+prev.map(r=>r.nr||'Entwurf').join(', ')+'.':'Welche Rechnungsart?',
+  [['Abbrechen'],['Abschlagsrechnung',()=>make('Abschlagsrechnung')],[prev.some(r=>r.art==='Abschlagsrechnung')?'Schlussrechnung':'Rechnung',()=>make(prev.some(r=>r.art==='Abschlagsrechnung')?'Schlussrechnung':'Rechnung'),1]]);
+}
+function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
+ if(!CFG.stnr&&!CFG.ustid)return ask('Steuernummer fehlt','Eine Rechnung braucht deine Steuernummer oder USt-IdNr. (§ 14 UStG). Trage sie unter Einstellungen → Firmendaten ein.',[['Später'],['Zu den Einstellungen',()=>go('einstellungen'),1]]);
+ if(!o.lvon)return toast('Bitte das Leistungsdatum eintragen.');
+ if(o.r13b&&!kunde(o).ustid)toast('Hinweis: Für § 13b sollte die USt-IdNr. des Kunden hinterlegt sein.');
+ const c=calc(o);
+ ask('Rechnung festschreiben',`${o.art||'Rechnung'} über ${eur(c.brutto)} an ${kName(kunde(o))}. Sie erhält jetzt die nächste fortlaufende Nummer und ist danach nicht mehr änderbar. Korrekturen gehen nur per Storno.`,
+  [['Abbrechen'],['Festschreiben & PDF',async()=>{
+   o.nr=nextNr('RE',o.datum);o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.locked=Date.now();o.ts=Date.now();o.sum=c.brutto;
+   await put('rechnungen',o,0);
+   if(o.angebotId){const an=D.angebote.get(o.angebotId);if(an&&an.status==='offen'){an.status='angenommen';put('angebote',an,0)}}
+   fillEditor();pdfOut(o);toast('Rechnung '+o.nr+' festgeschrieben.')},1]]);
+}
+function markPaid(o){
+ ask('Zahlungseingang',`Rechnung ${o.nr} über ${eur(calc(o).brutto)}`,[['Abbrechen'],['Als bezahlt speichern',()=>{o.status='bezahlt';o.bezahltAm=$('#payDate').value||today();put('rechnungen',o,0);if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+'.')},1]],
+  `<label for="payDate">Bezahlt am</label><input type="date" id="payDate" value="${today()}" style="margin-bottom:16px">`);
+}
+function storno(o){
+ ask('Rechnung stornieren',`Zu ${o.nr} wird eine Stornorechnung mit eigener Nummer und negativen Beträgen erstellt. ${o.nr} wird als storniert markiert. Danach kannst du bei Bedarf eine neue, korrigierte Rechnung schreiben.`,[['Abbrechen'],['Stornorechnung erstellen',async()=>{
+  const s={...clone(o),id:uid(),art:'Stornorechnung',datum:today(),status:'storno',stornoZu:o.nr,stornoZuDatum:o.datum,bezahltAm:'',ts:Date.now(),locked:Date.now(),
+   betreff:'Storno zu Rechnung '+o.nr,intro:'hiermit stornieren wir unsere Rechnung '+o.nr+' vom '+de(o.datum)+' vollständig.',schluss:'',zahlung:'',
+   pos:o.pos.map(p=>({...clone(p),id:uid(),ep:d2(-numIn(p.ep)),lo:p.lo?d2(-numIn(p.lo)):''}))};
+  s.nr=nextNr('RE',s.datum);s.sum=calc(s).brutto;o.status='storniert';o.stornoDurch=s.nr;
+  await put('rechnungen',o,0);await put('rechnungen',s,0);openDoc('rechnungen',s.id);pdfOut(s);toast('Stornorechnung '+s.nr+' erstellt.')},1]]);
+}
+
+/* ================= PDF ================= */
+function buildPdf(o,mode,draft){
+ const s=CFG,c=calc(o),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),k=kunde(o),isAN=o.kind==='AN',isZE=mode==='ZE',f=o.fix||{klein:s.klein,ust:s.ust};
+ const A=o.bereich==='EB'?[88,165,43]:[0,109,184],AL=o.bereich==='EB'?[231,242,219]:[224,238,249],NB=[11,58,94],GR=[74,85,104],LN=[184,194,208];
+ const L=25,R=190,W=R-L,BOT=268;let y;
+ const font=(sz,b,col)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(col||GR))};
+ const need=h=>{if(y+h>BOT){doc.addPage();y=22}};
+ const para=(t,sz=10,b,col)=>{font(sz,b,col);const lh=sz*.3528*1.4;for(const ln of doc.splitTextToSize(String(t),W)){need(lh);doc.text(ln,L,y,{baseline:'top'});y+=lh}};
+ const zeDate=addDays(today(),10);
+ const fill=t=>String(t||'').replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{nr\}/g,fullNr(o)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{betrag\}/g,eur(c.brutto));
+ const amt=isZE||(!isAN&&c.brutto>0&&o.art!=='Stornorechnung')?c.brutto:0,qrOn=!!(amt>0&&s.iban&&window.qrcode);
+ const drawQr=(qx,qy,cap)=>{try{
+  const q=qrcode(0,'M');if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+  q.addData(['BCD','002','1','SCT',(s.bic||'').replace(/\s/g,''),s.firma.slice(0,70),s.iban.replace(/\s/g,''),'EUR'+amt.toFixed(2),'','',(o.nr||'').slice(0,140)].join('\n'));q.make();
+  const n=q.getModuleCount(),sz=26,cs=sz/n;doc.setFillColor(0,0,0);
+  for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))doc.rect(qx+cc*cs,qy+r*cs,cs+.02,cs+.02,'F');
+  font(7.5);const t=['GiroCode: mit der','Banking-App scannen','und überweisen.'];
+  if(cap==='left')doc.text(t,qx-3,qy+1,{align:'right',baseline:'top'});else doc.text(t,qx+sz+3,qy+1,{baseline:'top'});
+ }catch(e){console.warn(e)}};
+ // Briefkopf
+ if(s.logo){try{const p=doc.getImageProperties(s.logo);let w=60,h=w*p.height/p.width;if(h>24){h=24;w=h*p.width/p.height}doc.addImage(s.logo,p.fileType||'PNG',R-w,12,w,h)}catch(e){}}
+ else{font(15,1,NB);doc.text(s.firma,R,16,{align:'right',baseline:'top'})}
+ doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.line(3,105,7,105);doc.line(3,148.5,5,148.5);doc.line(3,210,7,210);
+ font(7);const abs=[s.firma,s.strasse,s.plzort].filter(Boolean).join(' · ');doc.text(abs,L,47,{baseline:'top'});doc.line(L,50.5,L+Math.min(80,doc.getTextWidth(abs)),50.5);
+ font(10.5);[k.firma,[k.anrede,k.name].filter(Boolean).join(' '),k.strasse,k.plzort].map(x=>(x||'').trim()).filter(Boolean).forEach((t,i)=>doc.text(t,L,55+i*5,{baseline:'top'}));
+ // Infoblock
+ const lz=o.lvon?(o.lbis&&o.lbis!==o.lvon?de(o.lvon)+' – '+de(o.lbis):de(o.lvon)):'';
+ const info=isZE?[['Datum',de(today())],['Rechnung-Nr.',o.nr],['Rechnungsdatum',de(o.datum)],['Kunden-Nr.',k.knr],['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]]
+  :isAN?[['Angebot-Nr.',fullNr(o)||'ENTWURF'],['Datum',de(o.datum)],['Gültig bis',de(o.gueltig)],['Kunden-Nr.',k.knr],['Projekt-Nr.',o.projekt],k.typ==='oeffentlich'?['Leitweg-ID',k.leitweg]:0,['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]]
+  :[['Rechnung-Nr.',o.nr||'ENTWURF'],['Rechnungsdatum',de(o.datum)],['Leistungsdatum',lz],['Kunden-Nr.',k.knr],['Angebot',o.angebotNr],['Projekt-Nr.',o.projekt],o.art==='Stornorechnung'?['Storno zu',o.stornoZu]:0,k.typ==='oeffentlich'?['Leitweg-ID',k.leitweg]:0,k.ustid?['Ihre USt-IdNr.',k.ustid]:0,['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]];
+ info.filter(x=>x&&x[1]).forEach(([a,b],i)=>{font(8.5,0);doc.text(a,122,47+i*4.6,{baseline:'top'});font(8.5,i<1);doc.text(String(b),R,47+i*4.6,{align:'right',baseline:'top'})});
+ y=Math.max(100,47+info.filter(x=>x&&x[1]).length*4.6+8);
+ font(9,1,A);doc.text(o.bereich==='EB'?'ENERGIEBERATUNG':'ELEKTROHANDWERK',L,y,{baseline:'top',charSpace:.4});y+=6;
+ const title=isZE?'Zahlungserinnerung':isAN?(o.betreff||'Angebot'):((o.art||'Rechnung')+(o.nr?' '+o.nr:''));
+ font(18,1,NB);for(const ln of doc.splitTextToSize(title,W)){doc.text(ln,L,y,{baseline:'top'});y+=7.5}
+ if(!isAN&&!isZE&&o.betreff){font(11,0,NB);doc.text(doc.splitTextToSize(o.betreff,W)[0],L,y,{baseline:'top'});y+=6}
+ y+=2;doc.setFillColor(...A);doc.rect(L,y,30,1,'F');y+=6;
+ const ln=(k.name||'').trim().split(/\s+/).pop();
+ const anr=k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,';
+ para(anr);y+=2;
+ if(isZE){
+  para('sicher ist es Ihrer Aufmerksamkeit entgangen: Für die folgende Rechnung konnten wir bis heute keinen Zahlungseingang feststellen.');y+=4;
+  doc.autoTable({startY:y,margin:{left:L,right:210-R},head:[['Rechnung','Datum','fällig seit','Betrag']],body:[[o.nr,de(o.datum),de(faellig(o)),eur(c.brutto)]],theme:'plain',
+   styles:{font:'helvetica',fontSize:9.5,textColor:GR,cellPadding:2,lineColor:LN,lineWidth:{bottom:.15}},headStyles:{fillColor:A,textColor:255,fontStyle:'bold',lineWidth:0},columnStyles:{3:{halign:'right'}}});
+  y=doc.lastAutoTable.finalY+8;
+  para('Bitte überweisen Sie den offenen Betrag von '+eur(c.brutto)+' bis zum '+de(zeDate)+' auf das unten genannte Konto. Verwendungszweck: '+o.nr+'.');y+=3;
+  para('Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.');y+=4;
+ }else{
+  para(fill(o.intro));y+=4;
+  const vis=o.pos.filter(p=>p.text.trim()||numIn(p.ep));
+  const body=vis.map((p,i)=>{const gp=r2(numIn(p.menge)*numIn(p.ep));return[String(i+1),p.text+(p.opt&&isAN?'\n(optional – nicht in der Summe)':''),dez(numIn(p.menge)),p.einheit,eur(numIn(p.ep)),p.opt&&isAN?'('+eur(gp)+')':eur(gp)]});
+  const optIdx=new Set(vis.map((p,i)=>p.opt&&isAN?i:-1));
+  doc.autoTable({startY:y,margin:{left:L,right:210-R,top:22,bottom:297-BOT},head:[['Pos.','Leistung','Menge','Einheit','EP netto','GP netto']],body,theme:'plain',
+   styles:{font:'helvetica',fontSize:9,textColor:GR,cellPadding:{top:2,bottom:2,left:1.5,right:1.5},lineColor:LN,lineWidth:{bottom:.15},valign:'top'},
+   headStyles:{fillColor:A,textColor:255,fontStyle:'bold',lineWidth:0},
+   columnStyles:{0:{cellWidth:11},2:{halign:'right',cellWidth:15},3:{cellWidth:17},4:{halign:'right',cellWidth:23},5:{halign:'right',cellWidth:25}},
+   didParseCell:d=>{if(d.section==='head'&&(d.column.index>=4||d.column.index===2))d.cell.styles.halign='right';if(d.section==='body'&&optIdx.has(d.row.index))d.cell.styles.fontStyle='italic'}});
+  y=doc.lastAutoTable.finalY+5;
+  const sr=[['Summe netto',eur(c.netto)]];
+  if(c.rab)sr.push(['Rabatt '+dez(c.rp)+' %','– '+eur(c.rab)],['Netto nach Rabatt',eur(c.nach)]);
+  if(!f.klein&&!o.r13b)sr.push(['Umsatzsteuer '+dez(c.satz)+' %',eur(c.ust)]);
+  need(Math.max(sr.length*5.5+12,qrOn&&!isAN?30:0));const X=118,ty=y;if(qrOn&&!isAN)drawQr(L,ty,'right');
+  sr.forEach(([a,b])=>{font(9.5);doc.text(a,X,y,{baseline:'top'});doc.text(b,R-2,y,{align:'right',baseline:'top'});y+=5.5});
+  doc.setFillColor(...AL);doc.rect(X-2,y-1,R-X+2,8,'F');doc.setFillColor(...A);doc.rect(X-2,y-1,1,8,'F');
+  font(11,1,NB);doc.text(isAN?(f.klein?'Gesamtbetrag':'Gesamtbetrag brutto'):(f.klein||o.r13b?'Rechnungsbetrag':'Rechnungsbetrag brutto'),X+1,y+1.2,{baseline:'top'});doc.text(eur(c.brutto),R-2,y+1.2,{align:'right',baseline:'top'});y+=12;if(qrOn&&!isAN)y=Math.max(y,ty+30);
+  if(c.opt&&isAN){para('Optionale Positionen zusätzlich: '+eur(c.opt)+' netto.',8.5);y+=1}
+  if(f.klein){para('Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',8.5);y+=1}
+  if(o.r13b&&!f.klein){para('Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG). Die Umsatzsteuer ist vom Leistungsempfänger anzumelden und abzuführen.',8.5);y+=1}
+  if(k.typ==='privat'&&c.lohnN>0){para('Enthaltene Arbeits- und Fahrtkosten: '+eur(c.lohnN)+' netto'+(c.satz?' / '+eur(c.lohnB)+' inkl. USt':'')+'. '+s.lohnText,8.5);y+=1}
+  if(!isAN&&k.typ==='privat'&&s.aufbew&&o.art!=='Stornorechnung'){para(s.aufbew,8.5);y+=1}
+  y+=3;
+  if((o.schluss||'').trim()){para(fill(o.schluss));y+=3}
+  if((o.zahlung||'').trim()&&c.brutto>0){para(fill(o.zahlung));y+=3}
+ }
+ // Grußformel (bei Zahlungserinnerung GiroCode rechts daneben)
+ let gy=y;if(isZE&&qrOn){need(32);gy=y;drawQr(R-26,gy,'left')}else need(22);
+ para('Mit freundlichen Grüßen');y+=8;para(s.inhaber);para(s.firma,8.5);if(isZE&&qrOn)y=Math.max(y,gy+28);
+ if(isAN&&o.auftrag){
+  y+=8;need(46);doc.setDrawColor(...LN);doc.setLineWidth(.2);doc.setFillColor(...AL);doc.rect(L,y,W,8,'F');doc.setFillColor(...A);doc.rect(L,y,1.2,8,'F');
+  font(10.5,1,NB);doc.text('Auftragserteilung',L+4,y+2,{baseline:'top'});y+=12;
+  para('Hiermit beauftrage(n) ich/wir '+s.firma+' mit den Leistungen gemäß Angebot '+fullNr(o)+' vom '+de(o.datum)+(o.pos.some(p=>p.opt)?' einschließlich folgender optionaler Positionen: ______________':'')+'.',9.5);
+  y+=14;doc.setDrawColor(...GR);doc.line(L,y,L+70,y);doc.line(L+90,y,R,y);font(7.5);doc.text('Ort, Datum',L,y+1.5,{baseline:'top'});doc.text('Unterschrift Auftraggeber',L+90,y+1.5,{baseline:'top'});y+=6;
+ }
+ // Fußzeile
+ const n=doc.getNumberOfPages(),ref=isZE?'Zahlungserinnerung '+o.nr:(fullNr(o)||'Entwurf');
+ const c1=[s.firma,s.inhaber&&'Inhaber: '+s.inhaber,s.strasse,s.plzort].filter(Boolean);
+ const c2=[s.tel&&'Tel. '+s.tel,s.mail,s.web].filter(Boolean);
+ const c3=[s.bank,s.iban&&'IBAN '+s.iban,s.bic&&'BIC '+s.bic,s.stnr&&'St.-Nr. '+s.stnr,s.ustid&&'USt-IdNr. '+s.ustid].filter(Boolean);
+ for(let i=1;i<=n;i++){doc.setPage(i);
+  if(draft){font(70,1,[225,230,238]);doc.text('ENTWURF',50,215,{angle:35})}
+  doc.setFillColor(0,109,184);doc.rect(L,276,W*.62,.8,'F');doc.setFillColor(88,165,43);doc.rect(L+W*.62,276,W*.38,.8,'F');
+  font(6.8);[[L,c1],[L+39,c2],[L+86,c3]].forEach(([x,arr])=>arr.forEach((t,j)=>doc.text(String(t),x,279+j*3,{baseline:'top'})));
+  if(s.hwk){font(6.3);doc.text(doc.splitTextToSize(s.hwk,30),R,279,{align:'right',baseline:'top'})}
+  font(7);doc.text(ref+' · Seite '+i+' von '+n,R,271,{align:'right',baseline:'top'});
+ }
+ doc.setProperties({title:title,author:s.firma,subject:o.betreff||title,creator:s.firma});
+ return doc;
+}
+function pdfName(o,mode,draft){const k=kunde(o);const who=ascii(k.firma||(k.name||'').split(' ').pop())||k.knr||'';
+ return(mode==='ZE'?'Zahlungserinnerung_'+o.nr:draft?'ENTWURF_'+(o.kind==='AN'?'Angebot':'Rechnung'):fullNr(o))+'_'+(mode==='ZE'?today():o.datum)+'_'+who+'.pdf'}
+/* ================= E-Mail über Outlook (nur Desktop-Programm) ================= */
+const dsMail=()=>!!(window.desktopStore&&window.desktopStore.mail);
+const canMail=()=>true;
+/* ---- Claude-App (iPhone, Browser, Windows-App): Synchronisation über das Claude-Konto ---- */
+let DK=null,HX=null;
+try{window.claude?.use?.('desktop')?.then(d=>{DK=d;deskInit()}).catch(()=>{})}catch(e){}
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#006DB8';g.beginPath();g.roundRect?g.roundRect(8,8,240,240,48):g.rect(8,8,240,240);g.fill();g.fillStyle='#58A52B';g.fillRect(8,196,240,52);
+ g.fillStyle='#fff';g.font='bold 170px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('S',128,116);return c.toDataURL('image/png')}
+async function deskInit(){
+ if(DK&&DK.fs){DK.app.dock.setIcon(drawIcon()).catch(()=>{});
+  try{if(await DK.permissions.state('full-access')==='granted')await loadHelper()}catch(e){}}
+ try{if(booted){renderSet();if(E)renderDock()}}catch(e){}
+}
+async function loadHelper(){
+ HX=null;if(!(DK&&DK.fs))return null;
+ try{if(await DK.os.platform()!=='win32')return null;const base=(await DK.os.homedir())+'\\AppData\\Local\\SiebenmorgenBuero\\';
+  const h=JSON.parse(await DK.fs.readFile(base+'helper.json','utf8'));if(h&&h.exe&&await DK.fs.exists(h.exe))HX=h;
+  if(HX)try{const o=JSON.parse(await DK.fs.readFile(base+'outlook.json','utf8'));HX.account=o.token?(o.account||'verbunden'):''}catch(e){HX.account=''}
+ }catch(e){HX=null}
+ return HX}
+async function connectHelper(){
+ try{const st=await DK.permissions.request(['full-access']);if(st['full-access']!=='granted')return toast('Ohne Zugriff auf diesen PC geht der Versand nur über das Teilen-Menü bzw. dein Mailprogramm.')}catch(e){return toast('Zugriff nicht möglich: '+e.message)}
+ await loadHelper();renderSet();if(E)renderDock();
+ toast(HX?'Verbunden mit dem Windows-Programm'+(HX.account?' ('+HX.account+')':'')+'.':'Windows-Programm nicht gefunden. Bitte die neue Siebenmorgen-Buero.exe einmal starten und dann erneut verbinden.')}
+function shareOk(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
+function logMail(o,mode,to,gesendet,wie){
+ o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art:mode==='ZE'?'Zahlungserinnerung':(o.kind==='AN'?'Angebot':'Rechnung'),gesendet:!!gesendet,...(wie?{wie}:{})}];
+ if(mode==='ZE')o.erinnert=today();
+ put(o.kind==='AN'?'angebote':'rechnungen',o,0);if(E===o)renderEHead()}
+function openMailto(to,cc,subject,body){const q=['subject='+encodeURIComponent(subject),'body='+encodeURIComponent(body.slice(0,1500))];if(cc)q.push('cc='+encodeURIComponent(cc));
+ const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?'+q.join('&');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+async function helperMail(req){
+ const tmp=await DK.os.tmpdir(),id=Date.now()+'-'+Math.random().toString(36).slice(2,7),inp=tmp+'\\smbuero-'+id+'.json',out=tmp+'\\smbuero-'+id+'-ergebnis.json';
+ await DK.fs.writeFile(inp,JSON.stringify(req),'utf8');
+ try{
+  await new Promise((res,rej)=>{const cp=DK.childProcess.spawn(HX.exe,['--mail',inp,out]);const t=setTimeout(()=>{cp.kill().catch(()=>{});rej(new Error('Zeitüberschreitung'))},150000);
+   cp.on('exit',()=>{clearTimeout(t);res()});cp.on('error',e=>{clearTimeout(t);rej(e)})});
+  try{return JSON.parse(await DK.fs.readFile(out,'utf8'))}catch(e){return{ok:false,error:'Keine Antwort vom Windows-Programm.'}}
+ }catch(e){return{ok:false,error:e.message}}
+ finally{DK.fs.rm(inp,{force:true}).catch(()=>{});DK.fs.rm(out,{force:true}).catch(()=>{})}
+}
+function mailVals(){return{to:$('#m_to').value.trim(),cc:$('#m_cc').value.trim(),subject:$('#m_sub').value,body:$('#m_body').value}}
+function shareMail(o,mode){
+ const v=mailVals();$('#dlg>div').style.maxWidth='';let fn,blob;
+ try{fn=pdfName(o,mode,false);blob=buildPdf(o,mode,false).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
+ const f=new File([blob],fn,{type:'application/pdf'});
+ navigator.share({files:[f],title:v.subject,text:v.body}).then(()=>{logMail(o,mode,v.to,false,'geteilt');toast('Weitergegeben. Empfänger: '+(v.to||'bitte im Mailprogramm eintragen'))})
+  .catch(e=>{if(e&&e.name==='AbortError')return;toast('Teilen nicht möglich – die PDF wird gespeichert.');saveFile(fn,blob).then(ok=>ok&&openMailto(v.to,v.cc,v.subject,v.body))})}
+async function mailtoMail(o,mode){
+ const v=mailVals();$('#dlg>div').style.maxWidth='';let fn,blob;
+ try{fn=pdfName(o,mode,false);blob=buildPdf(o,mode,false).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
+ if(!(await saveFile(fn,blob)))return;openMailto(v.to,v.cc,v.subject,v.body);logMail(o,mode,v.to,false,'Mailprogramm');
+ ask('PDF anhängen','Die PDF „'+fn+'“ wurde gespeichert und dein E-Mail-Programm geöffnet. Bitte die PDF dort anhängen und senden.',[['OK',null,1]])}
+const mailVia=()=>IS_WEB?'graph':CFG.mailVia==='classic'||(window.desktopStore&&!window.desktopStore.msStatus)?'classic':'graph';
+let msPoll=null;
+async function msUi(){const DSx=window.desktopStore;if(!DSx){$$('.m365').forEach(x=>x.hidden=true);return}if(!DSx.msStatus){$('#s_mailVia').value='classic';$('#s_mailVia').disabled=true;$$('.m365').forEach(x=>x.hidden=true);return}
+ const g=$('#s_mailVia').value!=='classic';$$('.m365').forEach(x=>x.hidden=!g);
+ let st={};try{st=await DSx.msStatus()}catch(e){}
+ if(document.activeElement!==$('#ms_client'))$('#ms_client').value=st.clientId||'';if(document.activeElement!==$('#ms_tenant'))$('#ms_tenant').value=st.tenantId||'';
+ if(st.redirect)$('#msRedirect').textContent=st.redirect;
+ $('#msState').textContent=!g?'klassisches Outlook':st.connected?'verbunden: '+(st.account||''):'nicht verbunden';$('#msLogout').hidden=!st.connected;return st}
+$('#s_mailVia').addEventListener('change',()=>msUi());
+$('#msLogin').onclick=async()=>{const r=await window.desktopStore.msLogin({clientId:$('#ms_client').value,tenantId:$('#ms_tenant').value});
+ if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung …');
+ clearInterval(msPoll);let n=0;msPoll=setInterval(async()=>{const st=await msUi();if((st&&st.connected)||++n>90){clearInterval(msPoll);if(st&&st.connected){toast('Verbunden mit '+st.account+'.');cloudInit().then(renderSync)}}},2000)};
+$('#msLogout').onclick=async()=>{await window.desktopStore.msLogout();msUi();toast('Abgemeldet.')};
+function anrede(k){const ln=(k.name||'').trim().split(/\s+/).pop();return k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,'}
+function mailFill(t,o){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+function mailDialog(o,mode){
+ if(!window.jspdf)return toast('PDF-Baustein fehlt.');
+ const ds=dsMail(),wb=!ds&&IS_WEB&&WEB.ready(),hx=!ds&&(!!HX||wb),sh=!ds&&!hx&&shareOk();
+ const k=kunde(o),key=mode==='ZE'?'ZE':o.kind==='AN'?'AN':'RE';
+ const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],o),body=mailFill(CFG['mail'+key]||DEF['mail'+key],o);
+ const g=mailVia()==='graph',ttl=(mode==='ZE'?'Zahlungserinnerung':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
+ const form=`<label for="m_to">An</label><input id="m_to" type="email" value="${esc(k.email||'')}" style="margin-bottom:10px">
+  <label for="m_cc">Kopie an (optional)</label><input id="m_cc" type="email" style="margin-bottom:10px">
+  <label for="m_sub">Betreff</label><input id="m_sub" value="${esc(sub)}" style="margin-bottom:10px">
+  <label for="m_body">Text</label><textarea id="m_body" rows="10" style="margin-bottom:16px">${esc(body)}</textarea>`;
+ if(!ds&&!hx){
+  const B=[['Abbrechen']];if(DK&&DK.fs)B.push(['Windows-Programm verbinden',()=>{$('#dlg>div').style.maxWidth='';connectHelper()}]);
+  B.push(['PDF speichern + Mailprogramm',()=>mailtoMail(o,mode),!sh]);if(sh)B.push(['PDF teilen (Outlook, Mail …)',()=>shareMail(o,mode),1]);
+  ask(ttl,sh?'Die PDF geht an das Teilen-Menü – dort Outlook oder Mail wählen. Betreff und Text werden mitgegeben, den Empfänger trägst du im Mailprogramm ein.':'Die PDF wird gespeichert und dein E-Mail-Programm geöffnet – dort die PDF anhängen.'+(DK&&DK.fs?' Mit dem Windows-Programm verbunden geht die PDF automatisch mit.':''),B,form);
+  $('#dlg>div').style.maxWidth='640px';return}
+ ask(ttl,wb?'Die PDF wird angehängt. Versand über dein Microsoft-365-Konto ('+(WEB.cfg().account||'angemeldet')+') – die E-Mail liegt danach in Outlook unter „Gesendete Elemente“.':hx?'Die PDF wird angehängt und auf diesem PC im Ordner „Belege“ abgelegt. Versand über das Windows-Programm'+(g?' und dein Microsoft-365-Konto'+(HX.account?' ('+HX.account+')':'')+'.':' und das klassische Outlook.'):g?'Die PDF wird angehängt und im Ordner „Belege“ abgelegt. Versand über dein Microsoft-365-Konto – die E-Mail erscheint in Outlook unter „Gesendete Elemente“.':'Die PDF wird automatisch angehängt und im Ordner „Belege“ abgelegt. Benötigt das klassische Outlook auf diesem PC.',
+  [['Abbrechen'],[g?'Als Entwurf in Outlook':'In Outlook öffnen',()=>sendMail(o,mode,false)],['Sofort senden',()=>sendMail(o,mode,true),1]],form);
+ $('#dlg>div').style.maxWidth='640px';
+}
+async function sendMail(o,mode,direct){
+ const to=$('#m_to').value.trim(),cc=$('#m_cc').value.trim(),subject=$('#m_sub').value,body=$('#m_body').value;
+ $('#dlg>div').style.maxWidth='';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to.split(/[;,]/)[0].trim()))return toast('Bitte eine gültige E-Mail-Adresse eintragen.');
+ let filename,pdf;
+ try{filename=pdfName(o,mode,false);pdf=await blobB64(buildPdf(o,mode,false).output('blob'))}catch(e){return toast('PDF-Fehler: '+e.message)}
+ const html=body.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+ toast(direct?'Outlook sendet die E-Mail …':'Outlook wird geöffnet …');
+ const via=mailVia(),ds=dsMail();let r;try{const req={to,cc,subject,body,html,filename,pdf,send:direct,via};r=await(ds?window.desktopStore.mail(req):HX?helperMail(req):webMail(req))}catch(e){r={ok:false,error:e.message}}
+ const fallback=()=>ds?window.desktopStore.mailto({to,cc,subject,body,file:r&&r.file||''}):(openMailto(to,cc,subject,body),r&&r.file&&DK&&DK.shell&&DK.shell.showItemInFolder(r.file).catch(()=>{}));
+ if(r&&r.ok){
+  logMail(o,mode,to,direct);
+  toast(direct?'E-Mail an '+to+' gesendet (liegt in „Gesendete Elemente“).':via==='graph'?'Entwurf liegt in Outlook unter „Entwürfe“ – dort prüfen und senden.':'E-Mail in Outlook geöffnet – bitte dort auf „Senden“ klicken.');
+ }else if(via==='graph'){
+  ask('E-Mail nicht gesendet',String(r&&r.error||'Unbekannter Fehler').slice(0,300)+' Die PDF liegt im Ordner „Belege“.',[['Schließen'],['Zu den Einstellungen',()=>go('einstellungen')],['E-Mail-Fenster öffnen und PDF zeigen',fallback,1]]);
+ }else{
+  ask('Outlook nicht erreichbar','Das klassische Outlook konnte nicht gesteuert werden'+(r&&r.error?' ('+String(r.error).slice(0,160)+')':'')+'. Mit dem „neuen Outlook“ oder Outlook im Browser geht das automatische Anhängen nicht. Die PDF liegt im Ordner „Belege“.',
+   [['Schließen'],['E-Mail-Fenster öffnen und PDF zeigen',fallback,1]]);
+ }
+}
+function pdfOut(o,mode,draft){
+ if(!window.jspdf)return toast('PDF-Baustein lädt nicht. Bitte Internetverbindung prüfen und Seite neu laden.');
+ try{const d=buildPdf(o,mode,draft);saveFile(pdfName(o,mode,draft),d.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}
+ if(mode==='ZE'){o.erinnert=today();put('rechnungen',o,0)}
+}
+
+/* ================= Dateien ================= */
+let dlCap=null;try{window.claude?.use?.('downloads')?.then(d=>{dlCap=d}).catch(()=>{})}catch(e){}
+async function saveFile(name,blob){
+ if(dlCap){try{await dlCap.save({filename:name,data:blob});toast('Gespeichert: '+name);return true}catch(e){if(/declin|cancel|abort|denied/i.test(String(e&&(e.code||e.message)))){toast('Speichern abgebrochen.');return false}}}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Download: '+name);return true}
+ catch(e){toast('Download nicht möglich: '+e.message);return false}
+}
+function csvOut(name,rows){const c=rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');saveFile(name,new Blob(['\ufeff'+c],{type:'text/csv;charset=utf-8'}))}
+$('#rCsv').onclick=()=>{
+ const list=[...D.rechnungen.values()].filter(o=>o.nr).sort((a,b)=>a.nr.localeCompare(b.nr));
+ csvOut('Rechnungsausgangsbuch_'+today()+'.csv',[['Rechnung-Nr.','Art','Rechnungsdatum','Leistungsdatum','Kunden-Nr.','Kunde','Betreff','Netto','USt-Satz','USt','Brutto','Status','Fällig','Bezahlt am','Bezug']].concat(list.map(o=>{const c=calc(o),k=kunde(o);return[o.nr,o.art||'Rechnung',de(o.datum),de(o.lvon)+(o.lbis?' – '+de(o.lbis):''),k.knr,kName(k),o.betreff,d2(c.nach),dez(c.satz),d2(c.ust),d2(c.brutto),ST_LABEL[reState(o)]||o.status,de(faellig(o)),de(o.bezahltAm),o.stornoZu||o.stornoDurch||o.angebotNr||'']})));
+};
+
+/* ================= Artikel ================= */
+function renderArt(){
+ const q=($('#artQ').value||'').toLowerCase();
+ const all=[...D.artikel.values()].sort((a,b)=>(a.nr||'zz').localeCompare(b.nr||'zz','de',{numeric:true}));
+ const list=all.filter(a=>!q||[a.nr,a.text,a.hinweis,a.bereich].join(' ').toLowerCase().includes(q));
+ $('#artCount').textContent=all.length+' Artikel';$('#artImport').hidden=all.length>0&&all.some(a=>a.nr==='A-01');
+ $('#artList').innerHTML=list.length?list.map(a=>`<div class="art" data-id="${esc(a.id)}"><input data-f="nr" value="${esc(a.nr)}" aria-label="Nr."><textarea rows="2" data-f="text" aria-label="Leistung">${esc(a.text)}${a.hinweis?'\n'+esc(a.hinweis):''}</textarea><input data-f="einheit" list="units" value="${esc(a.einheit)}" aria-label="Einheit"><input data-f="ep" class="num" inputmode="decimal" value="${esc(typeof a.ep==='number'?d2(a.ep):a.ep)}" aria-label="EP netto"><input data-f="lo" class="num" inputmode="decimal" value="${esc(typeof a.lo==='number'?d2(a.lo):a.lo)}" aria-label="davon Lohn"><select data-f="typ" aria-label="Art">${TYPES.map(([v,l])=>`<option value="${v}"${a.typ===v?' selected':''}>${l}</option>`).join('')}</select><button class="ic" data-a="del" aria-label="löschen">✕</button></div>`).join('')
+  :`<div class="empty">${all.length?'Keine Treffer.':'Noch keine Artikel. Mit „Preisliste übernehmen“ kommen alle 38 Positionen deiner Preisliste vom 07.12.2026 hinein.'}</div>`;
+}
+$('#artQ').oninput=renderArt;
+$('#artList').addEventListener('input',e=>{const el=e.target,a=D.artikel.get(el.closest('.art').dataset.id);if(!a||!el.dataset.f)return;
+ if(el.dataset.f==='text'){const [t,...h]=el.value.split('\n');a.text=t;a.hinweis=h.join('\n')}else a[el.dataset.f]=el.value;put('artikel',a)});
+$('#artList').addEventListener('change',e=>{const el=e.target;if(el.dataset.f!=='typ')return;const a=D.artikel.get(el.closest('.art').dataset.id);a.typ=el.value;put('artikel',a)});
+$('#artList').addEventListener('click',e=>{if(e.target.dataset.a!=='del')return;const id=e.target.closest('.art').dataset.id;remove('artikel',id);renderArt()});
+$('#addArt').onclick=()=>{const a={id:uid(),nr:'',text:'',hinweis:'',einheit:'Stk.',ep:'',lo:'',typ:'Material',bereich:'Elektro'};put('artikel',a,0);$('#artQ').value='';renderArt();const t=$('#artList .art[data-id="'+a.id+'"] textarea');t&&t.focus()};
+$('#artImport').onclick=()=>{const have=new Set([...D.artikel.values()].map(a=>a.nr));let n=0;
+ PREISLISTE.forEach(([nr,text,einheit,ep,lo,typ,bereich,hinweis])=>{if(have.has(nr))return;put('artikel',{id:'pl-'+nr,nr,text,hinweis,einheit,ep:d2(ep),lo:lo?d2(lo):'',typ,bereich},0);n++});
+ renderArt();toast(n+' Artikel aus der Preisliste übernommen.')};
+
+/* ================= Einstellungen ================= */
+function renderSet(){
+ const s=CFG,y=today().slice(0,4);
+ $('#setFirma').innerHTML=FIRMA_FIELDS.map(([k,l])=>`<div${k==='hwk'?' class="w"':''}><label for="f_${k}">${l}</label><input id="f_${k}" data-sf="${k}" value="${esc(s[k])}"></div>`).join('');
+ $('#setTexte').innerHTML=TEXT_FIELDS.map(([k,l])=>`<div class="w"><label for="t_${k}">${l}</label><textarea id="t_${k}" data-sf="${k}" rows="2">${esc(s[k])}</textarea></div>`).join('');
+ $$('[data-s]').forEach(el=>{if(el.type==='checkbox')el.checked=!!s[el.dataset.s];else el.value=s[el.dataset.s]??''});
+ $$('.yr').forEach(x=>x.textContent=y);
+ $('#z_K').value=Math.max(+ZAE.K||10001,usedMax('kunden','K')+1);
+ $('#z_AN').value=Math.max(+ZAE['AN-'+y]||1,usedMax('angebote','AN-'+y+'-')+1);
+ $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
+ $('#mailCard').hidden=false;if(!$('#s_mailVia').value)$('#s_mailVia').value='graph';msUi();renderMailAlt();renderSync();
+ $('#logoPrev').innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="Logo" style="max-height:48px;max-width:200px;background:#fff;padding:4px;border-radius:4px"><button class="btn s" id="logoDel">Entfernen</button>`:'<span style="font-size:14px">Kein Logo hinterlegt.</span>';
+}
+function renderSync(){
+ const card=$('#syncCard'),pc=!!(DS&&DS.cloudGet);card.hidden=!(pc||IS_WEB);if(card.hidden)return;
+ $$('#syncCard .web').forEach(x=>x.hidden=!IS_WEB);$('#syncState').textContent=syncInfo.text;
+ let n='';
+ if(IS_WEB){const c=WEB.cfg();if(document.activeElement!==$('#w_client'))$('#w_client').value=c.clientId||'';if(document.activeElement!==$('#w_tenant'))$('#w_tenant').value=c.tenantId||'';
+  $('#wLogout').hidden=!c.rt;$('#wLogin').textContent=c.rt?'Neu anmelden':'Mit Microsoft 365 anmelden';
+  n=(c.rt?'Angemeldet als <b>'+esc(c.account||'Microsoft 365')+'</b>. ':'')+'Kunden, Angebote und Rechnungen werden über deine Datei „Siebenmorgen Büro/daten.json“ in OneDrive mit dem PC abgeglichen – automatisch beim Öffnen, jede Minute und nach jeder Änderung. Ohne Netz arbeitest du auf dem Gerät weiter, abgeglichen wird später. E-Mails gehen mit PDF direkt über dein Microsoft-365-Konto.<br><br><b>Zum Hinzufügen auf den Home-Bildschirm:</b> in Safari unten auf Teilen tippen → „Zum Home-Bildschirm“.<br><br>Einmalig in der Entra-App unter <b>Authentifizierung → Plattform hinzufügen → Single-Page-Anwendung</b> diese Umleitungs-URI eintragen: <b>'+esc(WEB.redirect())+'</b>'}
+ else{const ok=PCMS&&PCMS.connected&&PCMS.cloudOk;
+  n=ok?'Die Daten dieses PCs werden über OneDrive („Siebenmorgen Büro/daten.json“) mit dem iPhone abgeglichen – beim Start, jede Minute und nach jeder Änderung. Die Tagessicherungen auf dem PC laufen weiter.'
+   :PCMS&&PCMS.connected?'Für den Abgleich braucht das Programm zusätzlich Zugriff auf OneDrive: oben bei „E-Mail-Versand“ auf <b>Abmelden</b> und dann <b>Mit Microsoft 365 anmelden</b> klicken und die neue Berechtigung bestätigen.'
+   :'Zuerst oben bei „E-Mail-Versand“ mit Microsoft 365 anmelden – dann gleicht das Programm die Daten über OneDrive mit dem iPhone ab.';
+  const qb=$('#qrBox');qb.hidden=!(ok&&/^https:/.test(WEB_URL)&&window.qrcode);
+  if(!qb.hidden){const url=WEB_URL+'#setup='+encodeURIComponent((PCMS.clientId||'')+'~'+(PCMS.tenantId||''));const q=qrcode(0,'M');q.addData(url);q.make();
+   qb.innerHTML='<b>iPhone einrichten:</b> mit der Kamera-App diesen Code scannen und den Link in Safari öffnen.<div style="background:#fff;display:inline-block;padding:10px;margin:8px 0;border-radius:6px">'+q.createSvgTag(5,0)+'</div><div style="font-size:13px;word-break:break-all">'+esc(url)+'</div>'}}
+ $('#syncNote').innerHTML=n}
+$('#syncBtn').onclick=()=>syncNow(true);
+$('#syncBadge').onclick=()=>go('einstellungen');
+$('#wLogin').onclick=()=>{WEB.save({...WEB.cfg(),clientId:$('#w_client').value.trim(),tenantId:$('#w_tenant').value.trim()});webLogin()};
+$('#wLogout').onclick=()=>{const c=WEB.cfg();delete c.rt;WEB.save(c);WEB.tok=null;setSync('aus','nicht verbunden');renderSync();toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.')};
+async function renderMailAlt(){
+ const el=$('#mailAlt'),ds=!!window.desktopStore;el.hidden=ds;$('#exeImport').hidden=!(HX&&HX.dataFile);if(ds)return;
+ const st=$('#msState');let h='';
+ if(IS_WEB){$('#s_mailVia').closest('div').hidden=true;st.textContent=WEB.ready()?'Microsoft 365':'nicht verbunden';h=WEB.ready()?'E-Mails gehen mit angehängter PDF direkt über dein Microsoft-365-Konto ('+esc(WEB.cfg().account||'')+').':'Melde dich unten bei „Abgleich“ mit Microsoft 365 an – dann gehen E-Mails mit PDF direkt über dein Konto.';el.innerHTML=h;return}
+ if(HX){st.textContent='über Windows-Programm'+(HX.account?' · '+HX.account:'');
+  h='Auf diesem PC gehen E-Mails samt PDF über das Windows-Programm <b>Siebenmorgen-Buero.exe</b> raus'+(HX.account?' (Microsoft 365: <b>'+esc(HX.account)+'</b>)':'')+'. Die Microsoft-365-Anmeldung machst du einmalig im Windows-Programm unter Einstellungen.'}
+ else if(DK&&DK.fs){st.textContent='Windows-Programm nicht verbunden';
+  h='Damit E-Mails mit PDF direkt über Outlook rausgehen: die neue <b>Siebenmorgen-Buero.exe</b> einmal starten, dann <button class="btn s" id="hxConnect">Mit dem Windows-Programm verbinden</button>'}
+ else{st.textContent='über das Teilen-Menü';
+  h='<b>iPhone:</b> „Per E-Mail senden“ öffnet das Teilen-Menü mit der PDF – dort Outlook oder Mail wählen. <b>PC:</b> Für den Versand mit automatisch angehängter PDF die App in der Claude-Desktop-App installieren und mit dem Windows-Programm verbinden.';
+  try{if(DK&&DK.install&&await DK.install.state()==='available')h+=' <button class="btn s" id="dkInstall">Als Windows-App installieren</button>'}catch(e){}}
+ el.innerHTML=h;
+ if(mode==='db')$('#bkNote').textContent='Die Daten liegen in deinem Claude-Konto und sind auf iPhone, PC und jedem anderen Gerät, auf dem du angemeldet bist, automatisch gleich. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.';
+}
+$('#mailAlt').addEventListener('click',e=>{if(e.target.id==='hxConnect')connectHelper();if(e.target.id==='dkInstall')DK.install.request().then(r=>r==='installed'&&toast('Die App wird installiert.')).catch(()=>{})});
+$('#exeImport').onclick=async()=>{try{const raw=JSON.parse(await DK.fs.readFile(HX.dataFile,'utf8'));importData(raw)}catch(e){toast('Daten des Windows-Programms nicht lesbar: '+e.message)}};
+$('#v-einstellungen').addEventListener('input',e=>{
+ const el=e.target;
+ if(el.dataset.sf){CFG[el.dataset.sf]=el.value;$('#hFirma').textContent=CFG.firma;saveCfg()}
+ if(el.dataset.s){CFG[el.dataset.s]=el.type==='checkbox'?el.checked:el.value;saveCfg()}
+});
+$('#v-einstellungen').addEventListener('change',e=>{const el=e.target;if(!el.dataset.z)return;const y=today().slice(0,4),z=el.dataset.z,v=parseInt(el.value,10);
+ const key=z==='K'?'K':z+'-'+y,min=z==='K'?usedMax('kunden','K')+1:usedMax(z==='AN'?'angebote':'rechnungen',key+'-')+1;
+ if(!(v>=min)){toast('Nummern unter '+min+' sind schon vergeben.');renderSet();return}
+ if(z!=='K'&&v<(+ZAE[key]||1)){toast('Nummernkreise können nur hochgezählt werden.');renderSet();return}
+ ZAE[key]=v;saveZae();toast('Nächste Nummer gespeichert.')});
+$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{
+ const sc=Math.min(1,600/img.width,240/img.height),cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+ let u=cv.toDataURL('image/png');if(u.length>180000)u=cv.toDataURL('image/jpeg',.9);if(u.length>200000)return toast('Logo ist zu groß. Bitte eine kleinere Datei wählen.');
+ CFG.logo=u;saveCfg(0);renderSet();toast('Logo übernommen.')};img.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('#logoPrev').addEventListener('click',e=>{if(e.target.id==='logoDel'){CFG.logo='';saveCfg(0);renderSet()}});
+$('#bkOut').onclick=()=>{const data={format:'siebenmorgen-buero',version:1,erstellt:new Date().toISOString(),config:CFG,zaehler:ZAE};COLS.forEach(c=>data[c]=[...D[c].values()]);
+ saveFile('Siebenmorgen_Buero_Sicherung_'+today()+'.json',new Blob([JSON.stringify(data,null,1)],{type:'application/json'}))};
+function mapToBackup(m){const d={format:'siebenmorgen-buero',version:1,config:m['config/firma']||{},zaehler:m['config/zaehler']||{}};
+ COLS.forEach(c=>d[c]=Object.entries(m).filter(([k])=>k.startsWith(c+'/')).map(([k,v])=>({...v,id:k.slice(c.length+1)})));return d}
+function importData(d){
+ if(d&&!d.format&&!d.settings&&Object.keys(d).some(k=>/^(kunden|angebote|rechnungen|artikel|config)\//.test(k)))d=mapToBackup(d);
+ if(d.format==='siebenmorgen-buero'){
+  const n=COLS.reduce((s,c)=>s+(d[c]||[]).length,0);
+  ask('Sicherung einspielen','Die Sicherung enthält '+(d.kunden||[]).length+' Kunden, '+(d.angebote||[]).length+' Angebote und '+(d.rechnungen||[]).length+' Rechnungen. Einträge mit gleicher Kennung werden überschrieben, alles andere bleibt.',[['Abbrechen'],['Einspielen',async()=>{
+   CFG={...DEF,...d.config};saveCfg(0);for(const k in d.zaehler||{})ZAE[k]=Math.max(+ZAE[k]||0,+d.zaehler[k]||0);saveZae();
+   for(const c of COLS)for(const x of d[c]||[])if(x&&x.id)put(c,x,0);toast(n+' Einträge eingespielt.');refresh()},1]]);return}
+ if(d.settings&&Array.isArray(d.offers)){
+  const cust=d.customers||[];
+  ask('Altes Angebotsprogramm übernehmen','Gefunden: '+cust.length+' Kunden und '+d.offers.length+' Angebote aus „Siebenmorgen Angebote“. Firmendaten, Logo, Texte und Nummernkreise werden ebenfalls übernommen.',[['Abbrechen'],['Übernehmen',()=>{
+   const st=d.settings;['firma','inhaber','strasse','plzort','tel','mail','web','hwk','stnr','ustid','bank','iban','bic','logo','klein','ust','tage','anschreiben','schluss','zahlung','lohnText'].forEach(k=>{if(st[k]!==undefined&&st[k]!=='')CFG[k]=st[k]});
+   if(CFG.logo&&CFG.logo.length>200000)CFG.logo='';saveCfg(0);
+   for(const y in st.counters||{})ZAE['AN-'+y]=Math.max(+ZAE['AN-'+y]||1,+st.counters[y]||1);if(st.nextK)ZAE.K=Math.max(+ZAE.K||10001,+st.nextK);saveZae();
+   const byKnr={};
+   cust.forEach(k=>{const id='k-'+(k.knr||uid());byKnr[k.knr]=id;put('kunden',{typ:'privat',firma:'',anrede:'',name:'',strasse:'',plzort:'',email:'',tel:'',ustid:'',leitweg:'',notiz:'',...k,id},0)});
+   d.offers.forEach(o=>{const k=o.kunde||{};let kid=byKnr[k.knr];if(!kid&&k.knr){kid='k-'+k.knr;byKnr[k.knr]=kid;put('kunden',{...k,id:kid},0)}
+    put('angebote',{id:'a-'+ascii(o.id||uid()),kind:'AN',nr:o.nr,v:o.v||1,status:o.status==='entwurf'?'offen':(o.status||'offen'),bereich:o.bereich||'E',datum:o.datum,gueltig:o.gueltig,projekt:o.projekt||'',betreff:o.betreff||'',intro:o.anschreiben||'',schluss:o.schluss||'',zahlung:o.zahlung||'',rabatt:o.rabatt||'',auftrag:!!o.auftrag,kundeId:kid||'',kunde:k,fix:{klein:!!st.klein,ust:st.ust||'19'},pos:(o.pos||[]).map(p=>({lo:'',...p})),ts:o.ts||Date.now()},0)});
+   toast(cust.length+' Kunden und '+d.offers.length+' Angebote übernommen.');refresh()},1]]);return}
+ toast('Datei ist keine gültige Sicherung.');
+}
+$('#bkIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importData(JSON.parse(r.result))}catch(x){toast('Datei ist keine gültige Sicherung.')}};r.readAsText(f);e.target.value=''};
+$('#oldLocal').onclick=()=>{try{importData(JSON.parse(localStorage.getItem('siebenmorgen-angebote-v1')))}catch(e){toast('Keine alten Daten gefunden.')}};
+
+/* ================= Allgemein ================= */
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',4200)}
+function ask(t,m,btns,extra){$('#dlgT').textContent=t;$('#dlgM').textContent=m;$('#dlgX').innerHTML=extra||'';$('#dlgB').innerHTML='';
+ btns.forEach(([l,fn,p])=>{const b=document.createElement('button');b.className='btn'+(p?' p':'');b.textContent=l;b.onclick=()=>{$('#dlg').style.display='none';fn&&fn()};$('#dlgB').appendChild(b)});$('#dlg').style.display='flex'}
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none'}});
+addEventListener('claude:export',e=>{try{e.detail.setRows('#v-'+view,(view==='kunden'?[...D.kunden.values()].map(k=>({Nr:k.knr,Name:kName(k),Ort:k.plzort,EMail:k.email,Telefon:k.tel})):[...D[view==='rechnungen'?'rechnungen':'angebote'].values()].map(o=>({Nummer:fullNr(o),Datum:de(o.datum),Kunde:kName(kunde(o)),Betreff:o.betreff,Brutto:eur(calc(o).brutto),Status:ST_LABEL[o.kind==='RE'?reState(o):o.status]}))))}catch(x){}});
+const startHot=d=>{restore=d||null};
+try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}
+route();connect();
+}
+</script>
+</body>
+</html>

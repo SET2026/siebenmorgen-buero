@@ -1,0 +1,21 @@
+{
+ "name": "Siebenmorgen Büro",
+ "short_name": "SM Büro",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6f8fb",
+ "theme_color": "#006DB8",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

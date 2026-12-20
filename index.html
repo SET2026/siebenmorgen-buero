@@ -315,7 +315,7 @@ body.v-beleg .dock{display:block}
       <button class="btn" id="exeImport" hidden>Daten aus dem Windows-Programm übernehmen</button>
       <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
     </div></div>
-    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (7)</small></div></div>
+    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (8)</small></div></div>
 </section>
 </main>
 
@@ -532,9 +532,9 @@ async function gx(method,path,body,headers){const t=await webAccess();
  const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:{Authorization:'Bearer '+t,...(body&&typeof body!=='string'?{'Content-Type':'application/json'}:{}),...(headers||{})},body:body==null?undefined:typeof body==='string'?body:JSON.stringify(body)});
  return r}
 async function gErr(r){const j=await r.json().catch(()=>({}));return{error:(j.error&&j.error.message)||('Microsoft 365 meldet Fehler '+r.status),status:r.status}}
-async function webCloudGet(){const r=await gx('GET',CLOUD_PATH+'?$select=eTag,@microsoft.graph.downloadUrl');
- if(r.status===404)return{ok:true,exists:false};if(!r.ok)throw await gErr(r);const m=await r.json();
- const d=await fetch(m['@microsoft.graph.downloadUrl'],{cache:'no-store'});if(!d.ok)throw{error:'Download fehlgeschlagen ('+d.status+')'};
+async function webCloudGet(){const r=await gx('GET',CLOUD_PATH);
+ if(r.status===404)return{ok:true,exists:false};if(!r.ok)throw await gErr(r);const m=await r.json(),dl=m['@microsoft.graph.downloadUrl'];
+ const d=/^https:\/\//.test(dl||'')?await fetch(dl,{cache:'no-store'}):await gx('GET',CLOUD_PATH+':/content');if(!d.ok)throw{error:'Download fehlgeschlagen ('+d.status+')'};
  return{ok:true,exists:true,etag:m.eTag,text:await d.text()}}
 async function webCloudPut(text,etag){const r=await gx('PUT',CLOUD_PATH+':/content'+(etag?'':'?@microsoft.graph.conflictBehavior=fail'),text,{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})});
  if(r.status===412||r.status===409)return{ok:false,conflict:true};if(!r.ok)throw await gErr(r);const m=await r.json();return{ok:true,etag:m.eTag}}

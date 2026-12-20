@@ -95,7 +95,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--field)}
 .tag{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;background:var(--field);color:var(--head);white-space:nowrap}
 .tag.offen{background:#E0EEF9;color:#0B3A5E}.tag.bezahlt,.tag.angenommen{background:#E7F2DB;color:#2c5a12}
 .rowSt{width:auto;padding:3px 6px;font-size:13px;font-weight:bold;border-radius:12px}.rowSt.st-angenommen{background:#dff3e4;color:#1d6b34}.rowSt.st-abgelehnt,.rowSt.st-ersetzt{background:#eceff3;color:#5b6472}
-.sbadge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:6;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:12px;padding:3px 10px;cursor:pointer}.sbadge.fehler{background:#fde2df;color:#8a1c12;border-color:#f2b8b5}.sbadge.ok{color:#1d6b34}
+.sbadge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:6;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-size:12px;padding:3px 10px;cursor:pointer}.sbadge.fehler{background:#fde2df;color:#8a1c12;border-color:#f2b8b5}.sbadge.ok{color:#1d6b34}.sbadge.offline{background:#fff4d6;color:#5a4300;border-color:#e8c766}
 .stsel{display:block;margin-top:8px;font-weight:bold}.stsel select{width:auto;display:inline-block;margin-left:6px;padding:4px 8px}
 .tag.ueber{background:#fde2df;color:#8a1c12}.tag.storniert,.tag.abgelehnt,.tag.ersetzt,.tag.storno{background:#eceff3;color:#5b6472;text-decoration:line-through}
 .tag.entwurf{background:#fff4d6;color:#5a4300}
@@ -368,7 +368,7 @@ body.v-beleg .dock{display:block}
     <div class="note" id="mailAlt" hidden></div>
     <div class="note m365">Einmalige Einrichtung im <b>Microsoft Entra Admin Center</b> (entra.microsoft.com, mit deinem Microsoft-365-Konto): <b>Anwendungen → App-Registrierungen → Neue Registrierung</b>. Name „Siebenmorgen Büro“, Kontotyp „Nur Konten in diesem Organisationsverzeichnis“, Umleitungs-URI: Plattform <b>„Öffentlicher Client/nativ (mobil und Desktop)“</b> mit <b id="msRedirect">http://localhost/ms-callback</b>. Danach von der Übersichtsseite der App die <b>Anwendungs-ID</b> und die <b>Verzeichnis-ID</b> hier eintragen und anmelden. Beim ersten Anmelden die Berechtigungen „E-Mails senden“ und „Postfach lesen und schreiben“ bestätigen.</div>
   </div>
-  <div class="card" id="syncCard" hidden><div class="sec"><h2>Abgleich iPhone ↔ PC (OneDrive)</h2><span class="status" id="syncState"></span></div>
+  <div class="card" id="syncCard" hidden><div class="sec"><h2>Abgleich PC ↔ iPhone ↔ Tablet (OneDrive)</h2><span class="status" id="syncState"></span></div>
     <div class="in">
       <div class="web"><label for="w_client">Anwendungs-ID (Client-ID)</label><input id="w_client" autocomplete="off" placeholder="aus der Entra-App"></div>
       <div class="web"><label for="w_tenant">Verzeichnis-ID (optional)</label><input id="w_tenant" autocomplete="off"></div>
@@ -464,12 +464,36 @@ const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Ma
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
-let L={};
+// L: alle Daten {"kunden/<id>":{…,_m:Änderungszeit}, …, _del:{pfad:Löschzeit}} · S: Stand des Abgleichs mit OneDrive (nur dieses Gerät)
+let L={},S={},gesperrt=false;
 const DS=window.desktopStore||null;
-let lsT;function saveLocal(){clearTimeout(lsT);lsT=setTimeout(()=>{const j=JSON.stringify(L);if(DS){try{DS.save(j)}catch(e){toast('Speichern auf dem PC fehlgeschlagen: '+e.message)}}else try{localStorage.setItem(LKEY,j)}catch(e){}},150)}
-addEventListener('beforeunload',()=>{if(DS){clearTimeout(lsT);try{DS.saveSync(JSON.stringify(L))}catch(e){}}});
+// Browser (iPhone, Tablet): IndexedDB – bleibt dauerhaft und fasst später auch Fotos. Bis Version 1.1: localStorage.
+const IDB={db:null,
+ open(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('siebenmorgen-buero',1)}catch(e){return rej(e)}
+  r.onupgradeneeded=()=>{for(const n of ['kv','dateien'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};
+  r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>this.db.close();res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Speicher blockiert'))})},
+ get(k){return new Promise((res,rej)=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ put(o){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite'),s=t.objectStore('kv');for(const k in o)s.put(o[k],k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new Error('Speichern abgebrochen'))})}};
+async function loadLocal(){
+ if(DS){try{L=JSON.parse(DS.load()||'{}')}catch(e){L={}}try{S=JSON.parse((DS.stateLoad&&await DS.stateLoad())||'{}')}catch(e){S={}}return}
+ if(IS_WEB&&window.indexedDB)try{await IDB.open();const l=await IDB.get('L');
+  if(l){L=l;S=(await IDB.get('S'))||{};return}
+  try{L=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){L={}}S={};await IDB.put({L,S});return}   // einmalig aus dem bisherigen Speicher übernehmen
+ catch(e){console.warn('IndexedDB nicht nutzbar',e);IDB.db=null}
+ try{L=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){L={}}try{S=JSON.parse(localStorage.getItem(LKEY+'-abgleich')||'{}')}catch(e){S={}}}
+let lsT,saveP=Promise.resolve();
+function saveLocal(){clearTimeout(lsT);lsT=setTimeout(saveNow,150)}
+function saveNow(mitS){clearTimeout(lsT);if(gesperrt||mode!=='lokal')return saveP;
+ const j=IDB.db?null:JSON.stringify(L),sj=mitS?JSON.stringify(S):null;
+ saveP=saveP.then(async()=>{
+  if(DS){await DS.save(j);if(sj&&DS.stateSave)await DS.stateSave(sj)}
+  else if(IDB.db)await IDB.put(sj?{L,S:JSON.parse(sj)}:{L});
+  else{localStorage.setItem(LKEY,j);if(sj)localStorage.setItem(LKEY+'-abgleich',sj)}
+ }).catch(e=>{console.error(e);toast('Speichern auf diesem Gerät fehlgeschlagen: '+((e&&e.message)||e))});return saveP}
+addEventListener('beforeunload',()=>{if(DS&&mode==='lokal'&&!gesperrt){clearTimeout(lsT);try{DS.saveSync(JSON.stringify(L))}catch(e){}}});
 function backendSet(path,data){
  if(db)return db.doc(path).set(data);
+ if(path==='config/zaehler'&&L[path]){data=zMerge(data,L[path]);ZAE={...data}}   // Zähler gehen nie zurück
  L[path]={...data,_m:Date.now()};if(L._del)delete L._del[path];saveLocal();syncSoon();return Promise.resolve();
 }
 function backendDel(path){if(db)return db.doc(path).delete();delete L[path];L._del={...(L._del||{}),[path]:Date.now()};saveLocal();syncSoon();return Promise.resolve()}
@@ -482,7 +506,8 @@ function put(col,o,delay){D[col].set(o.id,o);return savePath(col+'/'+o.id,o,dela
 function remove(col,id){D[col].delete(id);delete pend[col+'/'+id];clearTimeout(timers[col+'/'+id]);return enqueue(col+'/'+id,()=>backendDel(col+'/'+id))}
 function saveCfg(delay=600){const c={...CFG};return savePath('config/firma',c,delay)}
 function saveZae(){return savePath('config/zaehler',{...ZAE},0)}
-addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+const sichern=()=>flushAll().then(()=>saveNow(true));
+addEventListener('pagehide',sichern);document.addEventListener('visibilitychange',()=>{if(document.hidden)sichern()});
 
 function applyDocs(col,docs){
  const m=new Map();docs.forEach(([id,x])=>m.set(id,{...x,id}));
@@ -493,7 +518,7 @@ function applyDocs(col,docs){
 async function connect(){
  let to=setTimeout(()=>{if(mode==='laden')$('#connWarn').textContent='Der Datenspeicher antwortet noch nicht. Bitte einen Moment warten – oder die Seite später neu öffnen.'},10000);
  let h=null;if(!DS)try{h=await window.claude?.use?.('db')}catch(e){h=null}
- if(!h){clearTimeout(to);startLocal();return}
+ if(!h){clearTimeout(to);startLocal().catch(e=>{console.error(e);toast('Die Daten auf diesem Gerät konnten nicht geladen werden: '+((e&&e.message)||e))});return}
  db=h;mode='db';
  const done=()=>{if(loaded.size>=COLS.length+2){clearTimeout(to);$('#connWarn').hidden=true;firstLoad()}};
  const fail=e=>{clearTimeout(to);const w=$('#connWarn');w.hidden=false;w.textContent='Verbindung zum Datenspeicher unterbrochen ('+(e&&e.code||'Fehler')+'). Bitte die Seite neu laden. Nichts wird lokal gelöscht.'};
@@ -501,13 +526,22 @@ async function connect(){
  db.doc('config/firma').onSnapshot(s=>{if(!('config/firma' in pend))CFG={...DEF,...(s.exists?s.data():{})};if(!s.metadata.fromCache)loaded.add('cfg');done();refresh()},fail);
  db.doc('config/zaehler').onSnapshot(s=>{if(!('config/zaehler' in pend))ZAE={...(s.exists?s.data():{})};if(!s.metadata.fromCache)loaded.add('zae');done()},fail);
 }
-function startLocal(){
- mode='lokal';try{L=JSON.parse((DS?DS.load():localStorage.getItem(LKEY))||'{}')}catch(e){L={}}
+// Nur ein Fenster je Gerät arbeitet mit den Daten – sonst überschreiben sich zwei offene Tabs gegenseitig.
+function webLock(steal){if(!navigator.locks||!navigator.locks.request)return Promise.resolve(true);
+ return new Promise(res=>{let ok=false;
+  navigator.locks.request('siebenmorgen-buero',steal?{steal:true}:{ifAvailable:true},lk=>{if(!lk)return res(false);ok=true;res(true);return new Promise(()=>{})})
+   .catch(()=>{if(ok){gesperrt=true;lockMsg(true)}else res(true)})})}
+function lockMsg(weg){let o=$('#lockOv');if(!o){o=document.createElement('div');o.id='lockOv';o.className='dlg';o.style.cssText='display:flex;z-index:60';document.body.appendChild(o)}
+ o.innerHTML='<div><h3>'+(weg?'In einem anderen Fenster geöffnet':'Schon geöffnet')+'</h3><p>'+(weg?'Siebenmorgen Büro ist jetzt in einem anderen Fenster oder Tab geöffnet. Damit nichts doppelt gespeichert wird, ist dieses Fenster gesperrt.':'Siebenmorgen Büro ist auf diesem Gerät schon in einem anderen Fenster oder Tab geöffnet. Bitte dort weiterarbeiten – oder hier übernehmen, dann wird das andere Fenster gesperrt.')+'</p><div style="display:flex;justify-content:flex-end"><button class="btn p" type="button" id="lockTake">Hier weiterarbeiten</button></div></div>';
+ if(weg)$('#lockTake').onclick=()=>location.reload()}
+async function startLocal(){
+ if(IS_WEB&&!(await webLock())){lockMsg(false);await new Promise(r=>{$('#lockTake').onclick=r});$('#lockOv').remove();await webLock(true)}
+ await loadLocal();mode='lokal';
  COLS.forEach(col=>applyDocs(col,Object.entries(L).filter(([k])=>k.startsWith(col+'/')).map(([k,v])=>[k.slice(col.length+1),v])));
  CFG={...DEF,...(L['config/firma']||{})};ZAE={...(L['config/zaehler']||{})};
  const w=$('#connWarn');w.hidden=false;if(DS){w.hidden=true;$('#bkNote')&&($('#bkNote').textContent='Die Daten liegen auf diesem PC in: '+DS.path()+'. Bei jedem Start wird automatisch eine Tagessicherung im Unterordner „Sicherungen“ angelegt. Kopiere den Ordner regelmäßig auf einen USB-Stick oder in deinen Cloud-Ordner.')}else w.textContent='Der Online-Datenspeicher ist in dieser Ansicht nicht verfügbar. Daten werden nur in diesem Browser gespeichert – bitte regelmäßig unter Einstellungen eine Sicherung herunterladen.';
  COLS.forEach(c=>loaded.add(c));firstLoad();refresh();
- if(IS_WEB){w.hidden=true;webBoot()}else cloudInit();
+ if(IS_WEB){w.hidden=true;webBoot();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}else cloudInit();
 }
 function reloadFromL(){
  COLS.forEach(col=>applyDocs(col,Object.entries(L).filter(([k])=>k.startsWith(col+'/')).map(([k,v])=>[k.slice(col.length+1),v])));
@@ -521,16 +555,23 @@ function firstLoad(){if(booted)return;booted=true;
 }
 
 /* ================= Abgleich über OneDrive ================= */
+// Ablage: „Siebenmorgen Büro/Daten/<Sammlung>/<Kennung>.json“ – eine kleine Datei je Kunde, Angebot, Rechnung, Artikel
+// und Einstellung. Die Geräte holen über die Änderungsliste von OneDrive (delta) nur, was sich geändert hat, und laden
+// nur hoch, was sie selbst geändert haben (abgesichert über eTag). Gelöschtes bleibt als kleiner Löschvermerk stehen.
+// Fehlt eine Datei oder ein Ordner, stellt das Programm sie aus den Daten des Geräts wieder her.
+// Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.1";
+const APP_VER="v1.2";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
-let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'};
+const SAMMLUNGEN=[...COLS,'config'];
+const LIESMICH='Dieser Ordner gehört zum Programm „Siebenmorgen Büro“.\r\n\r\nJede Datei ist ein Kunde, ein Angebot, eine Rechnung, ein Artikel oder eine Einstellung. PC, iPhone und Tablet gleichen sich über diese Dateien ab.\r\nBitte hier nichts von Hand ändern, verschieben oder löschen. Fehlende Dateien stellt das Programm von selbst wieder her.\r\n\r\nEine Gesamtsicherung aller Daten liegt eine Ebene höher in „daten.json“.\r\n';
+let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'},chg=false,hinweise=[];
 function cloudTransport(){
- if(mode!=='lokal')return null;
- if(DS&&DS.cloudGet)return PCMS&&PCMS.connected&&PCMS.cloudOk?{get:DS.cloudGet,put:DS.cloudPut}:null;
- if(IS_WEB)return WEB.ready()?{get:webCloudGet,put:webCloudPut}:null;
+ if(mode!=='lokal'||gesperrt)return null;
+ if(DS&&DS.drive)return PCMS&&PCMS.connected&&PCMS.cloudOk?'pc':null;
+ if(IS_WEB)return WEB.ready()?'web':null;
  return null}
 function sig(o){return Object.keys(o).filter(k=>k!=='_del').sort().map(k=>k+':'+((o[k]&&o[k]._m)||0)+(k==='config/zaehler'?JSON.stringify(Object.entries(o[k]).sort()):'')).join('|')+'#'+Object.keys(o._del||{}).sort().join('|')}
 function mergeData(a,b){
@@ -542,27 +583,51 @@ function mergeData(a,b){
   if(!v||(del[k]&&del[k]>=(v._m||0)))continue;out[k]=v}
  const cut=Date.now()-120*864e5;for(const k in del)if(del[k]<cut||out[k])delete del[k];
  out._del=del;return out}
-function setSync(state,text){syncInfo={state,text};const el=$('#syncState');if(el)el.textContent=text;const b=$('#syncBadge');if(b){b.hidden=state==='aus';b.textContent=state==='fehler'?'⚠ Abgleich':state==='laeuft'?'↻':'✓ OneDrive';b.className='sbadge '+state;b.title=text}}
+const zMerge=(a,b)=>{const v={...b,...a};for(const z in b)if(z!=='_m')v[z]=Math.max(+a[z]||0,+b[z]||0);return v};
+const zSame=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>k==='_m'||(+a[k]||0)===(+b[k]||0));
+// Dateinamen: Kennungen aus Kleinbuchstaben und Ziffern direkt, alle anderen hexadezimal (OneDrive unterscheidet keine Groß-/Kleinschreibung)
+const encName=id=>/^[a-z0-9_-]{1,100}$/.test(id)?id+'.json':'='+[...new TextEncoder().encode(id)].map(b=>b.toString(16).padStart(2,'0')).join('')+'.json';
+function decName(n){let m=/^([a-z0-9_-]{1,100})\.json$/.exec(n||'');if(m)return m[1];m=/^=((?:[0-9a-f]{2}){1,200})\.json$/.exec(n||'');
+ if(m)try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(m[1].match(/../g).map(h=>parseInt(h,16))))}catch(e){}return null}
+const okCol=c=>/^[a-z][a-z0-9_-]{0,40}$/.test(c||'');
+function setSync(state,text){syncInfo={state,text};const el=$('#syncState');if(el)el.textContent=text;const b=$('#syncBadge');
+ if(b){const n=state==='offline'?pendingCount():0;b.hidden=state==='aus';b.textContent=state==='fehler'?'⚠ Abgleich':state==='laeuft'?'↻':state==='offline'?'Offline'+(n?' · '+n:''):'✓ OneDrive';b.className='sbadge '+state;b.title=text}}
+// Wie viele Änderungen dieses Geräts noch nicht in OneDrive sind
+function pendingCount(){const idx=S.idx||{},del=L._del||{};let n=0;
+ for(const p in L){if(p==='_del'||p==='config/zaehler'||p.indexOf('/')<1||!L[p])continue;const e=idx[p];if(!e||(+L[p]._m||0)>e.m)n++}
+ for(const p in del)if(!L[p]){const e=idx[p];if(!e||(!e.d&&del[p]>=e.m))n++}
+ return n}
 function syncSoon(ms=3000){if(!cloudTransport())return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),ms)}
+let lockQ=Promise.resolve();
+function exklusiv(fn){const p=lockQ.then(fn);lockQ=p.catch(()=>{});return p}   // Abgleich und Nummernvergabe nacheinander
 async function syncNow(manual){
- const ct=cloudTransport();if(!ct){if(manual)toast('Noch nicht mit Microsoft 365 / OneDrive verbunden.');return}
- if(syncBusy){syncAgain=true;return}syncBusy=true;setSync('laeuft','Abgleich läuft …');
+ if(!cloudTransport()){if(manual)toast('Noch nicht mit Microsoft 365 / OneDrive verbunden.');return}
+ if(syncBusy){syncAgain=true;return}syncBusy=true;
+ try{await exklusiv(()=>syncRun(manual))}finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(800)}}}
+const hhmm=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function commitL(){chg=false;saveLocal();reloadFromL()}
+async function syncRun(manual,streng){
+ if(!cloudTransport()){if(streng)throw{error:'nicht mit OneDrive verbunden'};return}
+ setSync('laeuft','Abgleich läuft …');hinweise=[];
  try{
-  await flushAll();
-  for(let i=0;;i++){
-   const r=await ct.get();if(!r||!r.ok)throw r||{};
-   let remote={};if(r.exists)try{remote=JSON.parse(r.text||'{}')}catch(e){throw{error:'Die Datei in OneDrive ist beschädigt.'}}
-   const m=mergeData(L,remote);
-   if(sig(m)!==sig(L)){L=m;saveLocal();reloadFromL()}
-   if(!r.exists||sig(m)!==sig(remote)){const p=await ct.put(JSON.stringify(m),r.exists?r.etag:'');
-    if(p&&p.conflict&&i<4)continue;if(!p||!p.ok)throw p||{}}
-   break}
-  setSync('ok','Abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr');
- }catch(e){const st=e&&e.status,msg=String((e&&(e.error||e.message))||'keine Verbindung');
-  setSync('fehler',st===401||st===403||/consent|interaction|invalid_grant|anmelden/i.test(msg)?'Bitte neu bei Microsoft 365 anmelden ('+msg.slice(0,120)+')':'Abgleich nicht möglich: '+msg.slice(0,160)+' – die Daten bleiben auf diesem Gerät gespeichert.');
-  if(manual)toast(syncInfo.text)}
- finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(500)}}
-}
+  for(let k=0;;k++)try{chg=false;await flushAll();
+    await ensureFolders();
+    await pullChanges();if(chg)commitL();
+    await legacyPull();if(chg)commitL();
+    await confirmVorl();if(chg)commitL();
+    await pushAll();if(chg)commitL();
+    await legacyPush();if(chg){commitL();syncAgain=true}
+    break}
+   catch(e){if(e&&e.again&&k<2){S={leg:S.leg};continue}throw e}
+  await saveNow(true);
+  const n=pendingCount();
+  setSync('ok','Abgeglichen um '+hhmm()+' Uhr'+(n?' · '+n+' Änderung'+(n>1?'en':'')+' noch offen':''));
+  if(hinweise.length)ask('Nummer geändert',hinweise.join(' ')+' Die bisherige Nummer war inzwischen auf einem anderen Gerät vergeben. Falls du schon ein PDF weitergegeben hast, bitte ein neues erstellen.',[['OK',null,1]]);
+ }catch(e){if(chg)commitL();await saveNow(true);
+  const st=e&&e.status,msg=String((e&&(e.error||e.message))||'keine Verbindung'),n=pendingCount();
+  if((e&&e.net)||navigator.onLine===false)setSync('offline','Keine Internetverbindung – '+(n?n+(n>1?' Änderungen werden':' Änderung wird')+' übertragen, sobald wieder Netz da ist.':'alles ist auf dem Gerät gespeichert.'));
+  else setSync('fehler',st===401||st===403||/consent|interaction|invalid_grant|anmelden/i.test(msg)?'Bitte neu bei Microsoft 365 anmelden ('+msg.slice(0,120)+')':'Abgleich nicht möglich: '+msg.slice(0,160)+' – die Daten bleiben auf diesem Gerät gespeichert.');
+  if(manual)toast(syncInfo.text);if(streng)throw e}}
 async function cloudInit(){
  if(DS&&DS.msStatus){try{PCMS=await DS.msStatus()}catch(e){PCMS=null}}
  if(!cloudTransport()){setSync('aus',DS&&PCMS&&PCMS.connected&&!PCMS.cloudOk?'Für den Abgleich bitte einmal neu bei Microsoft 365 anmelden (OneDrive-Freigabe fehlt).':'nicht verbunden');return}
@@ -570,6 +635,187 @@ async function cloudInit(){
 setInterval(()=>{if(!document.hidden)syncSoon(10)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300)});
 addEventListener('online',()=>syncSoon(300));
+addEventListener('offline',()=>{if(cloudTransport()&&!syncBusy){const n=pendingCount();setSync('offline','Keine Internetverbindung – '+(n?n+(n>1?' Änderungen werden':' Änderung wird')+' übertragen, sobald wieder Netz da ist.':'alles ist auf dem Gerät gespeichert.'))}});
+
+// Aufruf an Microsoft Graph – im Browser direkt, im Windows-Programm über dessen Hilfsdienst. Ergebnis {s:Status,b:Text,j()}
+async function gr(method,path,body,headers){
+ path=String(path).replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/,'');headers=headers||{};
+ if(body!=null&&typeof body!=='string'){body=JSON.stringify(body);headers={'Content-Type':'application/json',...headers}}
+ for(let i=0;;i++){let r;
+  if(DS){let x;try{x=await DS.drive({m:method,p:path,h:headers,b:body==null?null:body})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
+   if(!x||!x.s)throw{error:(x&&x.error)||'keine Verbindung',net:true};r={s:x.s,b:x.b||'',ra:x.ra}}
+  else{let f,b;try{f=await gx(method,path,body,headers);b=await f.text()}catch(e){if(e&&e.status)throw e;throw{error:'keine Internetverbindung',net:true}}
+   r={s:f.status,b,ra:f.headers.get('Retry-After')};if(r.s===401&&i===0){WEB.tok=null;continue}}
+  if((r.s===429||r.s===503)&&i<3){await new Promise(z=>setTimeout(z,Math.min(30,+r.ra||2*(i+1))*1000));continue}
+  r.j=()=>{try{return JSON.parse(r.b||'{}')}catch(e){return{}}};return r}}
+function grErr(r){const j=r.j?r.j():{};return{error:(j.error&&j.error.message)||('Microsoft 365 meldet Fehler '+r.s),status:r.s}}
+// Datei holen: {e:eTag,t:Inhalt} oder null, wenn es sie nicht mehr gibt. Im Browser geht das nur über die vorab
+// freigegebene Download-Adresse; die Metadaten dafür ohne $select abrufen, sonst fehlt die Adresse.
+async function getFile(id,vor){
+ const ip='/me/drive/items/'+encodeURIComponent(id);
+ if(DS){let x;try{x=await DS.drive({m:'GET',p:ip,dl:true})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
+  if(!x||!x.s)throw{error:(x&&x.error)||'keine Verbindung',net:true};if(x.s===404)return null;
+  if(x.s!==200)throw{error:x.error||('Download fehlgeschlagen ('+x.s+')'),status:x.s};return{e:x.e,t:x.b||''}}
+ let e=vor&&vor.e,u=vor&&vor.u;
+ if(!/^https:\/\//.test(u||'')){vor=null;const m=await gr('GET',ip);if(m.s===404)return null;if(m.s!==200)throw grErr(m);
+  const j=m.j();e=j.eTag;u=j['@microsoft.graph.downloadUrl'];
+  if(!/^https:\/\//.test(u||'')){const c=await gr('GET',ip+'/content');if(c.s===404)return null;if(c.s!==200)throw grErr(c);return{e,t:c.b}}}
+ let d,t;try{d=await fetch(u,{cache:'no-store'});t=await d.text()}catch(x){throw{error:'keine Internetverbindung',net:true}}
+ if(d.status===404)return null;
+ if(!d.ok){if(vor)return getFile(id);throw{error:'Download fehlgeschlagen ('+d.status+')'}}
+ return{e,t}}
+async function listChildren(id){const out=[];let u='/me/drive/items/'+id+'/children';
+ while(u){const r=await gr('GET',u);if(r.s===404)throw{again:true,error:'Ordner in OneDrive nicht gefunden'};if(r.s!==200)throw grErr(r);const j=r.j();out.push(...(j.value||[]));u=j['@odata.nextLink']||''}return out}
+async function folderAt(parent,name){   // parent: '/me/drive/root' oder '/me/drive/items/<id>'
+ const p=parent+':/'+encodeURIComponent(name);let r=await gr('GET',p);
+ if(r.s===200){const j=r.j();if(!j.folder)throw{error:'„'+name+'“ in OneDrive ist kein Ordner.'};return{id:j.id}}
+ if(r.s!==404)throw grErr(r);
+ r=await gr('POST',parent+'/children',{name,folder:{},'@microsoft.graph.conflictBehavior':'fail'});
+ if(r.s===200||r.s===201)return{id:r.j().id,neu:true};
+ if(r.s===409){r=await gr('GET',p);if(r.s===200)return{id:r.j().id}}
+ if(r.s===404)throw{again:true,error:'Ordner in OneDrive nicht gefunden'};
+ throw grErr(r)}
+async function ensureFolders(){
+ S.idx=S.idx||{};S.f=S.f||{};
+ if(S.root&&S.daten&&SAMMLUNGEN.every(c=>S.f[c]))return;
+ if(!S.root)S.root=(await folderAt('/me/drive/root','Siebenmorgen Büro')).id;
+ if(!S.daten){const d=await folderAt('/me/drive/items/'+S.root,'Daten');S.daten=d.id;
+  if(d.neu)try{await gr('PUT','/me/drive/items/'+d.id+':/LIESMICH.txt:/content',LIESMICH,{'Content-Type':'text/plain; charset=utf-8'})}catch(e){}}
+ for(const c of SAMMLUNGEN)if(!S.f[c])S.f[c]=(await folderAt('/me/drive/items/'+S.daten,c)).id}
+async function pool(list,n,fn){let i=0,err=null;
+ const w=async()=>{while(!err&&i<list.length){const x=list[i++];try{await fn(x)}catch(e){err=err||e}}};
+ await Promise.all(Array.from({length:Math.min(n,list.length)},w));if(err)throw err}
+// Gemeldete Einträge (Änderungsliste oder Ordnerinhalt) auswerten: was muss geladen werden?
+function takeItems(items,full){
+ const dirOf={};for(const c in S.f)dirOf[S.f[c]]=c;
+ const byId={};for(const p in S.idx)byId[S.idx[p].i]=p;
+ const last=new Map();for(const it of items)if(it&&it.id)last.set(it.id,it);   // je Eintrag zählt die letzte Meldung
+ const get=[],seen=new Set();
+ for(const it of last.values()){
+  const par=it.parentReference&&it.parentReference.id,gone=!!it.deleted;
+  if(it.id===S.root||it.id===S.daten){if(gone||(it.id===S.daten&&par&&par!==S.root))return{reset:true};continue}
+  if(dirOf[it.id]){if(gone||(par&&par!==S.daten)){const c=dirOf[it.id];delete S.f[c];for(const p in S.idx)if(p.startsWith(c+'/'))delete S.idx[p]}continue}
+  if(!it.folder&&((S.leg&&S.leg.i&&it.id===S.leg.i)||(!gone&&par===S.root&&/^daten\.json$/i.test(it.name||'')))){   // Gesamtdatei daten.json
+   const h={i:it.id,e:it.eTag,h:it.file&&it.file.hashes&&it.file.hashes.quickXorHash,n:it.size,u:it['@microsoft.graph.downloadUrl'],gone:gone||!!(par&&par!==S.root)};
+   const v=S.legNeu;if(!v||v.voll||v.gone||!h.gone)S.legNeu=h;continue}   // bleibt gemerkt, bis daten.json verarbeitet ist
+  if(it.folder){if(!gone&&par===S.daten&&okCol(it.name)&&!S.f[it.name]){S.f[it.name]=it.id;dirOf[it.id]=it.name}continue}
+  const c=!gone&&it.file?dirOf[par]:null,id=c?decName(it.name):null,p=id?c+'/'+id:null,old=byId[it.id];
+  if(old&&old!==p)delete S.idx[old];   // gelöscht, verschoben oder umbenannt: wird beim Hochladen wiederhergestellt
+  if(!p)continue;
+  seen.add(p);const e=S.idx[p];
+  if(e&&e.i===it.id&&e.e===it.eTag)continue;   // unverändert, z. B. eigenes Hochladen
+  if(gleich(p,it)){const loc=L[p];S.idx[p]={i:it.id,e:it.eTag,m:loc?(+loc._m||0):L._del[p],...(loc?{}:{d:1})};continue}   // Inhalt hat dieses Gerät schon
+  get.push({p,i:it.id,e:it.eTag,u:it['@microsoft.graph.downloadUrl']})}
+ if(full)for(const p in S.idx)if(!seen.has(p))delete S.idx[p];
+ return{get}}
+// Stimmt die Datei in OneDrive (Prüfsumme) mit dem überein, was dieses Gerät dafür schreiben würde? Dann muss sie nicht geladen werden –
+// spart beim ersten Abgleich eines Geräts, das die Daten schon hat, und nach einem Neuaufbau das Herunterladen.
+function gleich(p,it){const h=it.file&&it.file.hashes&&it.file.hashes.quickXorHash;if(!h)return false;
+ const loc=L[p],t=loc?(loc.nrV?null:JSON.stringify({_p:p,...loc})):(L._del&&L._del[p]?JSON.stringify({_p:p,_m:L._del[p],_geloescht:true}):null);
+ if(!t)return false;const b=new TextEncoder().encode(t);return(it.size==null||b.length===+it.size)&&qxh(b)===h}
+function applyRemote(p,o,i,e){
+ delete o._p;const rm=+o._m||0,loc=L[p],lm=loc?(+loc._m||0):0,del=(L._del&&L._del[p])||0;
+ if(o._geloescht){
+  if(loc&&lm<=rm){delete L[p];chg=true}
+  if(!L[p]&&del<rm){L._del={...(L._del||{}),[p]:rm};chg=true}
+  S.idx[p]={i,e,m:rm,d:1};return}
+ if(p==='config/zaehler'&&loc){
+  if(zSame(zMerge(loc,o),o)){if(!zSame(loc,o)||lm!==rm){L[p]={...o};chg=true}}
+  else{const z=zMerge(loc,o);z._m=Math.max(Date.now(),lm+1,rm+1);L[p]=z;chg=true}   // eigene höhere Zähler gehen wieder hoch
+  S.idx[p]={i,e,m:rm};return}
+ if(loc?rm>lm:(!del||del<rm)){L[p]=o;if(del&&del<rm)delete L._del[p];chg=true}
+ S.idx[p]={i,e,m:rm}}
+async function fetchApply(list,lbl){let done=0;
+ await pool(list,4,async x=>{const f=await getFile(x.i,x.u?{e:x.e,u:x.u}:null);
+  if(lbl&&list.length>20&&++done%10===0)setSync('laeuft',lbl+': '+done+' von '+list.length+' …');
+  if(!f){if(S.idx[x.p]&&S.idx[x.p].i===x.i)delete S.idx[x.p];return}
+  let o=null;try{o=JSON.parse(f.t)}catch(e){}
+  if(!o||typeof o!=='object'||Array.isArray(o)){S.idx[x.p]={i:x.i,e:f.e||x.e,m:0};return}   // unlesbar: wird mit dem Stand dieses Geräts überschrieben
+  if(o._p&&o._p!==x.p)return;
+  applyRemote(x.p,o,x.i,f.e||x.e)})}
+async function pullChanges(){
+ const items=[];let dl=S.delta;const full=!dl;if(full)S.legNeu={voll:true};
+ if(dl){let u=dl;
+  while(u){const r=await gr('GET',u);
+   if(r.s===410||r.s===404||r.s===400){S.delta='';return pullChanges()}   // Änderungsstand abgelaufen: Ordner neu einlesen
+   if(r.s!==200)throw grErr(r);const j=r.j();items.push(...(j.value||[]));
+   if(j['@odata.nextLink'])u=j['@odata.nextLink'];else{dl=j['@odata.deltaLink']||dl;u=''}}}
+ else{const r=await gr('GET','/me/drive/root/delta?token=latest');if(r.s!==200)throw grErr(r);   // erst den Stand merken, dann einlesen: nichts geht verloren
+  dl=r.j()['@odata.deltaLink'];if(!dl)throw{error:'OneDrive liefert keinen Änderungsstand.'};
+  for(const it of await listChildren(S.daten))if(it.folder&&okCol(it.name)&&!S.f[it.name])S.f[it.name]=it.id;
+  for(const c in S.f)for(const it of await listChildren(S.f[c]))items.push({...it,parentReference:{...(it.parentReference||{}),id:S.f[c]}})}
+ const t=takeItems(items,full);if(t.reset)throw{again:true,error:'Ordner „Daten“ in OneDrive fehlt'};
+ await fetchApply(t.get,full?'Erster Abgleich':'');
+ S.delta=dl}
+async function upJob(j){
+ const c=j.p.slice(0,j.p.indexOf('/')),id=j.p.slice(c.length+1),m=j.d?(+j.d._m||0):j.t;
+ if(!S.f[c])S.f[c]=(await folderAt('/me/drive/items/'+S.daten,c)).id;
+ const body=JSON.stringify(j.d?{_p:j.p,...j.d}:{_p:j.p,_m:j.t,_geloescht:true}),H={'Content-Type':'application/json'};
+ const r=j.e?await gr('PUT','/me/drive/items/'+j.e.i+'/content',body,{...H,'If-Match':j.e.e||'*'})
+  :await gr('PUT','/me/drive/items/'+S.f[c]+':/'+encodeURIComponent(encName(id))+':/content?@microsoft.graph.conflictBehavior=fail',body,H);
+ if(r.s===200||r.s===201){const x=r.j();if(!x.id)throw{error:'OneDrive hat das Speichern nicht bestätigt.'};S.idx[j.p]={i:x.id,e:x.eTag,m,...(j.d?{}:{d:1})};return true}
+ if(r.s===412||r.s===409)return false;   // inzwischen woanders geändert
+ if(r.s===404){if(j.e)delete S.idx[j.p];else{delete S.f[c];for(const p in S.idx)if(p.startsWith(c+'/'))delete S.idx[p]}return true}
+ throw grErr(r)}
+async function clash(j){   // jemand anderes war schneller: aktuellen Stand holen und zusammenführen, danach erneut hochladen
+ const c=j.p.slice(0,j.p.indexOf('/')),id=j.p.slice(c.length+1);let i=S.idx[j.p]&&S.idx[j.p].i;
+ if(!i){const r=await gr('GET','/me/drive/items/'+S.f[c]+':/'+encodeURIComponent(encName(id)));if(r.s===404)return;if(r.s!==200)throw grErr(r);i=r.j().id}
+ await fetchApply([{p:j.p,i,e:''}])}
+async function pushAll(){
+ for(let runde=0;runde<4;runde++){
+  const jobs=[],neu=[],del=L._del||{};
+  for(const p in L){const k=p.indexOf('/'),d=L[p];if(p==='_del'||k<1||!okCol(p.slice(0,k))||!d||d.nrV)continue;
+   const e=S.idx[p],m=+d._m||0;if(!e||m>e.m)jobs.push({p,d,e});else if(m<e.m||e.d)neu.push(p)}
+  for(const p in del){if(L[p]||!okCol(p.slice(0,p.indexOf('/'))))continue;const e=S.idx[p];
+   if(!e||(!e.d&&del[p]>=e.m))jobs.push({p,t:del[p],e});else if(!e.d)neu.push(p)}
+  if(!jobs.length&&!neu.length)return;
+  if(neu.length)await fetchApply(neu.map(p=>({p,i:S.idx[p].i,e:''})));   // OneDrive hat Neueres als dieses Gerät: holen
+  const konf=[];let n=0;
+  await pool(jobs,4,async j=>{if(!(await upJob(j)))konf.push(j);if(jobs.length>20&&++n%10===0)setSync('laeuft','Übertrage: '+n+' von '+jobs.length+' …')});
+  for(const j of konf)await clash(j);
+  if(chg)commitL()}
+ syncAgain=true}
+// Gesamtdatei daten.json: Sicherung aller Daten und Brücke zu Geräten, auf denen noch Version 1.1 läuft.
+// Geladen wird sie nur, wenn die Änderungsliste sie meldet und sie nicht ohnehin dem Stand dieses Geräts entspricht –
+// das zeigt die Prüfsumme (quickXorHash), die OneDrive zu jeder Datei mitliefert. Geschrieben wird sie in fester
+// Reihenfolge (kanon), damit jedes Gerät die Prüfsumme nachrechnen kann.
+const kanon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>{a[x]=v[x];return a},Object.create(null)):v);
+function qxh(b){const s=new Uint8Array(20),n=b.length;let bit=0;   // QuickXorHash von Microsoft: 160-Bit-Ring, je Byte 11 Bit weiter
+ for(let i=0;i<n;i++){const k=bit>>3,sh=bit&7,x=b[i];s[k]^=(x<<sh)&255;if(sh)s[k===19?0:k+1]^=x>>(8-sh);bit+=11;if(bit>=160)bit-=160}
+ let len=n;for(let i=0;i<8;i++){s[12+i]^=len&255;len=Math.floor(len/256)}
+ let t='';for(const x of s)t+=String.fromCharCode(x);return btoa(t)}
+function spiegel(){const o={};for(const p in L){const d=L[p];if(p!=='_del'&&d&&d.nrV)continue;o[p]=d}return o}   // ohne vorläufige Nummern
+async function legacyPull(){
+ if(!S.leg)S.leg={seit:Date.now()};if(!S.leg.seit)S.leg.seit=Date.now();
+ const leg=S.leg,h=S.legNeu;let m=h&&!h.voll?h:null;
+ if(!h&&leg.i)return;   // die Änderungsliste meldet nichts: unverändert
+ delete S.legNeu;try{await legPull(leg,m)}catch(e){S.legNeu=h||{voll:true};throw e}}
+async function legPull(leg,m){
+ if(!m){const r=await gr('GET',CLOUD_PATH);if(r.s===404){S.leg={...leg,i:'-',e:'',s:''};return}if(r.s!==200)throw grErr(r);   // '-': fehlt, ein neues meldet die Änderungsliste
+  const j=r.j();m={i:j.id,e:j.eTag,h:j.file&&j.file.hashes&&j.file.hashes.quickXorHash,n:j.size,u:j['@microsoft.graph.downloadUrl']}}
+ if(m.gone){S.leg={...leg,i:'',e:'',s:''};return}
+ if(leg.e&&leg.e===m.e){S.leg={...leg,i:m.i};return}
+ const M=spiegel();
+ if(m.h){const b=new TextEncoder().encode(kanon(M));if((m.n==null||b.length===+m.n)&&qxh(b)===m.h){S.leg={...leg,i:m.i,e:m.e,s:sig(M)};return}}   // schon bekannt
+ const f=await getFile(m.i,m.u?{e:m.e,u:m.u}:null);if(!f){S.leg={...leg,i:'',e:'',s:''};return}
+ let remote=null;try{remote=JSON.parse(f.t||'{}')}catch(e){}
+ if(!remote||typeof remote!=='object'||Array.isArray(remote)){S.leg={...leg,i:m.i,e:f.e||m.e,s:'unlesbar'};return}   // wird gleich mit gültigen Daten überschrieben
+ const alt=f.t!==kanon(remote);   // nicht von Version 1.2 geschrieben: ein Gerät mit Version 1.1 arbeitet noch
+ const x=mergeData(L,remote);if(sig(x)!==sig(L)){L=x;chg=true}
+ S.leg={...leg,i:m.i,e:f.e||m.e,s:sig(remote),...(alt?{alt:Date.now()}:{})}}
+async function legacyPush(){
+ // Der PC führt daten.json immer als Sicherung mit. iPhone und Tablet schreiben sie nur in ihren ersten 30 Tagen mit
+ // Version 1.2 und solange in den letzten 30 Tagen noch ein Gerät mit Version 1.1 darin gearbeitet hat – sonst wäre
+ // bei jeder Änderung die ganze Datei zu übertragen.
+ const frisch=t=>t&&Date.now()-t<30*864e5;
+ if(!DS&&!(S.leg&&(frisch(S.leg.alt)||frisch(S.leg.seit))))return;
+ for(let i=0;i<4;i++){
+  const M=spiegel(),s=sig(M);if(S.leg&&S.leg.s===s)return;
+  const e=S.leg&&S.leg.e;
+  const r=await gr('PUT',CLOUD_PATH+':/content'+(e?'':'?@microsoft.graph.conflictBehavior=fail'),kanon(M),{'Content-Type':'application/json',...(e?{'If-Match':e}:{})});
+  if(r.s===200||r.s===201){const x=r.j();S.leg={...S.leg,i:x.id||(S.leg&&S.leg.i)||'',e:x.eTag,s};return}
+  if(r.s!==412&&r.s!==409)throw grErr(r);
+  S.leg={...(S.leg||{}),e:'',s:''};S.legNeu={voll:true};await legacyPull()}}
 
 /* ---- Microsoft-365-Anmeldung der iPhone-/Browser-Version (OAuth mit PKCE) ---- */
 const MS_SCOPE='offline_access User.Read Mail.Send Mail.ReadWrite Files.ReadWrite';
@@ -602,12 +848,6 @@ async function gx(method,path,body,headers){const t=await webAccess();
  const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:{Authorization:'Bearer '+t,...(body&&typeof body!=='string'?{'Content-Type':'application/json'}:{}),...(headers||{})},body:body==null?undefined:typeof body==='string'?body:JSON.stringify(body)});
  return r}
 async function gErr(r){const j=await r.json().catch(()=>({}));return{error:(j.error&&j.error.message)||('Microsoft 365 meldet Fehler '+r.status),status:r.status}}
-async function webCloudGet(){const r=await gx('GET',CLOUD_PATH);
- if(r.status===404)return{ok:true,exists:false};if(!r.ok)throw await gErr(r);const m=await r.json(),dl=m['@microsoft.graph.downloadUrl'];
- const d=/^https:\/\//.test(dl||'')?await fetch(dl,{cache:'no-store'}):await gx('GET',CLOUD_PATH+':/content');if(!d.ok)throw{error:'Download fehlgeschlagen ('+d.status+')'};
- return{ok:true,exists:true,etag:m.eTag,text:await d.text()}}
-async function webCloudPut(text,etag){const r=await gx('PUT',CLOUD_PATH+':/content'+(etag?'':'?@microsoft.graph.conflictBehavior=fail'),text,{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})});
- if(r.status===412||r.status===409)return{ok:false,conflict:true};if(!r.ok)throw await gErr(r);const m=await r.json();return{ok:true,etag:m.eTag}}
 async function webMail(req){
  try{const msg={subject:req.subject,body:{contentType:'HTML',content:'<div style="font-family:Arial,sans-serif;font-size:11pt">'+req.html+'</div>'},
    toRecipients:rcpt(req.to),attachments:[{'@odata.type':'#microsoft.graph.fileAttachment',name:req.filename,contentType:'application/pdf',contentBytes:req.pdf}]};
@@ -630,10 +870,67 @@ async function webBoot(){
  renderSet()}
 
 /* ================= Nummernkreise ================= */
+// Mit OneDrive-Abgleich vergibt das Programm Nummern über die Zählerdatei (Daten/config/zaehler.json) mit eTag-Prüfung –
+// zwei Geräte bekommen so nie dieselbe Nummer. Ohne Netz bekommen Kunden und Angebote eine vorläufige Nummer (Feld nrV),
+// die beim nächsten Abgleich bestätigt oder – falls inzwischen woanders vergeben – geändert wird.
+// Rechnungsnummern gibt es bei eingerichtetem Abgleich nur mit Verbindung (GoBD: jede Nummer genau einmal).
 function usedMax(col,key){let m=0;for(const x of D[col].values()){const n=String(x.nr||x.knr||'');if(n.startsWith(key)){const v=parseInt(n.slice(key.length),10);if(v>m)m=v}}return m}
-function nextNr(kind,datum){const y=(datum||today()).slice(0,4),key=kind+'-'+y,col=kind==='AN'?'angebote':'rechnungen';
- const n=Math.max(+ZAE[key]||1,usedMax(col,key+'-')+1);ZAE[key]=n+1;saveZae();return key+'-'+pad(n,4)}
-function nextKnr(){const n=Math.max(+ZAE.K||10001,usedMax('kunden','K')+1);ZAE.K=n+1;saveZae();return'K'+pad(n,5)}
+const NRK={K:'kunden',AN:'angebote',RE:'rechnungen'},VF={kunden:'knr',angebote:'nr'};
+const nrKey=(kind,datum)=>kind==='K'?'K':kind+'-'+(datum||today()).slice(0,4);
+const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):key+'-'+pad(n,4);
+const nrFloor=(kind,key)=>kind==='K'?Math.max(10001,usedMax('kunden','K')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
+async function takeNr(kind,datum){const key=nrKey(kind,datum);
+ if(cloudTransport()){
+  try{const n=await exklusiv(async()=>{await syncRun(false,true);return casNr(key,nrFloor(kind,key),false)});return{nr:nrFmt(kind,key,n),vorl:false}}
+  catch(e){if(kind==='RE')throw e;console.warn('Nummer ohne Verbindung vergeben',e)}}
+ else if(kind==='RE'&&(IS_WEB||S.root))throw{error:'nicht angemeldet',login:true};   // Abgleich war hier schon eingerichtet: keine Nummer an OneDrive vorbei
+ const n=Math.max(+ZAE[key]||0,nrFloor(kind,key));ZAE[key]=n+1;saveZae();
+ return{nr:nrFmt(kind,key,n),vorl:kind!=='RE'&&mode==='lokal'&&!!(IS_WEB||(DS&&DS.drive))}}   // vorläufig nur, wo später ein Abgleich kommt
+async function zGet(){const e=S.idx['config/zaehler'];
+ const lies=f=>{let o={};try{o=JSON.parse(f.t)||{}}catch(x){}return o};
+ if(e&&e.i&&!e.d){const f=await getFile(e.i);if(f)return{i:e.i,e:f.e,o:lies(f)}}
+ const r=await gr('GET','/me/drive/items/'+S.f.config+':/zaehler.json');if(r.s===404)return null;if(r.s!==200)throw grErr(r);
+ const j=r.j(),f=await getFile(j.id,{e:j.eTag,u:j['@microsoft.graph.downloadUrl']});return f?{i:j.id,e:f.e||j.eTag,o:lies(f)}:null}
+// Zählerdatei lesen und mit eTag-Prüfung zurückschreiben. beanspruchen=true: genau Nummer n sichern, sofern der Zähler in
+// OneDrive noch nicht darüber hinaus ist (sonst false). Sonst: nächste freie Nummer ab n vergeben und zurückgeben.
+async function casNr(key,n,beanspruchen){
+ for(let i=0;i<8;i++){
+  const cur=await zGet(),rz=cur?cur.o:{},next=+rz[key]||0;
+  if(beanspruchen&&next>n)return false;
+  const nr=beanspruchen?n:Math.max(n,next),loc=L['config/zaehler']||{};
+  const z=zMerge(loc,rz);delete z._p;z[key]=Math.max(+z[key]||0,nr+1);z._m=Math.max(Date.now(),(+rz._m||0)+1,(+loc._m||0)+1);
+  const body=JSON.stringify({_p:'config/zaehler',...z}),H={'Content-Type':'application/json'};
+  const r=cur?await gr('PUT','/me/drive/items/'+cur.i+'/content',body,{...H,'If-Match':cur.e||'*'})
+   :await gr('PUT','/me/drive/items/'+S.f.config+':/zaehler.json:/content?@microsoft.graph.conflictBehavior=fail',body,H);
+  if(r.s===200||r.s===201){const x=r.j();L['config/zaehler']=z;S.idx['config/zaehler']={i:x.id||cur.i,e:x.eTag,m:z._m};commitL();return beanspruchen?true:nr}
+  if(r.s!==412&&r.s!==409)throw grErr(r);
+  await new Promise(w=>setTimeout(w,150+Math.random()*400))}
+ throw{error:'Die Nummer konnte nicht vergeben werden – OneDrive war gerade belegt. Bitte noch einmal versuchen.'}}
+// Vorläufige Nummern (ohne Netz vergeben) bestätigen oder durch freie ersetzen. Versionen eines Angebots teilen sich nrV.
+async function confirmVorl(){
+ const fam=new Map();
+ for(const p in L){const i=p.indexOf('/'),col=p.slice(0,i),d=L[p];if(!VF[col]||!d||!d.nrV)continue;
+  const k=col+'|'+d.nrV;if(!fam.has(k))fam.set(k,{col,tok:d.nrV,nr:String(d[VF[col]]||''),ids:[]});fam.get(k).ids.push(p.slice(i+1))}
+ for(const f of [...fam.values()].sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))){
+  const m=f.col==='kunden'?/^K(\d+)$/.exec(f.nr):/^(AN-\d{4})-(\d+)$/.exec(f.nr);let nr=f.nr;
+  if(m){const kind=f.col==='kunden'?'K':'AN',key=kind==='K'?'K':m[1],n=+m[m.length-1];
+   const frei=!Object.keys(L).some(p=>p.startsWith(f.col+'/')&&L[p]&&L[p][VF[f.col]]===f.nr&&L[p].nrV!==f.tok);
+   if(!(frei&&await casNr(key,n,true)))nr=nrFmt(kind,key,await casNr(key,nrFloor(kind,key),false))}
+  nrSetzen(f,nr)}}
+function patchL(p,fn){const i=p.indexOf('/'),col=p.slice(0,i),id=p.slice(i+1);
+ if(L[p]){const d=clone(L[p]);fn(d);d._m=Date.now();L[p]=d}
+ if(pend[p])fn(pend[p]);if(E&&eCol===col&&E.id===id)fn(E);if(col==='kunden'&&kCur&&kCur.id===id)fn(kCur);chg=true}
+function nrSetzen(f,nr){const fld=VF[f.col],alt=f.nr,ids=new Set(f.ids);
+ for(const id of ids)patchL(f.col+'/'+id,o=>{o[fld]=nr;delete o.nrV});
+ if(nr===alt)return;
+ for(const p in L){const d=L[p];if(p==='_del'||!d)continue;
+  if(f.col==='kunden'&&/^(angebote|rechnungen)\//.test(p)&&ids.has(d.kundeId)&&d.kunde&&d.kunde.knr===alt&&(p.startsWith('angebote/')||d.status==='entwurf'))patchL(p,o=>{o.kunde={...o.kunde,knr:nr}});
+  if(f.col==='angebote'&&p.startsWith('rechnungen/')&&d.status==='entwurf'&&ids.has(d.angebotId)&&String(d.angebotNr||'').startsWith(alt))patchL(p,o=>{o.angebotNr=nr+String(o.angebotNr).slice(alt.length)})}
+ hinweise.push((f.col==='kunden'?'Kunde ':'Angebot ')+alt+' hat jetzt die Nummer '+nr+'.')}
+function nrFehler(e){const msg=String((e&&(e.error||e.message))||'keine Verbindung'),
+  t='Rechnungsnummern vergibt das Programm über OneDrive, damit auf PC, iPhone und Tablet keine Nummer doppelt vorkommt. ';
+ if(e&&e.login)return ask('Noch nicht festgeschrieben',t+(DS?'Bitte zuerst unter Einstellungen → E-Mail-Versand wieder mit Microsoft 365 anmelden.':'Bitte zuerst unter Einstellungen → Abgleich mit Microsoft 365 anmelden.')+' Der Entwurf bleibt gespeichert.',[['Später'],['Zu den Einstellungen',()=>go('einstellungen'),1]]);
+ ask('Noch nicht festgeschrieben',t+'Gerade klappt das nicht ('+msg.slice(0,140)+'). Bitte mit Internetverbindung noch einmal festschreiben – der Entwurf bleibt gespeichert.',[['OK',null,1]])}
 
 /* ================= Berechnung ================= */
 function rate(o){const f=o.fix||{klein:CFG.klein,ust:CFG.ust};return(f.klein||o.r13b)?0:numIn(f.ust)}
@@ -787,10 +1084,12 @@ $('#segK').onclick=e=>{const b=e.target.closest('button');if(!b)return;kCur.typ=
 $('#kdlg').addEventListener('input',e=>{if(e.target.dataset.k)kCur[e.target.dataset.k]=e.target.value});
 $('#kdlg').addEventListener('click',e=>{if(e.target.closest('[data-open]'))$('#kdlg').style.display='none'});
 $('#kdCancel').onclick=()=>{$('#kdlg').style.display='none'};
-$('#kdSave').onclick=()=>{
+$('#kdSave').onclick=async()=>{
  if(!(kCur.name.trim()||kCur.firma.trim()))return toast('Bitte Name oder Firma eintragen.');
- if(!kCur.knr)kCur.knr=nextKnr();kCur.ts=Date.now();put('kunden',kCur,0);
- $('#kdlg').style.display='none';toast('Kunde '+kCur.knr+' gespeichert.');const cb=kCb;kCb=null;if(cb)cb(kCur.id);refresh();
+ const k=kCur,b=$('#kdSave');if(b.disabled)return;let vorl=false;
+ if(!k.knr){b.disabled=true;try{const r=await takeNr('K');if(!k.knr){k.knr=r.nr;if(r.vorl){k.nrV=k.id;vorl=true}}}finally{b.disabled=false}}
+ k.ts=Date.now();put('kunden',k,0);
+ if(kCur===k)$('#kdlg').style.display='none';toast('Kunde '+k.knr+' gespeichert.'+(vorl&&cloudTransport()?' Die Nummer ist vorläufig, bis wieder Internet da ist.':''));const cb=kCb;kCb=null;if(cb)cb(k.id);refresh();
 };
 $('#kdDel').onclick=()=>{const k=kCur;ask('Kunde löschen',k.knr+' '+kName(k)+' wird gelöscht. Die Nummer wird nicht neu vergeben.',[['Abbrechen'],['Löschen',()=>{remove('kunden',k.id);$('#kdlg').style.display='none';refresh()},1]])};
 $('#kCsv').onclick=()=>csvOut('Kunden_'+today()+'.csv',[['Kunden-Nr.','Art','Firma','Anrede','Name','Straße','PLZ Ort','E-Mail','Telefon','USt-IdNr.','Leitweg-ID','Notiz']].concat([...D.kunden.values()].sort((a,b)=>(a.knr||'').localeCompare(b.knr||'')).map(k=>[k.knr,k.typ,k.firma,k.anrede,k.name,k.strasse,k.plzort,k.email,k.tel,k.ustid,k.leitweg,k.notiz])));
@@ -939,10 +1238,12 @@ function checkDoc(o){const k=kunde(o);
  if(!(k.name||k.firma)||!k.plzort)return'Beim Kunden fehlen Name/Firma oder PLZ Ort.';
  if(!o.pos.some(p=>p.text.trim()))return'Bitte mindestens eine Position eintragen.';return''}
 async function anPdf(){const o=E,err=checkDoc(o);if(err)return toast(err);
- if(!o.nr)o.nr=nextNr('AN',o.datum);
+ let vorl=false;
+ if(!o.nr){const r=await takeNr('AN',o.datum);if(o.nr)return;o.nr=r.nr;if(r.vorl){o.nrV=o.id;vorl=true}}
  o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.ts=Date.now();
  if(o.vorgaenger){const p=D.angebote.get(o.vorgaenger);if(p&&p.status==='offen'){p.status='ersetzt';put('angebote',p,0)}}
- await put('angebote',o,0);fillEditor();pdfOut(o);
+ await put('angebote',o,0);if(E===o)fillEditor();pdfOut(o);
+ if(vorl&&cloudTransport())toast('Angebot '+o.nr+' erstellt. Die Nummer ist vorläufig, bis wieder Internet da ist.');
 }
 function newVersion(o){
  const same=[...D.angebote.values()].filter(x=>x.nr===o.nr);const v=Math.max(...same.map(x=>x.v||1))+1;
@@ -950,7 +1251,7 @@ function newVersion(o){
  n.pos.forEach(p=>p.id=uid());put('angebote',n,0);openDoc('angebote',n.id);toast('Version '+v+' angelegt. Beim PDF wird die alte Version als „ersetzt“ markiert.');
 }
 function copyDoc(o){const col=o.kind==='AN'?'angebote':'rechnungen';
- const n={...clone(o),id:uid(),nr:'',v:1,status:'entwurf',datum:today(),fix:null,kunde:null,ts:Date.now(),locked:null,bezahltAm:'',stornoDurch:'',vorgaenger:''};
+ const n={...clone(o),id:uid(),nr:'',v:1,status:'entwurf',datum:today(),fix:null,kunde:null,ts:Date.now(),locked:null,bezahltAm:'',stornoDurch:'',vorgaenger:''};delete n.nrV;
  if(o.kind==='AN')n.gueltig=addDays(today(),+CFG.tage||30);else{n.lvon=today();n.lbis='';n.art=o.art==='Stornorechnung'?'Rechnung':o.art}
  put(col,n,0);openDoc(col,n.id);toast('Kopie als neuer Entwurf angelegt.')}
 function anToRe(an){
@@ -978,7 +1279,10 @@ function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
  const c=calc(o);
  ask('Rechnung festschreiben',`${o.art||'Rechnung'} über ${eur(c.brutto)} an ${kName(kunde(o))}. Sie erhält jetzt die nächste fortlaufende Nummer und ist danach nicht mehr änderbar. Korrekturen gehen nur per Storno.`,
   [['Abbrechen'],['Festschreiben & PDF',async()=>{
-   o.nr=nextNr('RE',o.datum);o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.locked=Date.now();o.ts=Date.now();o.sum=c.brutto;
+   if(o.status!=='entwurf')return;let r;toast('Rechnungsnummer wird vergeben …');
+   try{r=await takeNr('RE',o.datum)}catch(e){return nrFehler(e)}
+   if(o.status!=='entwurf')return;
+   o.nr=r.nr;o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.locked=Date.now();o.ts=Date.now();o.sum=c.brutto;
    await put('rechnungen',o,0);
    if(o.angebotId){const an=D.angebote.get(o.angebotId);if(an&&an.status==='offen'){an.status='angenommen';put('angebote',an,0)}}
    fillEditor();pdfOut(o);toast('Rechnung '+o.nr+' festgeschrieben.')},1]]);
@@ -992,7 +1296,10 @@ function storno(o){
   const s={...clone(o),id:uid(),art:'Stornorechnung',datum:today(),status:'storno',stornoZu:o.nr,stornoZuDatum:o.datum,bezahltAm:'',ts:Date.now(),locked:Date.now(),
    betreff:'Storno zu Rechnung '+o.nr,intro:'hiermit stornieren wir unsere Rechnung '+o.nr+' vom '+de(o.datum)+' vollständig.',schluss:'',zahlung:'',
    pos:o.pos.map(p=>({...clone(p),id:uid(),ep:d2(-numIn(p.ep)),lo:p.lo?d2(-numIn(p.lo)):''}))};
-  s.nr=nextNr('RE',s.datum);s.sum=calc(s).brutto;o.status='storniert';o.stornoDurch=s.nr;
+  if(o.status==='storniert')return;let r;toast('Rechnungsnummer wird vergeben …');
+  try{r=await takeNr('RE',s.datum)}catch(e){return nrFehler(e)}
+  if(o.status==='storniert')return;
+  s.nr=r.nr;s.sum=calc(s).brutto;o.status='storniert';o.stornoDurch=s.nr;
   await put('rechnungen',o,0);await put('rechnungen',s,0);openDoc('rechnungen',s.id);pdfOut(s);toast('Stornorechnung '+s.nr+' erstellt.')},1]]);
 }
 
@@ -1257,19 +1564,19 @@ function renderSet(){
  $('#logoPrev').innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="Logo" style="max-height:48px;max-width:200px;background:#fff;padding:4px;border-radius:4px"><button class="btn s" id="logoDel">Entfernen</button>`:'<span style="font-size:14px">Kein Logo hinterlegt.</span>';
 }
 function renderSync(){
- const card=$('#syncCard'),pc=!!(DS&&DS.cloudGet);card.hidden=!(pc||IS_WEB);if(card.hidden)return;
+ const card=$('#syncCard'),pc=!!(DS&&DS.drive);card.hidden=!(pc||IS_WEB);if(card.hidden)return;
  $$('#syncCard .web').forEach(x=>x.hidden=!IS_WEB);$('#syncState').textContent=syncInfo.text;
  let n='';
  if(IS_WEB){const c=WEB.cfg();if(document.activeElement!==$('#w_client'))$('#w_client').value=c.clientId||'';if(document.activeElement!==$('#w_tenant'))$('#w_tenant').value=c.tenantId||'';
   $('#wLogout').hidden=!c.rt;$('#wLogin').textContent=c.rt?'Neu anmelden':'Mit Microsoft 365 anmelden';
-  n=(c.rt?'Angemeldet als <b>'+esc(c.account||'Microsoft 365')+'</b>. ':'')+'Kunden, Angebote und Rechnungen werden über deine Datei „Siebenmorgen Büro/daten.json“ in OneDrive mit dem PC abgeglichen – automatisch beim Öffnen, jede Minute und nach jeder Änderung. Ohne Netz arbeitest du auf dem Gerät weiter, abgeglichen wird später. E-Mails gehen mit PDF direkt über dein Microsoft-365-Konto.<br><br><b>Zum Hinzufügen auf den Home-Bildschirm:</b> in Safari unten auf Teilen tippen → „Zum Home-Bildschirm“.<br><br>Einmalig in der Entra-App unter <b>Authentifizierung → Plattform hinzufügen → Single-Page-Anwendung</b> diese Umleitungs-URI eintragen: <b>'+esc(WEB.redirect())+'</b>'}
+  n=(c.rt?'Angemeldet als <b>'+esc(c.account||'Microsoft 365')+'</b>. ':'')+'Kunden, Angebote, Rechnungen und Artikel liegen als einzelne kleine Dateien in deinem OneDrive (Ordner „Siebenmorgen Büro › Daten“) und werden mit dem PC und den anderen Geräten abgeglichen – beim Öffnen, jede Minute und nach jeder Änderung. Übertragen wird nur, was sich geändert hat. Ohne Netz arbeitest du auf dem Gerät weiter; die Änderungen gehen raus, sobald wieder Internet da ist. Rechnungsnummern vergibt das Programm nur mit Verbindung, damit keine doppelt vorkommt. E-Mails gehen mit PDF direkt über dein Microsoft-365-Konto.<br><br><b>Auf den Home-Bildschirm legen:</b> iPhone: in Safari unten auf Teilen tippen → „Zum Home-Bildschirm“. Android-Tablet: in Chrome oben rechts auf ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.<br><br>Einmalig in der Entra-App unter <b>Authentifizierung → Plattform hinzufügen → Single-Page-Anwendung</b> diese Umleitungs-URI eintragen: <b>'+esc(WEB.redirect())+'</b>'}
  else{const ok=PCMS&&PCMS.connected&&PCMS.cloudOk;
-  n=ok?'Die Daten dieses PCs werden über OneDrive („Siebenmorgen Büro/daten.json“) mit dem iPhone abgeglichen – beim Start, jede Minute und nach jeder Änderung. Die Tagessicherungen auf dem PC laufen weiter.'
+  n=ok?'Die Daten dieses PCs werden über OneDrive (Ordner „Siebenmorgen Büro › Daten“, je Kunde, Angebot und Rechnung eine kleine Datei) mit iPhone und Tablet abgeglichen – beim Start, jede Minute und nach jeder Änderung. Rechnungsnummern vergibt das Programm nur mit Verbindung, damit keine doppelt vorkommt. Zusätzlich hält der PC die Gesamtsicherung „daten.json“ in OneDrive aktuell; die Tagessicherungen auf dem PC laufen weiter.'
    :PCMS&&PCMS.connected?'Für den Abgleich braucht das Programm zusätzlich Zugriff auf OneDrive: oben bei „E-Mail-Versand“ auf <b>Abmelden</b> und dann <b>Mit Microsoft 365 anmelden</b> klicken und die neue Berechtigung bestätigen.'
-   :'Zuerst oben bei „E-Mail-Versand“ mit Microsoft 365 anmelden – dann gleicht das Programm die Daten über OneDrive mit dem iPhone ab.';
+   :'Zuerst oben bei „E-Mail-Versand“ mit Microsoft 365 anmelden – dann gleicht das Programm die Daten über OneDrive mit iPhone und Tablet ab.';
   const qb=$('#qrBox');qb.hidden=!(ok&&/^https:/.test(WEB_URL)&&window.qrcode);
   if(!qb.hidden){const url=WEB_URL+'#setup='+encodeURIComponent((PCMS.clientId||'')+'~'+(PCMS.tenantId||''));const q=qrcode(0,'M');q.addData(url);q.make();
-   qb.innerHTML='<b>iPhone einrichten:</b> mit der Kamera-App diesen Code scannen und den Link in Safari öffnen.<div style="background:#fff;display:inline-block;padding:10px;margin:8px 0;border-radius:6px">'+q.createSvgTag(5,0)+'</div><div style="font-size:13px;word-break:break-all">'+esc(url)+'</div>'}}
+   qb.innerHTML='<b>iPhone oder Tablet einrichten:</b> mit der Kamera diesen Code scannen und den Link öffnen (iPhone in Safari, Tablet in Chrome).<div style="background:#fff;display:inline-block;padding:10px;margin:8px 0;border-radius:6px">'+q.createSvgTag(5,0)+'</div><div style="font-size:13px;word-break:break-all">'+esc(url)+'</div>'}}
  $('#syncNote').innerHTML=n}
 $('#syncBtn').onclick=()=>syncNow(true);
 $('#syncBadge').onclick=()=>go('einstellungen');

@@ -315,7 +315,7 @@ body.v-beleg .dock{display:block}
       <button class="btn" id="exeImport" hidden>Daten aus dem Windows-Programm übernehmen</button>
       <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
     </div></div>
-    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 19.12.2026 (6)</small></div></div>
+    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (7)</small></div></div>
 </section>
 </main>
 
@@ -454,7 +454,7 @@ function firstLoad(){if(booted)return;booted=true;
 
 /* ================= Abgleich über OneDrive ================= */
 const IS_WEB=!window.desktopStore&&!window.claude;
-const WEB_URL="https://set2026.github.io/siebenmorgen-buero/";
+const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'};
 function cloudTransport(){
@@ -504,7 +504,8 @@ addEventListener('online',()=>syncSoon(300));
 /* ---- Microsoft-365-Anmeldung der iPhone-/Browser-Version (OAuth mit PKCE) ---- */
 const MS_SCOPE='offline_access User.Read Mail.Send Mail.ReadWrite Files.ReadWrite';
 const WEB={key:'smb-ms',tok:null,exp:0,
- cfg(){try{return JSON.parse(localStorage.getItem(this.key)||'{}')}catch(e){return{}}},
+ cfg(){let c={};try{c=JSON.parse(localStorage.getItem(this.key)||'{}')}catch(e){}
+  if(!c.clientId&&!WEB_CID.startsWith('%%'))c.clientId=WEB_CID;if(!c.tenantId&&!WEB_TID.startsWith('%%'))c.tenantId=WEB_TID;return c},
  save(c){localStorage.setItem(this.key,JSON.stringify(c))},
  ready(){const c=this.cfg();return !!(c.clientId&&c.rt)},
  redirect(){return location.origin+location.pathname},
@@ -555,7 +556,7 @@ async function webBoot(){
     sessionStorage.removeItem('smb-auto');const me=await(await gx('GET','/me?$select=mail,userPrincipalName')).json().catch(()=>({}));WEB.save({...WEB.cfg(),account:me.mail||me.userPrincipalName||''});toast('Angemeldet als '+(WEB.cfg().account||'Microsoft 365')+'.')}
    catch(e){toast(String(e.error||e.message).slice(0,200))}}}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
- if(WEB.ready())syncNow();else setSync('aus','nicht verbunden');
+ if(WEB.ready())syncNow();else{setSync('aus','nicht verbunden');const w=$('#connWarn');w.hidden=false;w.innerHTML='Noch nicht mit OneDrive verbunden – Kunden, Angebote und Rechnungen vom PC erscheinen nach der Anmeldung. <button class="btn s p" id="cwLogin" type="button">Mit Microsoft 365 anmelden</button>';$('#cwLogin').onclick=()=>webLogin()}
  renderSet()}
 
 /* ================= Nummernkreise ================= */

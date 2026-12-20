@@ -158,6 +158,77 @@ body.v-beleg .dock{display:block}
  .dlg{padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom))}
  .dlg>div{padding:16px}
 }
+/* Vor Ort: Formulare (wie die bisherigen Tablet-Formulare) */
+.fnew{display:grid;gap:10px;padding:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.fnb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;background:var(--card);color:var(--head);text-align:left;cursor:pointer}
+.fnb:hover{background:var(--field)}.fnb b{font-size:16px}.fnb span{font-size:13px;color:var(--ink)}
+.fsub{font-size:14px;margin-top:4px}
+.fsec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 18px;margin:0 0 14px}
+.fsec h2{margin:0 0 12px;font-size:17px;border-left:4px solid var(--acc);padding:4px 10px;background:var(--accl);border-radius:0 6px 6px 0}
+.fsec h3{margin:16px 0 8px;font-size:15px}
+.fgrid{display:grid;gap:10px 12px;margin-bottom:10px}
+.fsec textarea{min-height:110px}
+.fnote{font-size:13px;margin:10px 0 0}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 14px;margin-bottom:10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:7px;cursor:pointer;font-size:15px;margin:0}
+.ck:hover{background:var(--field)}
+.ck input,.ftab input[type=checkbox]{width:26px;height:26px;min-height:26px;flex:none;accent-color:var(--acc);margin:0}
+.fscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:6px}
+.ftab th{background:none;color:var(--ink);font-size:12px;padding:4px;vertical-align:bottom}
+.ftab td{padding:3px;border:0;vertical-align:middle}
+.ftab td.n{font-size:13px;text-align:center;width:30px}.ftab td.c{text-align:center}
+.ftab input,.ftab select{min-height:44px;padding:6px 7px;font-size:15px}
+.fadd{width:100%;min-height:46px;margin-top:10px;border:2px dashed var(--acc);border-radius:8px;color:var(--acc);font-weight:bold;background:var(--card);cursor:pointer}
+.mx{display:grid;gap:8px}
+.mr{display:grid;grid-template-columns:minmax(0,2.2fr) auto minmax(0,2fr);gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mr .cols{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.fseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
+.fseg button{border:0;min-width:64px;min-height:44px;font-size:14px;padding:6px 10px;background:var(--card);cursor:pointer}
+.fseg button+button{border-left:1px solid var(--line)}
+.fseg button.on{background:var(--acc);color:#fff;font-weight:bold}.fseg button.on.bad{background:#C0392B}
+.photos,.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ph{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--bg)}
+.ph b,.sig b{display:block;color:var(--head);font-size:14px;margin-bottom:6px}
+.drop{width:100%;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:8px;background:var(--field);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.drop img{width:100%;height:100%;object-fit:contain;background:#E9EEF3}
+.drop.has{border-style:solid}.drop.wait span{padding:12px;text-align:center;font-size:14px}
+.src2{display:flex;gap:10px;width:86%}
+.src2 button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;font-weight:bold;color:var(--acc);border:1.5px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.src2 button.cam{background:var(--acc);color:#fff;border-color:var(--acc)}
+.src2 svg,.sigprev svg{width:30px;height:30px}
+.ph .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ph .row button{flex:1}
+.ph select,.ph input{margin-top:8px}
+.sig .row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin-top:8px}
+.sig>.btn{margin-top:6px}
+.sigprev{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;height:150px;padding:6px;border:2px dashed var(--line);border-radius:8px;background:var(--field);color:var(--acc);font-weight:bold;font-size:16px;cursor:pointer}
+.sigprev.has{border-style:solid;background:#fff}
+.sigprev img{max-width:100%;max-height:100%;object-fit:contain}
+body.lock{overflow:hidden;position:fixed;left:0;right:0;width:100%}
+.sigov{position:fixed;inset:0;height:100vh;background:#fff;color:#16232F;z-index:40;display:none;flex-direction:column;justify-content:center;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.sigov.on{display:flex}
+.sigtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sigtop b{font-size:20px;color:#0D3C5F}.sigtop span{font-size:14px;color:#5B6B7B}
+.sigpad{position:relative;width:100%;aspect-ratio:2.4/1;max-height:calc(100% - 120px);min-height:180px;border:2px solid var(--acc);border-radius:10px;background:#fff;touch-action:none;overflow:hidden}
+.sigpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sigpad i{position:absolute;left:5%;right:5%;bottom:22%;border-bottom:2px solid #B8C4D0;pointer-events:none;font-style:normal;color:#9AAABB;font-size:22px}
+.sigbtns{display:flex;gap:10px;margin-top:12px}
+.sigbtns .btn{flex:1;min-height:56px;font-size:17px;background:#fff;color:#0D3C5F;border-color:#C9D6E3}
+.sigbtns .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.sigbtns .btn:disabled{opacity:.45}
+body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
+.fst{font-size:13px}
+.fdk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;margin:12px 0;background:var(--field)}
+.fdk span,.fdi span{display:block;font-size:13px}
+.fdl{display:grid;gap:4px;margin:8px 0}
+.fdi{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-align:left;cursor:pointer;color:var(--head)}
+.fdi:hover{background:var(--field)}
+.fdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.fhint{font-size:13px;margin:10px 0 0;padding:8px 10px;background:var(--field);border-radius:6px;word-break:break-word}
+.fkl{display:grid;gap:4px;padding:10px 14px}
+.zr label{margin-top:10px}.zr table{margin-bottom:6px}
+@media(max-width:760px){.mr{grid-template-columns:minmax(0,1fr)}.mr .cols{grid-auto-flow:row}}
+@media(max-width:640px){.fgrid,.photos,.sigs{grid-template-columns:minmax(0,1fr)!important}.fdg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body.v-formular #toast{bottom:calc(130px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -200,14 +271,15 @@ body.v-beleg .dock{display:block}
       </ul>
     </article>
     <article class="tile t-vorort">
-      <div class="th"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h2>Kundentermin vor Ort</h2><span>Beim Kunden, auch ohne Netz</span></div></div>
+      <a class="th" href="#vorort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h2>Kundentermin vor Ort</h2><span>Beim Kunden, auch ohne Netz</span></div></a>
       <ul>
+        <li><a href="#vorort"><span>Ausgefüllte Formulare</span><b class="n" id="cFm" hidden></b></a></li>
+        <li><button type="button" data-fneu="E-01"><span>Kunden- und Objektaufnahme</span></button></li>
+        <li><button type="button" data-fneu="E-05"><span>Fotodokumentation</span></button></li>
+        <li><button type="button" data-fneu="E-08"><span>Stundennachweis (Arbeitszeit)</span></button></li>
         <li><button type="button" data-new="K"><span>Neuen Kunden anlegen</span></button></li>
         <li><button type="button" data-new="AN"><span>Neues Angebot schreiben</span></button></li>
-        <li class="soon">Formulare (Aufnahme, Aufmaß, Prüfung …)<small>folgt</small></li>
-        <li class="soon">Notizen und Fotos<small>folgt</small></li>
-        <li class="soon">Unterschrift des Kunden<small>folgt</small></li>
-        <li class="soon">Arbeitszeit erfassen<small>folgt</small></li>
+        <li class="soon">Weitere Formulare (Aufmaß, Prüfprotokolle …)<small>folgt</small></li>
       </ul>
     </article>
     <article class="tile t-set">
@@ -216,6 +288,7 @@ body.v-beleg .dock{display:block}
         <li><a href="#einstellungen" data-scroll="cardFirma"><span>Firmendaten und Logo</span></a></li>
         <li><a href="#einstellungen" data-scroll="cardSteuer"><span>Steuer, Texte und Nummernkreise</span></a></li>
         <li><a href="#einstellungen" data-scroll="syncCard,mailCard"><span>Abgleich und E-Mail</span></a></li>
+        <li><a href="#einstellungen" data-scroll="cardVorort"><span>Formulare vor Ort</span></a></li>
         <li><a href="#einstellungen" data-scroll="cardSicher"><span>Datensicherung</span></a></li>
       </ul>
     </article>
@@ -335,6 +408,25 @@ body.v-beleg .dock{display:block}
   </div>
 </section>
 
+<!-- Vor Ort: Formulare -->
+<section class="view" id="v-vorort">
+  <div class="page-h"><h1>Formulare vor Ort</h1></div>
+  <div class="warn" id="fmInfo" hidden></div>
+  <div class="card"><div class="sec"><h2>Neues Formular</h2></div><div class="fnew" id="fmNeu"></div><div class="note" id="fmNote"></div></div>
+  <div class="card">
+    <div class="sec"><h2 id="fmCount">Ausgefüllte Formulare</h2><input id="fmQ" placeholder="Suchen: Kunde, Formular, Datum" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="fmList"></div>
+  </div>
+</section>
+
+<!-- Formular ausfüllen -->
+<section class="view" id="v-formular">
+  <div class="page-h"><div><h1 id="fmT">Formular</h1><div class="fsub" id="fmSub"></div></div><div class="tools"><button class="btn" id="fmAbl" type="button">Kunde, Datum, Anlass</button><button class="btn" id="fmBack" type="button">← Zurück zur Liste</button></div></div>
+  <div id="fmMain"></div>
+  <input type="file" id="fmPick" accept="image/*" hidden>
+  <input type="file" id="fmCam" accept="image/*" capture="environment" hidden>
+</section>
+
 <!-- Einstellungen -->
 <section class="view" id="v-einstellungen">
   <div class="page-h"><h1>Einstellungen</h1></div>
@@ -358,6 +450,12 @@ body.v-beleg .dock{display:block}
     </div>
     <div class="note">Nummern werden nur hochgezählt, nie zurück. Vergebene Nummern bleiben gesperrt, auch bei stornierten Rechnungen.</div></div>
   <div class="card"><div class="sec"><h2>Standardtexte</h2></div><div class="in" id="setTexte"></div></div>
+  <div class="card" id="cardVorort"><div class="sec"><h2>Formulare vor Ort</h2></div>
+    <div class="in">
+      <div class="w" id="kordnerBox"><label for="s_kordner">Ordner in OneDrive, in dem die Kundenordner liegen</label><input id="s_kordner" data-s="kordner" autocomplete="off"></div>
+      <div><label for="s_vName">Bearbeiter in den Formularen</label><input id="s_vName" data-s="vName" autocomplete="off" placeholder="leer = Inhaber"></div>
+    </div>
+    <div class="note" id="kordnerNote">Fotos und PDFs der Formulare legt das Programm in diesem Ordner ab: je Kunde ein Ordner (z. B. „K10001_Name“, ein vorhandener wird an der Kundennummer erkannt), darin je Termin ein Ordner „Datum_Anlass“ und für die Fotos der Unterordner „Fotos“.</div></div>
   <div class="card" id="mailCard" hidden><div class="sec"><h2>E-Mail-Versand über Outlook</h2><span class="status" id="msState"></span></div>
     <div class="in">
       <div class="w"><label for="s_mailVia">Versand über</label><select id="s_mailVia" data-s="mailVia"><option value="graph">Microsoft 365 – neues Outlook, Outlook im Web (empfohlen)</option><option value="classic">Klassisches Outlook auf diesem PC</option></select></div>
@@ -391,8 +489,26 @@ body.v-beleg .dock{display:block}
   <div class="sums" id="sums"></div>
   <div class="acts" id="dockActs"></div>
 </div></div>
+<div class="dock" id="fmDock"><div>
+  <div class="fst" id="fmSt"></div>
+  <div class="acts"><button class="btn d" id="fmDel" type="button">Löschen</button><button class="btn" id="fmRe" type="button" hidden>Zeiten in Rechnung</button><button class="btn p" id="fmPdf" type="button">PDF erstellen</button></div>
+</div></div>
 <div id="toast" role="status"></div>
 <div class="dlg" id="dlg"><div><h3 id="dlgT"></h3><p id="dlgM"></p><div id="dlgX"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap" id="dlgB"></div></div></div>
+
+<div class="dlg" id="fdlg"><div>
+  <h3 id="fdT">Neues Formular</h3>
+  <div id="fdSel"></div>
+  <label for="fdQ" id="fdQL" style="margin-top:12px">Kunde</label>
+  <input id="fdQ" placeholder="Suchen: Name, Ort, Nummer" autocomplete="off">
+  <div class="fdl" id="fdList"></div>
+  <button class="btn s" type="button" id="fdNeuK">+ Neuer Kunde</button>
+  <div class="fdg"><div><label for="fdDat">Datum</label><input type="date" id="fdDat"></div><div><label for="fdAnl">Anlass</label><input id="fdAnl" list="fdAnlL" autocomplete="off"></div></div>
+  <datalist id="fdAnlL"></datalist>
+  <div class="fhint" id="fdOrd" hidden></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="fdCancel">Abbrechen</button><button class="btn p" type="button" id="fdOk">Formular öffnen</button></div>
+</div></div>
+<div class="sigov" id="sigOv" role="dialog" aria-modal="true" aria-labelledby="sigTitle"><div class="sigtop"><b id="sigTitle">Unterschrift</b><span>Mit dem Finger im Feld unterschreiben</span></div><div class="sigpad"><canvas id="sigCan"></canvas><i>x</i></div><div class="sigbtns"><button type="button" class="btn" id="sigClr">Löschen</button><button type="button" class="btn" id="sigCancel">Abbrechen</button><button type="button" class="btn p" id="sigOk" disabled>Übernehmen</button></div></div>
 
 <div class="dlg wide" id="kdlg"><div>
   <div class="sec"><h2 id="kdT">Kunde</h2><span class="status" id="kdNr"></span></div>
@@ -410,6 +526,7 @@ body.v-beleg .dock{display:block}
     <div class="w"><label for="k_notiz">Notiz (intern, erscheint nicht auf Belegen)</label><textarea id="k_notiz" data-k="notiz" rows="2"></textarea></div>
   </div>
   <div id="kdDocs"></div>
+  <div id="kdForms"></div>
   <div class="foot"><button class="btn d" id="kdDel">Löschen</button><span style="flex:1"></span><button class="btn" id="kdCancel">Abbrechen</button><button class="btn p" id="kdSave">Speichern</button></div>
 </div></div>
 
@@ -436,7 +553,7 @@ const ascii=s=>String(s||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= Vorgaben ================= */
-const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',klein:false,ust:'19',tage:'30',ziel:'14',
+const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',kordner:'Siebenmorgen - Energie & Technik/02_Kunden',vName:'',klein:false,ust:'19',tage:'30',ziel:'14',
  anschreiben:'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an. Bei Fragen erklären wir Ihnen alles in Ruhe – rufen Sie uns einfach an.',
  schluss:'Dieses Angebot ist gültig bis {gueltig}. Abgerechnet wird nach tatsächlichem Aufwand bzw. Aufmaß zu den angebotenen Einheitspreisen. Optionale Positionen sind nicht in der Summe enthalten.',
  zahlung:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug.',
@@ -459,8 +576,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -513,6 +630,7 @@ function applyDocs(col,docs){
  const m=new Map();docs.forEach(([id,x])=>m.set(id,{...x,id}));
  for(const k in pend){const i=k.indexOf('/');if(k.slice(0,i)===col)m.set(k.slice(i+1),pend[k])}
  if(E&&eCol===col&&m.has(E.id))m.set(E.id,E);
+ if(FE&&col==='formulare'&&m.has(FE.id))m.set(FE.id,FE);   // offenes Formular behält den Stand der Eingabe
  D[col]=m;
 }
 async function connect(){
@@ -550,6 +668,7 @@ function reloadFromL(){
 let booted=false,restore=null;
 function firstLoad(){if(booted)return;booted=true;
  try{if(localStorage.getItem('siebenmorgen-angebote-v1')&&!D.angebote.size)$('#oldLocal').hidden=false}catch(e){}
+ if(restore&&restore.fm&&D.formulare.has(restore.fm)){fOpen(restore.fm);return}
  if(restore&&restore.ed){const {col,id}=restore.ed;if(D[col]?.has(id)){openDoc(col,id);return}}
  route();
 }
@@ -562,7 +681,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.2";
+const APP_VER="v1.3";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -603,7 +722,8 @@ function exklusiv(fn){const p=lockQ.then(fn);lockQ=p.catch(()=>{});return p}   /
 async function syncNow(manual){
  if(!cloudTransport()){if(manual)toast('Noch nicht mit Microsoft 365 / OneDrive verbunden.');return}
  if(syncBusy){syncAgain=true;return}syncBusy=true;
- try{await exklusiv(()=>syncRun(manual))}finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(800)}}}
+ try{await exklusiv(()=>syncRun(manual))}finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(800)}}
+ if(syncInfo.state==='ok')dateienRun()}   // danach Fotos und PDFs der Formulare ablegen (im Hintergrund)
 const hhmm=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function commitL(){chg=false;saveLocal();reloadFromL()}
 async function syncRun(manual,streng){
@@ -618,7 +738,7 @@ async function syncRun(manual,streng){
     await pushAll();if(chg)commitL();
     await legacyPush();if(chg){commitL();syncAgain=true}
     break}
-   catch(e){if(e&&e.again&&k<2){S={leg:S.leg};continue}throw e}
+   catch(e){if(e&&e.again&&k<2){S={leg:S.leg,dat:S.dat};continue}throw e}
   await saveNow(true);
   const n=pendingCount();
   setSync('ok','Abgeglichen um '+hhmm()+' Uhr'+(n?' · '+n+' Änderung'+(n>1?'en':'')+' noch offen':''));
@@ -640,9 +760,11 @@ addEventListener('offline',()=>{if(cloudTransport()&&!syncBusy){const n=pendingC
 // Aufruf an Microsoft Graph – im Browser direkt, im Windows-Programm über dessen Hilfsdienst. Ergebnis {s:Status,b:Text,j()}
 async function gr(method,path,body,headers){
  path=String(path).replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/,'');headers=headers||{};
- if(body!=null&&typeof body!=='string'){body=JSON.stringify(body);headers={'Content-Type':'application/json',...headers}}
+ const bin=body instanceof Blob;   // Fotos und PDFs
+ if(body!=null&&typeof body!=='string'&&!bin){body=JSON.stringify(body);headers={'Content-Type':'application/json',...headers}}
+ const b64=bin&&DS?await blobB64(body):null;
  for(let i=0;;i++){let r;
-  if(DS){let x;try{x=await DS.drive({m:method,p:path,h:headers,b:body==null?null:body})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
+  if(DS){let x;try{x=await DS.drive(bin?{m:method,p:path,h:headers,b64}:{m:method,p:path,h:headers,b:body==null?null:body})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
    if(!x||!x.s)throw{error:(x&&x.error)||'keine Verbindung',net:true};r={s:x.s,b:x.b||'',ra:x.ra}}
   else{let f,b;try{f=await gx(method,path,body,headers);b=await f.text()}catch(e){if(e&&e.status)throw e;throw{error:'keine Internetverbindung',net:true}}
    r={s:f.status,b,ra:f.headers.get('Retry-After')};if(r.s===401&&i===0){WEB.tok=null;continue}}
@@ -784,7 +906,7 @@ function qxh(b){const s=new Uint8Array(20),n=b.length;let bit=0;   // QuickXorHa
  for(let i=0;i<n;i++){const k=bit>>3,sh=bit&7,x=b[i];s[k]^=(x<<sh)&255;if(sh)s[k===19?0:k+1]^=x>>(8-sh);bit+=11;if(bit>=160)bit-=160}
  let len=n;for(let i=0;i<8;i++){s[12+i]^=len&255;len=Math.floor(len/256)}
  let t='';for(const x of s)t+=String.fromCharCode(x);return btoa(t)}
-function spiegel(){const o={};for(const p in L){const d=L[p];if(p!=='_del'&&d&&d.nrV)continue;o[p]=d}return o}   // ohne vorläufige Nummern
+function spiegel(){const o={};for(const p in L){const d=L[p];if(p!=='_del'&&d&&(d.nrV||p.startsWith('formulare/')))continue;o[p]=d}return o}   // ohne vorläufige Nummern und ohne Formulare (die haben nur Einzeldateien)
 async function legacyPull(){
  if(!S.leg)S.leg={seit:Date.now()};if(!S.leg.seit)S.leg.seit=Date.now();
  const leg=S.leg,h=S.legNeu;let m=h&&!h.voll?h:null;
@@ -845,7 +967,7 @@ async function webAccess(){if(WEB.tok&&Date.now()<WEB.exp)return WEB.tok;const c
   throw e}
  return WEB.tok}
 async function gx(method,path,body,headers){const t=await webAccess();
- const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:{Authorization:'Bearer '+t,...(body&&typeof body!=='string'?{'Content-Type':'application/json'}:{}),...(headers||{})},body:body==null?undefined:typeof body==='string'?body:JSON.stringify(body)});
+ const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:{Authorization:'Bearer '+t,...(body&&typeof body!=='string'&&!(body instanceof Blob)?{'Content-Type':'application/json'}:{}),...(headers||{})},body:body==null?undefined:typeof body==='string'||body instanceof Blob?body:JSON.stringify(body)});
  return r}
 async function gErr(r){const j=await r.json().catch(()=>({}));return{error:(j.error&&j.error.message)||('Microsoft 365 meldet Fehler '+r.status),status:r.status}}
 async function webMail(req){
@@ -960,9 +1082,10 @@ const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 const AREAS=[
  {t:'Firmenintern',v:[['artikel','Artikel und Preise']]},
  {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden']]},
+ {t:'Vor Ort',v:[['vorort','Formulare']]},
  {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
 const VIEWS=['start',...AREAS.flatMap(a=>a.v.map(x=>x[0]))];
-const areaOf=v=>{const k=v==='beleg'?(eCol||'angebote'):v;return AREAS.find(a=>a.v.some(x=>x[0]===k))};
+const areaOf=v=>{const k=v==='beleg'?(eCol||'angebote'):v==='formular'?'vorort':v;return AREAS.find(a=>a.v.some(x=>x[0]===k))};
 let view='start',navArea=null;
 function show(v){view=v;document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim()+' v-'+v;
  const ar=v==='start'?null:areaOf(v);
@@ -970,6 +1093,7 @@ function show(v){view=v;document.body.className=document.body.className.replace(
  $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='beleg'&&a.dataset.v===(eCol||''))));
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v!=='beleg'){E=null;eCol=null;document.body.classList.remove('eb')}
+ if(v!=='formular'){FE=null;FSC=null}
  refresh();window.scrollTo(0,0);
 }
 function route(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'start')}
@@ -991,8 +1115,10 @@ function refresh(){
  if(view==='artikel'&&!$('#artList').contains(document.activeElement))renderArt();
  if(view==='einstellungen'&&!$('#v-einstellungen').contains(document.activeElement))renderSet();
  if(view==='beleg'&&E){renderKSel();renderArtPick()}
+ if(view==='vorort')renderVorort();
+ if(view==='formular')fStand();
 }
-try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null}))}catch(e){}
+try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null,fm:FE?FE.id:null}))}catch(e){}
 
 /* ================= Startseite ================= */
 function renderStart(){
@@ -1005,6 +1131,7 @@ function renderStart(){
  n('cRE',reO.length?reO.length+' offen':'',over);
  n('cK',D.kunden.size?String(D.kunden.size):'');
  n('cArt',D.artikel.size?String(D.artikel.size):'');
+ n('cFm',D.formulare.size?String(D.formulare.size):'');
 }
 
 /* ================= Übersicht ================= */
@@ -1075,7 +1202,8 @@ function kDialog(id,cb){
  kCb=cb||null;const k=id?D.kunden.get(id):null;kCur=k?clone(k):{id:uid(),knr:'',typ:'privat',firma:'',anrede:'Frau',name:'',strasse:'',plzort:'',email:'',tel:'',ustid:'',leitweg:'',notiz:''};
  $('#kdT').textContent=k?'Kunde bearbeiten':'Neuer Kunde';$('#kdNr').textContent=kCur.knr||'Nummer wird beim Speichern vergeben';
  $$('#kdlg input[data-k],#kdlg select[data-k],#kdlg textarea[data-k]').forEach(el=>el.value=kCur[el.dataset.k]??'');kSeg();
- const s=k?kStats(k.id):null;$('#kdDel').hidden=!k||!!(s.AN.length||s.RE.length);
+ const s=k?kStats(k.id):null,fl=k?[...D.formulare.values()].filter(f=>f.kundeId===k.id).sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))):[];$('#kdDel').hidden=!k||!!(s.AN.length||s.RE.length||fl.length);
+ $('#kdForms').innerHTML=k?`<div class="sec"><h2>Formulare vor Ort</h2><div class="tools">${FORM_ORDER.map(c=>`<button class="btn s" type="button" data-fneu="${c}" data-fk="${esc(k.id)}">+ ${esc(FORMS[c].title)}</button>`).join('')}</div></div>${fl.length?`<div class="fkl">${fl.map(f=>`<button type="button" class="fdi" data-fm="${esc(f.id)}"><b>${esc(pDe(f.datum))}</b> ${esc((fDef(f.code)||{}).title||f.code)} · ${esc(f.anlass||'')}<span>${f.pdf&&f.pdf.f?'PDF erstellt':'Entwurf'}</span></button>`).join('')}</div>`:''}`:'';
  $('#kdDocs').innerHTML=s&&(s.AN.length||s.RE.length)?`<div class="sec"><h2>Belege dieses Kunden</h2><span class="status">bezahlt ${eur(s.umsatz)}${s.offen?' · offen '+eur(s.offen):''}</span></div><table class="stack"><tbody>${[...s.AN,...s.RE].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')).map(o=>`<tr class="click" data-open="${o.kind==='AN'?'angebote':'rechnungen'}" data-id="${esc(o.id)}"><td>${o.kind==='AN'?'Angebot':esc(o.art||'Rechnung')}</td><td><b>${esc(fullNr(o)||'Entwurf')}</b></td><td>${de(o.datum)}</td><td>${esc(o.betreff)}</td><td class="r">${eur(calc(o).brutto)}</td><td>${tag(o.kind==='RE'?reState(o):o.status)}</td></tr>`).join('')}</tbody></table>`:'';
  $('#kdlg').style.display='flex';setTimeout(()=>$('#k_'+(kCur.typ==='privat'?'name':'firma')).focus(),30);
 }
@@ -1560,6 +1688,7 @@ function renderSet(){
  $('#z_K').value=Math.max(+ZAE.K||10001,usedMax('kunden','K')+1);
  $('#z_AN').value=Math.max(+ZAE['AN-'+y]||1,usedMax('angebote','AN-'+y+'-')+1);
  $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
+ $('#kordnerBox').hidden=$('#kordnerNote').hidden=!ablageMoeglich();
  $('#mailCard').hidden=false;if(!$('#s_mailVia').value)$('#s_mailVia').value='graph';msUi();renderMailAlt();renderSync();
  $('#logoPrev').innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="Logo" style="max-height:48px;max-width:200px;background:#fff;padding:4px;border-radius:4px"><button class="btn s" id="logoDel">Entfernen</button>`:'<span style="font-size:14px">Kein Logo hinterlegt.</span>';
 }
@@ -1646,6 +1775,548 @@ function ask(t,m,btns,extra){$('#dlgT').textContent=t;$('#dlgM').textContent=m;$
  btns.forEach(([l,fn,p])=>{const b=document.createElement('button');b.className='btn'+(p?' p':'');b.textContent=l;b.onclick=()=>{$('#dlg').style.display='none';fn&&fn()};$('#dlgB').appendChild(b)});$('#dlg').style.display='flex'}
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none'}});
 addEventListener('claude:export',e=>{try{e.detail.setRows('#v-'+view,(view==='kunden'?[...D.kunden.values()].map(k=>({Nr:k.knr,Name:kName(k),Ort:k.plzort,EMail:k.email,Telefon:k.tel})):[...D[view==='rechnungen'?'rechnungen':'angebote'].values()].map(o=>({Nummer:fullNr(o),Datum:de(o.datum),Kunde:kName(kunde(o)),Betreff:o.betreff,Brutto:eur(calc(o).brutto),Status:ST_LABEL[o.kind==='RE'?reState(o):o.status]}))))}catch(x){}});
+/* ================= Vor Ort: Formulare mit Fotos und Unterschrift ================= */
+// Die bisherigen Tablet-Formulare (OneDrive „09_Vorlagen/Tablet“) sind hier als Beschreibung hinterlegt: Abschnitte mit
+// Feldern, Ankreuzlisten, Tabellen, Fotos und Unterschriften. Ein ausgefülltes Formular ist der Datensatz
+// „formulare/<id>“ und wird wie alles andere abgeglichen; Unterschriften stecken als kleines Bild darin.
+// Fotos und PDFs sind Dateien: Sie liegen zuerst nur auf dem Gerät (FS) und kommen nach dem Abgleich in den
+// Kundenordner: <Ablage>/K10001_Name/<Datum>_<Anlass>/ (PDF) und …/Fotos/ (Fotos). Andere Geräte laden Fotos bei Bedarf.
+const FORMS={"E-01":{"code":"E-01","file":"E-01_Kunden-und-Objektaufnahme","eb":false,"title":"Kunden- und Objektaufnahme","sub":"E-01 · ELEKTROHANDWERK","landscape":false,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":354.1},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":165.2}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":284},{"id":"f4","l":"PLZ","t":"num","w":75.7},{"id":"f5","l":"Ort","t":"text","w":151.5}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":173.1,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":346.2,"me":1}]}]},{"title":"Kundendaten","items":[{"t":"row","f":[{"id":"f8","l":"Anrede","t":"sel","w":85.2,"opt":["Herr","Frau","Divers","Firma / WEG"]},{"id":"f9","l":"Vorname, Nachname","t":"text","w":213},{"id":"f10","l":"Firma / Eigentümergemeinschaft","t":"text","w":213}]},{"t":"row","f":[{"id":"f11","l":"Telefon (Festnetz)","t":"text","w":142},{"id":"f12","l":"Mobil","t":"text","w":142},{"id":"f13","l":"E-Mail","t":"text","w":227.2}]},{"t":"row","f":[{"id":"f14","l":"Rechnungsadresse (falls abweichend)","t":"text","w":262.2},{"id":"f15","l":"PLZ","t":"num","w":78.7},{"id":"f16","l":"Ort","t":"text","w":170.4}]},{"t":"row","f":[{"id":"f17","l":"Kunde ist","t":"sel","w":154.9,"opt":["Eigentümer","Mieter","Hausverwaltung","Gewerblicher Kunde"]},{"id":"f18","l":"Bevorzugte Erreichbarkeit","t":"text","w":201.4},{"id":"f19","l":"Bevorzugter Kontaktweg","t":"sel","w":154.9,"opt":["Telefon","E-Mail","Messenger","Brief"]}]}]},{"title":"Objektdaten","items":[{"t":"row","f":[{"id":"f20","l":"Objektart","t":"sel","w":161.3,"opt":["Einfamilienhaus","Mehrfamilienhaus","Wohnung","Gewerbeobjekt","Industrie / Halle","Landwirtschaft","Neubau","Sonstiges"]},{"id":"f21","l":"Baujahr","t":"num","w":80.6},{"id":"f22","l":"Geschosse","t":"num","w":80.6},{"id":"f23","l":"Einheiten","t":"num","w":80.6},{"id":"f24","l":"Fläche (m²)","t":"num","w":92.1}]},{"t":"row","f":[{"id":"f25","l":"Ansprechpartner vor Ort","t":"text","w":201.8},{"id":"f26","l":"Telefon vor Ort","t":"text","w":134.5},{"id":"f27","l":"Schlüssel / Zugang","t":"text","w":174.9}]},{"t":"label","s":"Zugang und Rahmenbedingungen"},{"t":"checks","f":[{"id":"f28","l":"Objekt bewohnt"},{"id":"f29","l":"Objekt leer stehend"},{"id":"f30","l":"Parkplatz vorhanden"},{"id":"f31","l":"Baustellenstrom vorhanden"},{"id":"f32","l":"Baustellenwasser vorhanden"},{"id":"f33","l":"Haustiere im Objekt"},{"id":"f34","l":"Aufzug vorhanden"},{"id":"f35","l":"Denkmalschutz"},{"id":"f36","l":"Asbestverdacht / Altlasten"}]}]},{"title":"Anliegen und Auftragsart","items":[{"t":"label","s":"Auftragsart"},{"t":"checks","f":[{"id":"f37","l":"Neuinstallation"},{"id":"f38","l":"Erweiterung / Umbau"},{"id":"f39","l":"Störung / Reparatur"},{"id":"f40","l":"Wartung / Prüfung (E-Check)"},{"id":"f41","l":"Zählerschrank / Verteilung"},{"id":"f42","l":"Beleuchtung"},{"id":"f43","l":"PV-Anlage / Speicher"},{"id":"f44","l":"Wallbox / E-Mobilität"},{"id":"f45","l":"Smart Home / KNX"},{"id":"f46","l":"Netzwerk / Kommunikation"},{"id":"f47","l":"Brandmeldetechnik"},{"id":"f48","l":"Sonstiges"}]},{"t":"row","f":[{"id":"f49","l":"Beschreibung des Kundenwunsches / der Störung","t":"area","w":527.3}]},{"t":"row","f":[{"id":"f50","l":"Wunschtermin","t":"date","w":119.8},{"id":"f51","l":"Dringlichkeit","t":"sel","w":143.8,"opt":["Notfall / Störung","innerhalb 1 Woche","innerhalb 4 Wochen","flexibel"]},{"id":"f52","l":"Budgetrahmen (€)","t":"num","w":119.8},{"id":"f53","l":"Angebot gewünscht","t":"sel","w":119.8,"opt":["ja","nein","nach Besichtigung"]}]}]},{"title":"Fotos","items":[{"t":"photos","slots":["Foto 1","Foto 2","Foto 3","Foto 4","Foto 5","Foto 6"],"kat":null,"id":"f54"}]},{"title":"Einwilligung und Unterschriften","items":[{"t":"checks","f":[{"id":"f55","l":"Datenschutzhinweise wurden ausgehändigt / erläutert."},{"id":"f56","l":"Der Kunde ist mit der Speicherung seiner Daten zur Auftragsbearbeitung einverstanden."}]},{"t":"sigs","s":[{"l":"Unterschrift Kunde","id":"f57","own":0,"name":"f59","od":"f60"},{"l":"Unterschrift Mitarbeiter Siebenmorgen","id":"f58","own":1,"name":"f61","od":"f62"}]}]}]},"E-05":{"code":"E-05","file":"E-05_Fotodokumentation","eb":false,"title":"Fotodokumentation","sub":"E-05 · ELEKTROHANDWERK","landscape":false,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":354.1},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":165.2}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":284},{"id":"f4","l":"PLZ","t":"num","w":75.7},{"id":"f5","l":"Ort","t":"text","w":151.5}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":173.1,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":346.2,"me":1}]},{"t":"row","f":[{"id":"f8","l":"Dokumentationsart","t":"sel","w":188.4,"opt":["Bestandsaufnahme","Baufortschritt","Mängeldokumentation","Abnahme","Schadensfall"]},{"id":"f9","l":"Fotograf / Mitarbeiter","t":"text","w":188.4,"me":1},{"id":"f10","l":"Aufnahmedatum","t":"date","w":134.5,"today":1}]}]},{"title":"Fotos","items":[{"t":"photos","slots":["Foto 1","Foto 2","Foto 3","Foto 4","Foto 5","Foto 6","Foto 7","Foto 8","Foto 9","Foto 10","Foto 11","Foto 12"],"kat":["Übersicht / Gebäude","Zählerschrank / Verteilung","Leitungsführung","Installationsgeräte","Beleuchtung","Mangel / Schaden","Baufortschritt","Detail","Sonstiges"],"id":"f11"}]},{"title":"Bemerkungen","items":[{"t":"row","f":[{"id":"f12","l":"Allgemeine Bemerkungen zur Dokumentation","t":"area","w":527.3}]},{"t":"sigs","s":[{"l":"Erstellt durch","id":"f13","own":1,"name":"f15","od":"f16"},{"l":"Gesehen / Kunde","id":"f14","own":0,"name":"f17","od":"f18"}]}]}]},"E-08":{"code":"E-08","file":"E-08_Stundennachweis","eb":false,"title":"Stundennachweis","sub":"E-08 · ELEKTROHANDWERK","landscape":true,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":522.2},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":243.7}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":421},{"id":"f4","l":"PLZ","t":"num","w":112.3},{"id":"f5","l":"Ort","t":"text","w":224.6}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":255.3,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":510.6,"me":1}]},{"t":"row","f":[{"id":"f8","l":"Mitarbeiter","t":"text","w":300,"me":1},{"id":"f9","l":"Personal-Nr.","t":"text","w":150},{"id":"f10","l":"Kalenderwoche / Monat","t":"text","w":150},{"id":"f11","l":"Fahrzeug / Kennzeichen","t":"text","w":150}]}]},{"title":"Arbeitszeiten","items":[{"t":"table","id":"f12","cols":[{"l":"Datum","t":"date","w":60.4},{"l":"Auftrag / Projekt-Nr.","t":"text","w":85.4},{"l":"Kunde / Baustelle","t":"text","w":122.8},{"l":"Tätigkeit","t":"text","w":185.2},{"l":"Beginn","t":"time","w":41.7},{"l":"Ende","t":"time","w":41.7},{"l":"Pause (min)","t":"num","w":41.7},{"l":"Std. gesamt","t":"num","w":47.9},{"l":"Fahrzeit (Std.)","t":"num","w":47.9},{"l":"Zuschlag","t":"sel","w":79.1,"opt":["keiner","Überstunden","Nachtarbeit","Sonn- / Feiertag","Bereitschaft"]}],"rows":16}]},{"title":"Summen","items":[{"t":"row","f":[{"id":"f13","l":"Summe Stunden","t":"num","w":187.5},{"id":"f14","l":"Davon Überstunden","t":"num","w":187.5},{"id":"f15","l":"Summe Fahrzeit","t":"num","w":187.5},{"id":"f16","l":"Urlaub / Krank (Tage)","t":"num","w":187.5}]},{"t":"row","f":[{"id":"f17","l":"Besonderheiten","t":"area","w":773.9}]}]},{"title":"Fotos / Belege","items":[{"t":"photos","slots":["Beleg 1","Beleg 2","Beleg 3","Beleg 4"],"kat":null,"id":"f18"}]},{"title":"Unterschriften","items":[{"t":"sigs","s":[{"l":"Mitarbeiter","id":"f19","own":1,"name":"f21","od":"f22"},{"l":"Vorgesetzter / Auftraggeber","id":"f20","own":0,"name":"f23","od":"f24"}]}]}]}};
+const FORM_ORDER=Object.keys(FORMS);
+const ANLAESSE=['Besichtigung','Montage','Baustelle','Störung','Wartung','Prüfung','Abnahme','Energieberatung'];
+const F_BAD=/^(Mangel|nein|fehlt)$/;
+const fDef=c=>FORMS[c]||null;
+const fWalk=(sc,fn)=>sc.sections.forEach(s=>s.items.forEach(it=>fn(it,s)));
+const fFields=sc=>{const a=[];fWalk(sc,it=>{if(it.t==='row')a.push(...it.f)});return a};
+const fByL=(sc,l)=>fFields(sc).find(f=>f.l===l);
+const fFind=(sc,id)=>{let r=null;fWalk(sc,it=>{if(it.id===id)r=it});return r};
+const ichName=()=>String(CFG.vName||CFG.inhaber||'').trim();
+const ablageMoeglich=()=>!!(IS_WEB||(DS&&DS.drive));   // Fotos und PDFs kommen nach OneDrive (nicht in der Claude-Ansicht)
+const pDe=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?m[3]+'.'+m[2]+'.'+m[1]:String(s||'')};
+const sigOk=v=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v||'');
+const fRow=it=>it.cols.map(c=>c.t==='chk'?false:'');
+function fBlank(sc,datum){const s={v:{},t:{},m:{},p:{},g:{}},me=ichName(),d=datum||today();
+ fWalk(sc,it=>{
+  if(it.t==='row')it.f.forEach(f=>s.v[f.id]=f.me?me:(f.today?d:''));
+  if(it.t==='checks')it.f.forEach(f=>s.v[f.id]=false);
+  if(it.t==='table')s.t[it.id]=Array.from({length:Math.min(3,it.rows)},()=>fRow(it));
+  if(it.t==='matrix')s.m[it.id]=it.rows.map(()=>({s:'',c:it.cols.map(()=>'')}));
+  if(it.t==='photos')s.p[it.id]=it.slots.map(l=>({l,kat:'',txt:''}));
+  if(it.t==='sigs')it.s.forEach(g=>{s.g[g.id]=null;if(g.name)s.v[g.name]=g.own?me:'';if(g.od)s.v[g.od]=''})});
+ return s}
+// Kopf- und Kundendaten aus der Kundenkartei vorbelegen
+function fVorWerte(sc,k){const o={},m=/^\s*(\d{4,5})\s+(.+)$/.exec(k.plzort||'');
+ const set=(l,v)=>{const f=fByL(sc,l);if(f&&v)o[f.id]=String(v)};
+ set('Kunde / Firma',kName(k));set('Objektadresse (Straße, Hausnummer)',k.strasse);set('PLZ',m?m[1]:'');set('Ort',m?m[2]:k.plzort);
+ set('Vorname, Nachname',k.name);set('Firma / Eigentümergemeinschaft',k.firma);set('Telefon (Festnetz)',k.tel);set('E-Mail',k.email);
+ const an=fByL(sc,'Anrede');if(an){const v=(an.opt||[]).includes(k.anrede)?k.anrede:(k.typ!=='privat'&&!k.name?'Firma / WEG':'');if(v)o[an.id]=v}
+ if(k.typ==='gewerbe')set('Kunde ist','Gewerblicher Kunde');
+ fWalk(sc,it=>{if(it.t==='sigs')it.s.forEach(g=>{if(!g.own&&g.name&&(k.name||k.firma))o[g.name]=String(k.name||k.firma)})});   // unterschreibt der Kunde
+ return o}
+// Felder aus der Kundenkartei füllen. Beim Wechsel des Kunden werden die Angaben des bisherigen Kunden ersetzt, Eigenes bleibt.
+function fVorbelegen(sc,s,k,alt){const neu=fVorWerte(sc,k),vor=alt?fVorWerte(sc,alt):{};
+ for(const id of new Set([...Object.keys(neu),...Object.keys(vor)])){const v=s.v[id];if(!v||(id in vor&&v===vor[id]))s.v[id]=neu[id]||''}}
+
+/* ---- Dateien auf dem Gerät: Web → IndexedDB „dateien“, Windows → Ordner „Dateien“ neben den Daten, sonst Arbeitsspeicher ---- */
+const FS={mem:new Map(),art:'',p:null,
+ bereit(){return this.p||(this.p=(async()=>{if(DS&&DS.fileSave)return this.art='ds';
+  if(!IDB.db&&window.indexedDB)try{await IDB.open()}catch(e){IDB.db=null}return this.art=IDB.db?'idb':'mem'})())},
+ dauerhaft(){return this.art==='ds'||this.art==='idb'},
+ tx(m,fn){return new Promise((res,rej)=>{const t=IDB.db.transaction('dateien',m),q=fn(t.objectStore('dateien'));let v;if(q)q.onsuccess=()=>{v=q.result};
+  t.oncomplete=()=>res(v);t.onerror=t.onabort=()=>rej(t.error||new Error('Gerätespeicher nicht verfügbar'))})},
+ async put(id,b){const a=await this.bereit();if(a==='ds')return DS.fileSave(id,b);if(a==='idb')return this.tx('readwrite',s=>{s.put(b,id)});this.mem.set(id,b)},
+ async get(id){if(!id)return null;const a=await this.bereit();if(a==='ds')return DS.fileLoad(id);if(a==='idb')return (await this.tx('readonly',s=>s.get(id)))||null;return this.mem.get(id)||null},
+ async del(id){if(!id)return;const a=await this.bereit();if(a==='ds')return DS.fileDel(id);if(a==='idb')return this.tx('readwrite',s=>{s.delete(id)}).catch(()=>{});this.mem.delete(id)},
+ async keys(){const a=await this.bereit();if(a==='ds')return DS.fileList();if(a==='idb')return (await this.tx('readonly',s=>s.getAllKeys()))||[];return[...this.mem.keys()]}};
+const fURL=new Map(),fMiss=new Set();   // Anzeige: Datei-Kennung → blob:-Adresse; Fotos, die hier (noch) fehlen
+const b64Blob=(s,type)=>{const b=atob(s||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],type?{type}:{})};
+const bildLaden=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Bild nicht lesbar'));im.src=src});
+// Foto verkleinern (längste Seite 1600 Pixel, JPEG) – wie bisher in den Tablet-Formularen
+async function fotoKlein(file){const u=URL.createObjectURL(file);try{const im=await bildLaden(u);
+  const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));if(!b)throw new Error('Foto konnte nicht umgewandelt werden');return{b,w:c.width,h:c.height}}
+ finally{URL.revokeObjectURL(u)}}
+
+/* ---- Liste „Vor Ort“ ---- */
+function fDateien(f){const a=[];for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f)a.push(p);if(f.pdf&&f.pdf.f)a.push(f.pdf);return a}
+const fOffen=f=>fDateien(f).filter(x=>x.up!==x.f).length+(f.weg||[]).length;   // noch nicht in OneDrive
+const datZahl=()=>[...D.formulare.values()].reduce((n,f)=>n+fOffen(f),0);
+function fTag(f){const n=ablageMoeglich()?fOffen(f):0;
+ if(n)return`<span class="tag entwurf" title="noch nicht in OneDrive">⇡ ${n} ${n>1?'Dateien warten':'Datei wartet'}</span>`;
+ if(f.pdf&&f.pdf.f)return`<span class="tag bezahlt">PDF${ablageMoeglich()&&f.pdf.od?' in OneDrive':''}</span>`;
+ return'<span class="tag">Entwurf</span>'}
+function fZeile(f){const k=D.kunden.get(f.kundeId),sc=fDef(f.code);
+ return`<tr class="click" data-fm="${esc(f.id)}"><td>${esc(pDe(f.datum))}</td><td><b>${esc(k?k.knr:'')}</b> ${esc(k?kName(k):'Kunde fehlt')}</td><td>${esc(sc?sc.title:f.code)}</td><td>${esc(f.anlass||'')}</td><td>${fTag(f)}</td></tr>`}
+function renderVorort(){
+ $('#fmNeu').innerHTML=FORM_ORDER.map(c=>{const sc=FORMS[c];return`<button class="fnb" type="button" data-fneu="${c}"><b>${esc(sc.title)}</b><span>${esc(sc.code)} · ${sc.eb?'Energieberatung':'Elektro'}</span></button>`}).join('');
+ const q=($('#fmQ').value||'').toLowerCase(),all=[...D.formulare.values()].sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||(b.ts||0)-(a.ts||0));
+ const list=all.filter(f=>{if(!q)return true;const k=D.kunden.get(f.kundeId),sc=fDef(f.code);return[k&&k.knr,k&&kName(k),sc&&sc.title,f.code,f.anlass,pDe(f.datum)].join(' ').toLowerCase().includes(q)});
+ $('#fmNote').textContent=ablageMoeglich()?'Fotos, Unterschriften und das PDF kommen beim Abgleich in den Kundenordner in OneDrive. Ohne Netz bleibt alles auf dem Gerät gespeichert und wird später übertragen.':'In dieser Ansicht gibt es keine Ablage in OneDrive: Das PDF lädst du nach dem Erstellen herunter.';
+ $('#fmCount').textContent=all.length?all.length+' Formular'+(all.length===1?'':'e'):'Ausgefüllte Formulare';
+ $('#fmList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Kunde</th><th>Formular</th><th>Anlass</th><th>Stand</th></tr></thead><tbody>${list.map(fZeile).join('')}</tbody></table>`
+  :`<div class="empty">${all.length?'Keine Treffer.':'Noch keine Formulare. Wähle oben ein Formular, um zu beginnen.'}</div>`;
+ datZeigen()}
+$('#fmQ').oninput=renderVorort;
+document.addEventListener('click',e=>{
+ const nb=e.target.closest('[data-fneu]');if(nb){e.preventDefault();fDialog(nb.dataset.fneu,nb.dataset.fk||null);return}
+ const r=e.target.closest('[data-fm]');if(r)fOpen(r.dataset.fm)});
+
+/* ---- Neues Formular: Kunde, Datum und Anlass wählen ---- */
+let fdC=null,fdK=null,fdEdit=null;
+const dName=s=>String(s||'').replace(/[\\/:*?"<>|#%\u0000-\u001f]+/g,'').replace(/\s+/g,'-').replace(/^[.\-]+|[.\-]+$/g,'').slice(0,80);
+const vOrdner=f=>dName((f.datum||today())+'_'+(f.anlass||'Termin'));
+function kOrdner(k){const n=k.typ==='privat'||!k.firma?String(k.name||k.firma||'').trim().split(/\s+/).pop():k.firma;return k.knr+(dName(n)?'_'+dName(n):'')}
+function fDialog(code,kundeId,edit){const sc=fDef(code);if(!sc)return;fdC=code;fdK=kundeId&&D.kunden.has(kundeId)?kundeId:null;fdEdit=edit||null;
+ $('#kdlg').style.display='none';
+ $('#fdT').textContent=edit?'Kunde, Datum und Anlass':sc.title+' – neues Formular';
+ $('#fdDat').value=edit?edit.datum:today();$('#fdAnl').value=edit?edit.anlass||'':'';$('#fdQ').value='';
+ $('#fdAnlL').innerHTML=ANLAESSE.map(a=>`<option value="${esc(a)}">`).join('');
+ $('#fdOk').textContent=edit?'Übernehmen':'Formular öffnen';fdRender();$('#fdlg').style.display='flex';
+ if(!fdK)setTimeout(()=>$('#fdQ').focus(),30)}
+function fdAnlass(){const v=$('#fdAnl').value.trim();if(v)return v;const d=$('#fdDat').value;
+ const f=[...D.formulare.values()].find(x=>x.kundeId===fdK&&x.datum===d&&x.anlass&&x!==fdEdit);return f?f.anlass:'Besichtigung'}
+function fdRender(){const k=fdK&&D.kunden.get(fdK);
+ $('#fdSel').innerHTML=k?`<div class="fdk"><div><b>${esc(k.knr)}</b> ${esc(kName(k))}<span>${esc([k.strasse,k.plzort].filter(Boolean).join(', '))}</span></div><button class="btn s" type="button" id="fdWechsel">anderer Kunde</button></div>`:'';
+ for(const id of ['#fdQL','#fdQ','#fdList','#fdNeuK'])$(id).hidden=!!k;
+ if(!k){const q=($('#fdQ').value||'').toLowerCase();
+  const list=[...D.kunden.values()].filter(x=>!q||[x.knr,x.firma,x.name,x.plzort,x.strasse].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);
+  $('#fdList').innerHTML=list.map(x=>`<button type="button" class="fdi" data-fdk="${esc(x.id)}"><b>${esc(x.knr)}</b> ${esc(kName(x))}<span>${esc(x.plzort||'')}</span></button>`).join('')||`<div class="empty">${D.kunden.size?'Kein Treffer.':'Noch keine Kunden.'}</div>`}
+ $('#fdAnl').placeholder=k?fdAnlass():'Besichtigung';
+ const o=$('#fdOrd');o.hidden=!k||!ablageMoeglich();
+ if(k)o.textContent='Ablage in OneDrive: '+(String(CFG.kordner||DEF.kordner).split('/').filter(Boolean).pop()||'')+' › '+(k.nrV?'(Kundennummer folgt)':k.knr+'_…')+' › '+vOrdner({datum:$('#fdDat').value,anlass:fdAnlass()})
+  +(fdEdit&&fDateien(fdEdit).some(x=>x.od)?'. Schon abgelegte Dateien bleiben im bisherigen Ordner.':'')}
+$('#fdQ').oninput=fdRender;$('#fdDat').oninput=fdRender;$('#fdAnl').oninput=fdRender;
+$('#fdlg').addEventListener('click',e=>{const b=e.target.closest('[data-fdk]');if(b){fdK=b.dataset.fdk;fdRender();return}
+ if(e.target.closest('#fdWechsel')){fdK=null;fdRender();setTimeout(()=>$('#fdQ').focus(),30)}});
+$('#fdNeuK').onclick=()=>kDialog(null,id=>{fdK=id;fdRender()});
+$('#fdCancel').onclick=()=>{$('#fdlg').style.display='none'};
+$('#fdOk').onclick=()=>{if(!fdK||!D.kunden.has(fdK))return toast('Bitte einen Kunden wählen oder neu anlegen.');const d=$('#fdDat').value||today(),an=fdAnlass();
+ $('#fdlg').style.display='none';
+ if(fdEdit){const f=fdEdit,sc=fDef(f.code),alt=D.kunden.get(f.kundeId),k=D.kunden.get(fdK),d0=f.datum;
+  if(sc&&k&&fdK!==f.kundeId)fVorbelegen(sc,f,k,alt);
+  if(sc&&d!==d0)fWalk(sc,it=>{if(it.t==='row')it.f.forEach(x=>{if(x.today&&(!f.v[x.id]||f.v[x.id]===d0))f.v[x.id]=d})});
+  f.kundeId=fdK;f.datum=d;f.anlass=an;f.ts=Date.now();put('formulare',f,0);if(FE===f)fRender();return}
+ fNeu(fdC,fdK,d,an)};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;$('#fdlg').style.display='none';if(sigOv.classList.contains('on'))sigClose()});
+function fNeu(code,kundeId,datum,anlass){const sc=fDef(code),k=D.kunden.get(kundeId);if(!sc)return;
+ const s=fBlank(sc,datum);if(k)fVorbelegen(sc,s,k);
+ const f={id:uid(),code,kundeId,datum:datum||today(),anlass:anlass||'Besichtigung',...s,ts:Date.now()};
+ put('formulare',f,0);fOpen(f.id)}
+
+/* ---- Formular ausfüllen ---- */
+let FE=null,FSC=null,fPick=null,fT=null;
+function fOpen(id){const f=D.formulare.get(id);if(!f)return toast('Formular nicht gefunden.');const sc=fDef(f.code);
+ if(!sc)return toast('Das Formular „'+f.code+'“ kennt diese Programmversion noch nicht. Bitte das Programm aktualisieren.');
+ $('#kdlg').style.display='none';$('#fdlg').style.display='none';
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ show('formular');FE=f;FSC=sc;fRender();window.scrollTo(0,0);fFotos()}
+const fIcon={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16"/><path d="M14.5 4.5l3 3L8 17H5v-3z"/></svg>',
+ gal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'};
+function fCtl(t,opt,v,attr,ph){
+ if(t==='sel')return`<select ${attr}><option value="">${esc(ph||'– bitte wählen –')}</option>${(opt||[]).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(t==='area')return`<textarea ${attr} rows="4">${esc(v)}</textarea>`;
+ if(t==='chk')return`<input type="checkbox" ${attr}${v?' checked':''}>`;
+ return`<input type="${t==='date'?'date':t==='time'?'time':'text'}"${t==='num'?' inputmode="decimal"':''} ${attr} value="${esc(v)}" autocomplete="off"${ph?` placeholder="${esc(ph)}"`:''}>`}
+function fFotoBox(it,p,i){const k=it.id+'|'+i;
+ if(!p.f)return`<div class="drop"><div class="src2"><button type="button" class="cam" data-cam="${k}">${fIcon.cam}Kamera</button><button type="button" data-pick="${k}">${fIcon.gal}Galerie</button></div></div>`;
+ const u=fURL.get(p.f);if(u)return`<div class="drop has"><img alt="${esc(p.l)}" src="${u}"></div>`;
+ return`<div class="drop has wait"><span>${!fMiss.has(p.f)?'Foto wird geladen …':p.od?'Das Foto liegt in OneDrive und wird geladen, sobald Internet da ist.':'Das Foto ist noch auf dem Gerät, mit dem es aufgenommen wurde. Es erscheint hier, sobald es in OneDrive liegt.'}</span></div>`}
+function fItem(it,sec){const s=FE;switch(it.t){
+ case 'row':return`<div class="fgrid" style="grid-template-columns:${it.f.map(f=>`minmax(0,${Math.max(1,Math.round(f.w))}fr)`).join(' ')}">${it.f.map(f=>`<div><label for="fv_${f.id}">${esc(f.l)}</label>${fCtl(f.t,f.opt,s.v[f.id],`id="fv_${f.id}" data-v="${f.id}"`)}</div>`).join('')}</div>`;
+ case 'checks':return`<div class="checks">${it.f.map(f=>`<label class="ck"><input type="checkbox" data-v="${f.id}"${s.v[f.id]?' checked':''}>${esc(f.l)}</label>`).join('')}</div>`;
+ case 'label':return`<h3>${esc(it.s)}</h3>`;
+ case 'note':return`<p class="fnote">${esc(it.s)}</p>`;
+ case 'table':{const rows=s.t[it.id]||[],cw=c=>c.t==='chk'?56:c.t==='date'?150:c.t==='time'?110:Math.max(76,Math.round(c.w*1.45));
+  return`<div class="fscroll"><table class="ftab"><thead><tr><th>Nr.</th>${it.cols.map(c=>`<th style="min-width:${cw(c)}px">${esc(c.l)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,ri)=>`<tr><td class="n">${ri+1}</td>${it.cols.map((c,ci)=>`<td${c.t==='chk'?' class="c"':''}>${fCtl(c.t,c.opt,r[ci],`data-t="${it.id}|${ri}|${ci}" aria-label="${esc(c.l)} Zeile ${ri+1}"`,c.t==='sel'?'–':'')}</td>`).join('')}<td><button type="button" class="ic" data-tdel="${it.id}|${ri}" aria-label="Zeile ${ri+1} löschen">✕</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="fadd" data-tadd="${it.id}">+ Zeile hinzufügen</button>`}
+ case 'matrix':return`<div class="mx">${it.rows.map((r,ri)=>{const st=s.m[it.id][ri];return`<div class="mr"><div class="it">${esc(r)}</div>${it.status.length?`<div class="fseg">${it.status.map(x=>`<button type="button" class="${st.s===x?'on'+(F_BAD.test(x)?' bad':''):''}" data-ms="${it.id}|${ri}" data-sv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'<div></div>'}<div class="cols">${it.cols.map((c,ci)=>fCtl(c.t,c.opt,st.c[ci],`data-m="${it.id}|${ri}|${ci}" aria-label="${esc(c.l)}: ${esc(r)}"`,c.l+(c.t==='sel'?' …':''))).join('')}</div></div>`}).join('')}</div>`;
+ case 'photos':{const ps=s.p[it.id]||[],head=/Foto|Beleg/.test(sec.title)?'':'<h3>Fotos</h3>';
+  return head+`<div class="photos">${ps.map((p,i)=>`<div class="ph"><b>${esc(p.l)}</b>${fFotoBox(it,p,i)}
+   ${it.kat?`<select data-pk="${it.id}|${i}" aria-label="Kategorie ${esc(p.l)}"><option value="">– Kategorie wählen –</option>${it.kat.map(k=>`<option${p.kat===k?' selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
+   <input data-pt="${it.id}|${i}" placeholder="Beschriftung / Bereich" aria-label="Beschriftung ${esc(p.l)}" value="${esc(p.txt)}">
+   ${p.f?`<div class="row"><button type="button" class="btn s" data-cam="${it.id}|${i}">Neu aufnehmen</button><button type="button" class="btn s" data-pick="${it.id}|${i}">Aus Galerie</button><button type="button" class="btn s d" data-pdel="${it.id}|${i}">Entfernen</button></div>`:''}</div>`).join('')}</div><button class="fadd" type="button" data-padd="${it.id}">+ Weiteres ${/^Beleg/.test(it.slots[0]||'')?'Beleg':'Foto'} hinzufügen</button>`}
+ case 'sigs':return`${/Unterschrift/.test(sec.title)?'':'<h3>Unterschriften</h3>'}<div class="sigs">${it.s.map(g=>{const im=sigOk(s.g[g.id])?s.g[g.id]:'';return`<div class="sig"><b>${esc(g.l)}</b><button type="button" class="sigprev${im?' has':''}" data-sopen="${g.id}" aria-label="${esc(g.l)} unterschreiben">${im?`<img alt="Unterschrift ${esc(g.l)}" src="${im}">`:fIcon.pen+'Zum Unterschreiben tippen'}</button>${im?`<button class="btn s" type="button" data-sclr="${g.id}">Unterschrift löschen</button>`:''}
+   <div class="row"><div><label for="fv_${g.name}">Name (Druckschrift)</label><input id="fv_${g.name}" data-v="${g.name}" value="${esc(s.v[g.name])}"></div><div><label for="fv_${g.od}">Ort, Datum</label><input id="fv_${g.od}" data-v="${g.od}" data-od="1" value="${esc(s.v[g.od])}"></div></div></div>`}).join('')}</div>`}
+ return''}
+function fRender(){const f=FE,sc=FSC;if(!f||!sc||view!=='formular')return;const y=scrollY,k=D.kunden.get(f.kundeId);
+ document.body.classList.toggle('eb',!!sc.eb);
+ $('#fmT').textContent=sc.title;
+ $('#fmSub').innerHTML=`<span class="tag">${esc(sc.code)}</span> <b>${esc(k?k.knr+' '+kName(k):'Kunde nicht gefunden')}</b> · ${esc(pDe(f.datum))} · ${esc(f.anlass||'')}`;
+ $('#fmMain').innerHTML=sc.sections.map(sec=>`<section class="fsec">${sec.title?`<h2>${esc(sec.title)}</h2>`:''}${sec.items.map(it=>fItem(it,sec)).join('')}</section>`).join('');
+ fStand();window.scrollTo(0,y)}
+function fStand(){const f=FE;if(!f||view!=='formular')return;const n=ablageMoeglich()?fOffen(f):0,pdf=f.pdf&&f.pdf.zeit;
+ $('#fmSt').textContent=(pdf?'PDF vom '+new Date(f.pdf.zeit).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'Entwurf · wird automatisch gespeichert')
+  +(n?' · '+n+(n>1?' Dateien warten':' Datei wartet')+' auf OneDrive':(pdf&&f.pdf.od?' · in OneDrive abgelegt ✓':''));
+ $('#fmRe').hidden=!fZeitTab(FSC)}
+function fSave(){const f=FE;if(!f)return;f.ts=Date.now();put('formulare',f,700);clearTimeout(fT);fT=setTimeout(fStand,800)}
+const fKey=s=>s.split('|').map((v,i)=>i?+v:v);
+$('#fmMain').addEventListener('input',e=>{const el=e.target,d=el.dataset,s=FE;if(!s)return;const val=el.type==='checkbox'?el.checked:el.value;
+ if(d.v)s.v[d.v]=val;
+ else if(d.t){const[i,r,c]=fKey(d.t);if(!s.t[i]||!s.t[i][r])return;s.t[i][r][c]=val;fZeit(i,r,c)}
+ else if(d.m){const[i,r,c]=fKey(d.m);s.m[i][r].c[c]=val}
+ else if(d.pk){const[i,n]=fKey(d.pk);s.p[i][n].kat=val}
+ else if(d.pt){const[i,n]=fKey(d.pt);s.p[i][n].txt=val}
+ else return;
+ fSave()});
+$('#fmMain').addEventListener('focusin',e=>{const el=e.target,s=FE;if(!s||!el.dataset.od||el.value)return;   // „Ort, Datum“ beim Antippen vorschlagen
+ const o=fByL(FSC,'Ort');el.value=(o&&s.v[o.id]?s.v[o.id]+', ':'')+pDe(today());s.v[el.dataset.v]=el.value;fSave()});
+$('#fmMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!FE)return;const d=b.dataset,s=FE;
+ if(d.tadd){const it=fFind(FSC,d.tadd);s.t[d.tadd].push(fRow(it));fRender();fSave()}
+ else if(d.tdel){const[i,r]=fKey(d.tdel);const it=fFind(FSC,i);if(s.t[i].length>1)s.t[i].splice(r,1);else s.t[i][0]=fRow(it);fSummen();fRender();fSave()}
+ else if(d.ms){const[i,r]=fKey(d.ms);const st=s.m[i][r];st.s=st.s===d.sv?'':d.sv;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.className=st.s===x.dataset.sv?'on'+(F_BAD.test(st.s)?' bad':''):'');fSave()}
+ else if(d.pick||d.cam){fPick=fKey(d.pick||d.cam);const inp=$(d.cam?'#fmCam':'#fmPick');inp.value='';inp.click()}
+ else if(d.pdel){const[i,n]=fKey(d.pdel);fFotoWeg(s,s.p[i][n]);fRender();fSave()}
+ else if(d.padd){const ps=s.p[d.padd],pre=/^Beleg/.test((ps[0]&&ps[0].l)||'')?'Beleg':'Foto';ps.push({l:pre+' '+(ps.length+1),kat:'',txt:''});fRender();fSave()}
+ else if(d.sclr){s.g[d.sclr]=null;fRender();fSave()}
+ else if(d.sopen)sigOpen(d.sopen)});
+// Foto entfernen: die Datei in OneDrive wird beim nächsten Abgleich gelöscht (Papierkorb von OneDrive)
+function fFotoWeg(f,p){if(!p)return;if(p.od)f.weg=[...(f.weg||[]),p.od];if(p.f){FS.del(p.f).catch(()=>{});fURL.delete(p.f)}for(const k of['f','w','h','od','up','on'])delete p[k]}
+async function fFotoNeu(ev){const file=ev.target.files&&ev.target.files[0],pk=fPick,f=FE;fPick=null;if(!file||!pk||!f)return;
+ $('#fmSt').textContent='Foto wird verarbeitet …';
+ try{const {b,w,h}=await fotoKlein(file),id=uid()+'.jpg';await FS.put(id,b);
+  const p=f.p[pk[0]]&&f.p[pk[0]][pk[1]];if(!p){FS.del(id);return}
+  if(p.f&&p.f!==id){FS.del(p.f).catch(()=>{});fURL.delete(p.f)}   // ersetzt: in OneDrive wird dieselbe Datei überschrieben
+  p.f=id;p.w=w;p.h=h;fURL.set(id,URL.createObjectURL(b));fMiss.delete(id);
+  if(FE===f)fRender();fSave();if(!FS.dauerhaft())toast('Hinweis: In dieser Ansicht bleiben Fotos nur bis zum Schließen erhalten.')}
+ catch(e){console.error(e);toast('Foto konnte nicht übernommen werden: '+((e&&e.message)||e));fStand()}}
+$('#fmPick').addEventListener('change',fFotoNeu);$('#fmCam').addEventListener('change',fFotoNeu);
+// Fotos zum Anzeigen holen: vom Gerät oder – wenn sie auf einem anderen Gerät aufgenommen wurden – aus OneDrive
+async function fFotos(){const f=FE;if(!f)return;let neu=false;
+ for(const list of Object.values(f.p||{}))for(const p of list||[]){if(!p||!p.f||fURL.has(p.f))continue;
+  let b=null;try{b=await FS.get(p.f)}catch(e){}
+  if(!b&&p.od&&cloudTransport())try{b=await getBin(p.od);if(b)await FS.put(p.f,b).catch(()=>{})}catch(e){}
+  if(b){fURL.set(p.f,URL.createObjectURL(b));fMiss.delete(p.f);neu=true}else if(!fMiss.has(p.f)){fMiss.add(p.f);neu=true}}
+ if(neu&&FE===f)fRender()}
+$('#fmBack').onclick=()=>go('vorort');
+$('#fmAbl').onclick=()=>{if(FE)fDialog(FE.code,FE.kundeId,FE)};
+$('#fmDel').onclick=()=>{const f=FE;if(!f)return;const sc=fDef(f.code),n=ablageMoeglich()?fDateien(f).filter(x=>x.up!==x.f).length:0;
+ ask('Formular löschen','„'+sc.title+'“ vom '+pDe(f.datum)+' wird auf allen Geräten gelöscht.'+(n?' Achtung: '+n+(n>1?' Dateien sind':' Datei ist')+' noch nicht in OneDrive und gehen verloren.':ablageMoeglich()?' Bereits in OneDrive abgelegte PDFs und Fotos bleiben dort erhalten.':''),
+  [['Abbrechen'],['Löschen',()=>{for(const x of fDateien(f)){FS.del(x.f).catch(()=>{});fURL.delete(x.f)}remove('formulare',f.id);go('vorort')},1]])};
+
+/* ---- Unterschrift im Vollbild (wie in den Tablet-Formularen) ---- */
+const sigOv=$('#sigOv'),sigCv=$('#sigCan'),sigCx=sigCv.getContext('2d');let sigId=null,sigSt=[],sigCur=null,sigLW=0,sigY=0;
+function sigSize(){const r=sigCv.getBoundingClientRect(),d=window.devicePixelRatio||1;sigCv.width=Math.round(r.width*d);sigCv.height=Math.round(r.height*d);sigCx.setTransform(d,0,0,d,0,0);sigDraw()}
+function sigDraw(){const r=sigCv.getBoundingClientRect();sigCx.clearRect(0,0,r.width,r.height);sigCx.lineCap='round';sigCx.lineJoin='round';sigCx.strokeStyle='#0B2340';sigCx.fillStyle='#0B2340';
+ const lw=Math.max(2.5,Math.min(r.width,r.height)/130);sigCx.lineWidth=lw;
+ for(const st of sigSt){const p=st.map(q=>[q[0]*r.width,q[1]*r.height]);if(p.length===1){sigCx.beginPath();sigCx.arc(p[0][0],p[0][1],lw/2,0,7);sigCx.fill();continue}
+  sigCx.beginPath();sigCx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)sigCx.lineTo(p[i][0],p[i][1]);sigCx.stroke()}
+ $('#sigOk').disabled=!sigSt.length}
+const sigRel=e=>{const r=sigCv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+sigCv.addEventListener('pointerdown',e=>{e.preventDefault();try{sigCv.setPointerCapture(e.pointerId)}catch(x){}sigCur=[sigRel(e)];sigSt.push(sigCur);sigDraw()});
+sigCv.addEventListener('pointermove',e=>{if(!sigCur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(v=>sigCur.push(sigRel(v)));sigDraw()});
+const sigUp=()=>{sigCur=null};sigCv.addEventListener('pointerup',sigUp);sigCv.addEventListener('pointercancel',sigUp);
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!sigOv.classList.contains('on'))return;const w=sigCv.getBoundingClientRect().width;if(Math.abs(w-sigLW)<2&&sigCv.width)return;sigLW=w;sigSize()}).observe(sigCv);
+addEventListener('orientationchange',()=>setTimeout(()=>{if(sigOv.classList.contains('on')){sigOv.style.height=innerHeight+'px';sigLW=0;sigSize()}},350));
+sigOv.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
+sigOv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+function sigOpen(id){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ sigY=scrollY;document.body.style.top=-sigY+'px';document.body.classList.add('lock');sigOv.style.height=innerHeight+'px';sigLW=0;
+ let g=null;fWalk(FSC,it=>{if(it.t==='sigs')it.s.forEach(x=>{if(x.id===id)g=x})});
+ sigId=id;sigSt=[];sigCur=null;$('#sigTitle').textContent=g?g.l:'Unterschrift';sigOv.classList.add('on');requestAnimationFrame(sigSize)}
+function sigClose(){sigOv.classList.remove('on');sigId=null;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,sigY)}
+$('#sigCancel').onclick=sigClose;$('#sigClr').onclick=()=>{sigSt=[];sigDraw()};
+$('#sigOk').onclick=()=>{if(!sigSt.length||!FE||!sigId)return;
+ const r=sigCv.getBoundingClientRect(),W=Math.round(r.width*2),H=Math.round(r.height*2),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0B2340';x.fillStyle='#0B2340';const lw=Math.max(5,Math.min(W,H)/130);x.lineWidth=lw;let x0=W,y0=H,x1=0,y1=0;
+ for(const st of sigSt){const p=st.map(q=>[q[0]*W,q[1]*H]);p.forEach(([a,b])=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)});
+  if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],lw/2,0,7);x.fill();continue}x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)x.lineTo(p[i][0],p[i][1]);x.stroke()}
+ const pad=lw*3;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W,x1+pad);y1=Math.min(H,y1+pad);
+ const tw=Math.max(1,Math.round(x1-x0)),th=Math.max(1,Math.round(y1-y0)),sc=Math.min(1,600/tw);   // klein halten: steckt im Datensatz
+ const o=document.createElement('canvas');o.width=Math.max(1,Math.round(tw*sc));o.height=Math.max(1,Math.round(th*sc));o.getContext('2d').drawImage(c,x0,y0,tw,th,0,0,o.width,o.height);
+ FE.g[sigId]=o.toDataURL('image/png');sigClose();fRender();fSave()};
+
+/* ---- Stundennachweis: Stunden ausrechnen, Summen bilden, in eine Rechnung übernehmen ---- */
+const fStd=a=>/^(std|stunde|h\b)/i.test(String((a&&a.einheit)||'').trim());   // Artikel wird nach Stunden abgerechnet
+function fZeitTab(sc){let t=null;if(sc)fWalk(sc,it=>{if(it.t==='table'&&it.cols.some(c=>c.l==='Std. gesamt'))t=it});return t}
+const fMin=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+function fZeit(id,r,c){const it=fFind(FSC,id);if(!it||it.t!=='table')return;const col=l=>it.cols.findIndex(x=>x.l===l);
+ const b=col('Beginn'),e=col('Ende'),pa=col('Pause (min)'),g=col('Std. gesamt'),fz=col('Fahrzeit (Std.)');if(g<0)return;
+ const row=FE.t[id][r];
+ if(c===b||c===e||c===pa){const x=fMin(row[b]),y=fMin(row[e]);
+  if(x!=null&&y!=null){let d=y-x;if(d<0)d+=1440;d=Math.max(0,d-(pa>=0?numIn(row[pa]):0));row[g]=dez(r2(d/60));
+   const el=$(`#fmMain [data-t="${id}|${r}|${g}"]`);if(el)el.value=row[g]}}
+ if(c===b||c===e||c===pa||c===g||c===fz)fSummen()}
+function fSummen(){const sc=FSC,s=FE;if(!sc||!s)return;fWalk(sc,it=>{if(it.t!=='table')return;
+ const g=it.cols.findIndex(x=>x.l==='Std. gesamt'),fz=it.cols.findIndex(x=>x.l==='Fahrzeit (Std.)');if(g<0)return;
+ const sum=i=>r2((s.t[it.id]||[]).reduce((a,row)=>a+numIn(row[i]),0));
+ for(const [l,i] of [['Summe Stunden',g],['Summe Fahrzeit',fz]]){const f=fByL(sc,l);if(!f||i<0)continue;const v=sum(i)?dez(sum(i)):'';s.v[f.id]=v;const el=$('#fv_'+f.id);if(el)el.value=v}})}
+$('#fmRe').onclick=()=>fZuRechnung();
+function fZuRechnung(){const f=FE,sc=FSC,it=fZeitTab(sc);if(!f||!it)return;flushAll();
+ const ci=l=>it.cols.findIndex(c=>c.l===l),c={iD:ci('Datum'),iT:ci('Tätigkeit'),iG:ci('Std. gesamt'),iF:ci('Fahrzeit (Std.)'),iZ:ci('Zuschlag')};
+ const rows=(f.t[it.id]||[]).map((r,i)=>({r,i})).filter(x=>numIn(x.r[c.iG])>0||(c.iF>=0&&numIn(x.r[c.iF])>0));
+ if(!rows.length)return toast('Im Stundennachweis sind noch keine Stunden eingetragen.');
+ const k=D.kunden.get(f.kundeId);if(!k)return toast('Zu diesem Formular gibt es keinen Kunden mehr.');
+ const arts=[...D.artikel.values()].sort((a,b)=>String(a.nr||'').localeCompare(String(b.nr||'')));
+ const aTxt=a=>(a.nr?a.nr+' – ':'')+String(a.text||'').split('\n')[0].slice(0,50)+' ('+(a.ep||'0')+' € / '+(a.einheit||'')+')';
+ const lohnA=arts.filter(a=>a.typ==='Lohn'&&fStd(a)),lohnL=lohnA.length?lohnA:arts.filter(a=>a.typ==='Lohn'),fahrtL=arts.filter(a=>a.typ==='Fahrt'||(a.typ==='Lohn'&&fStd(a)));
+ const lohnV=CFG.zrLohn!=null&&(CFG.zrLohn===''||lohnL.some(a=>a.id===CFG.zrLohn))?CFG.zrLohn:((lohnL.find(fStd)||lohnL[0]||{}).id||'');
+ const fahrtV=CFG.zrFahrt!=null&&(CFG.zrFahrt==='-'||CFG.zrFahrt===''||fahrtL.some(a=>a.id===CFG.zrFahrt))?CFG.zrFahrt:((fahrtL.find(a=>a.typ==='Fahrt'&&fStd(a))||{}).id||'-');
+ const opts=(list,sel)=>list.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(aTxt(a))}</option>`).join('');
+ const dr=[...D.rechnungen.values()].filter(r=>r.kundeId===k.id&&r.status==='entwurf').sort((a,b)=>(b.ts||0)-(a.ts||0));
+ const extra=`<div class="zr"><table class="stack"><tbody>${rows.map(x=>`<tr><td><label class="chk"><input type="checkbox" data-zr="${x.i}" checked> ${esc(pDe(x.r[c.iD]||''))||'ohne Datum'}</label></td><td>${esc(x.r[c.iT]||'')}</td><td class="r">${esc(x.r[c.iG]||'0')} Std.${c.iF>=0&&numIn(x.r[c.iF])>0?' + '+esc(x.r[c.iF])+' Std. Fahrt':''}</td></tr>`).join('')}</tbody></table>
+  <label for="zrLohn">Arbeitszeit abrechnen mit</label><select id="zrLohn"><option value=""${lohnV===''?' selected':''}>ohne Preis – selbst eintragen</option>${opts(lohnL,lohnV)}</select>
+  ${c.iF>=0?`<label for="zrFahrt">Fahrzeit / Anfahrt</label><select id="zrFahrt"><option value="-"${fahrtV==='-'?' selected':''}>nicht übernehmen</option><option value=""${fahrtV===''?' selected':''}>Fahrzeit ohne Preis – selbst eintragen</option>${opts(fahrtL,fahrtV)}</select><div class="fhint">Pauschale Anfahrt: einmal je Tag mit Fahrzeit. Nach Stunden: die eingetragene Fahrzeit.</div>`:''}
+  <label for="zrZiel">Übernehmen in</label><select id="zrZiel"><option value="">neue Rechnung (Entwurf)</option>${dr.map(r=>`<option value="${esc(r.id)}">Rechnungsentwurf vom ${esc(pDe(r.datum))}${r.betreff?' – '+esc(r.betreff):''}</option>`).join('')}</select></div>`;
+ ask('Zeiten in Rechnung übernehmen',(f.abger?'Achtung: Aus diesem Stundennachweis wurden am '+new Date(f.abger.zeit).toLocaleDateString('de-DE')+' schon Zeiten übernommen. ':'')
+  +'Die ausgewählten Zeilen werden Positionen einer Rechnung für '+kName(k)+'. Die Rechnung bleibt ein Entwurf, bis du sie festschreibst.',
+  [['Abbrechen'],['Übernehmen',()=>fZuRechnungJetzt(f,it,c),1]],extra)}
+function fZuRechnungJetzt(f,it,c){
+ const sel=$$('#dlgX [data-zr]').filter(x=>x.checked).map(x=>+x.dataset.zr);if(!sel.length)return toast('Keine Zeile ausgewählt.');
+ const lv=$('#zrLohn').value,fv=$('#zrFahrt')?$('#zrFahrt').value:'-',aL=D.artikel.get(lv)||null,aF=D.artikel.get(fv)||null;
+ CFG.zrLohn=lv;CFG.zrFahrt=fv;saveCfg();
+ const P=(text,menge,a,typ)=>({id:uid(),text,menge:dez(r2(menge)),einheit:(a&&a.einheit)||'Std.',ep:(a&&a.ep)||'',typ:(a&&a.typ)||typ,lo:(a&&a.lo)||'',opt:false});
+ const pos=[],dats=[];
+ for(const i of sel){const r=(f.t[it.id]||[])[i];if(!r)continue;const d=r[c.iD]||'',t=String(r[c.iT]||'').trim(),z=c.iZ>=0?r[c.iZ]:'',h=numIn(r[c.iG]),fz=c.iF>=0?numIn(r[c.iF]):0;
+  if(/^\d{4}-\d\d-\d\d$/.test(d))dats.push(d);
+  if(h>0)pos.push(P('Arbeitszeit'+(d?' am '+pDe(d):'')+(t?': '+t:'')+(z&&z!=='keiner'?' ('+z+')':''),h,aL,'Lohn'));
+  if(fz>0&&fv!=='-'){if(aF&&!fStd(aF))pos.push(P('Anfahrt'+(d?' am '+pDe(d):''),1,aF,'Fahrt'));else pos.push(P('Fahrzeit'+(d?' am '+pDe(d):''),fz,aF,'Fahrt'))}}
+ if(!pos.length)return toast('In den gewählten Zeilen stehen keine Stunden.');
+ dats.sort();const ziel=$('#zrZiel').value;let o=ziel?D.rechnungen.get(ziel):null;
+ if(o&&o.status==='entwurf'){o.pos=[...(o.pos||[]).filter(p=>String(p.text||'').trim()||numIn(p.ep)),...pos];o.ts=Date.now();put('rechnungen',o,0);openDoc('rechnungen',o.id)}
+ else{newDoc('RE',f.kundeId);o=E;if(!o)return;o.pos=pos;o.betreff='Arbeiten laut Stundennachweis';o.lvon=dats[0]||f.datum;o.lbis=dats.length&&dats[dats.length-1]!==o.lvon?dats[dats.length-1]:'';
+  const nr=fByL(fDef(f.code),'Projekt- / Auftragsnummer');if(nr&&f.v[nr.id])o.projekt=f.v[nr.id];o.ts=Date.now();put('rechnungen',o,0);fillEditor()}
+ f.abger={zeit:Date.now(),n:sel.length,re:o.id};f.ts=Date.now();put('formulare',f,0);
+ toast(pos.length+' Position'+(pos.length>1?'en':'')+' übernommen. Bitte Preise und Texte prüfen.')}
+
+/* ---- PDF wie bisher aus den Tablet-Formularen (eigener kleiner PDF-Baustein, ohne Netz) ---- */
+const P_WIN={'€':128,'‚':130,'„':132,'…':133,'†':134,'‰':137,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153};
+const pWin=s=>{let o='';for(const ch of String(s)){const c=ch.codePointAt(0),b=P_WIN[ch]??(c<256?c:63),k=String.fromCharCode(b);o+=(k==='('||k===')'||k==='\\')?'\\'+k:k}return o};
+let pMC=null;
+const pTw=(s,sz,bold)=>{pMC=pMC||document.createElement('canvas').getContext('2d');pMC.font=(bold?'bold ':'')+'100px Helvetica, Arial, sans-serif';return pMC.measureText(String(s)).width/100*sz};
+function pWrap(s,sz,w,bold){const out=[];for(const para of String(s??'').split(/\n/)){let line='';for(const word of para.split(/\s+/)){let wd=word;
+  while(pTw(wd,sz,bold)>w&&wd.length>1){let k=wd.length;while(k>1&&pTw(wd.slice(0,k),sz,bold)>w)k--;if(line){out.push(line);line=''}out.push(wd.slice(0,k));wd=wd.slice(k)}
+  const t=line?line+' '+wd:wd;if(pTw(t,sz,bold)>w&&line){out.push(line);line=wd}else line=t}out.push(line)}return out}
+const pFit=(s,sz,w,bold)=>{s=String(s??'');if(pTw(s,sz,bold)<=w)return s;while(s&&pTw(s+'…',sz,bold)>w)s=s.slice(0,-1);return s+'…'};
+const pBytes=d=>{const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pJpeg(src,max){const im=await bildLaden(src),s=max?Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)):1,c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ return{d:c.toDataURL('image/jpeg',0.85),w:c.width,h:c.height}}
+class FPDF{
+ constructor(land){this.W=land?841.89:595.28;this.H=land?595.28:841.89;this.pages=[];this.imgs=[]}
+ page(){this.cur=[];this.pages.push(this.cur)}
+ col(h){const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v.toFixed(3)).join(' ')}
+ rect(x,y,w,h,fill,stroke,lw=0.6){const Y=this.H-y-h;if(fill)this.cur.push(`${this.col(fill)} rg ${x.toFixed(2)} ${Y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);if(stroke)this.cur.push(`${this.col(stroke)} RG ${lw} w ${x.toFixed(2)} ${Y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`)}
+ line(x1,y1,x2,y2,c,lw=0.6){this.cur.push(`${this.col(c)} RG ${lw} w ${x1.toFixed(2)} ${(this.H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(this.H-y2).toFixed(2)} l S`)}
+ text(s,x,y,sz,o={}){if(s===''||s==null)return;s=String(s);let X=x;if(o.align==='right')X=x-pTw(s,sz,o.bold);if(o.align==='center')X=x-pTw(s,sz,o.bold)/2;
+  this.cur.push(`BT /${o.bold?'F2':'F1'} ${sz} Tf ${this.col(o.c||'#16232F')} rg ${X.toFixed(2)} ${(this.H-y).toFixed(2)} Td (${pWin(s)}) Tj ET`)}
+ addImg(dataUrl,w,h){this.imgs.push({b:pBytes(dataUrl),w,h});return'Im'+this.imgs.length}
+ image(name,x,y,w,h){this.cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(this.H-y-h).toFixed(2)} cm /${name} Do Q`)}
+ build(title,author){const parts=[],offs=[];let len=0;
+  const push=x=>{const u=typeof x==='string'?Uint8Array.from(x,c=>c.charCodeAt(0)&255):x;parts.push(u);len+=u.length};
+  const obj=(n,body,stream)=>{offs[n]=len;push(`${n} 0 obj\n`);push(body);if(stream){push('\nstream\n');push(stream);push('\nendstream')}push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const nP=this.pages.length,nI=this.imgs.length,img0=5,pg0=img0+nI,xo=this.imgs.map((m,i)=>`/Im${i+1} ${img0+i} 0 R`).join(' ');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Count ${nP} /Kids [${this.pages.map((p,i)=>`${pg0+2*i} 0 R`).join(' ')}] >>`);
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  this.imgs.forEach((m,i)=>obj(img0+i,`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.b.length} >>`,m.b));
+  this.pages.forEach((ops,i)=>{const sb=Uint8Array.from(ops.join('\n'),c=>c.charCodeAt(0)&255);
+   obj(pg0+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pg0+2*i+1} 0 R >>`);
+   obj(pg0+2*i+1,`<< /Length ${sb.length} >>`,sb)});
+  const n=pg0+2*nP,xref=len;
+  push(`xref\n0 ${n}\n0000000000 65535 f \n`);for(let i=1;i<n;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Title (${pWin(title)}) /Author (${pWin(author)}) >> >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}}
+async function fPdfBauen(f,sc,bild){
+ const P=new FPDF(sc.landscape),M=40,CW=P.W-80,BOT=P.H-50;
+ const ACC=sc.eb?'#58A52B':'#006DB8',ACCBG=sc.eb?'#E7F2DB':'#E3EEF8',DARK='#0D3C5F',GREY='#5B6B7B',FIELD='#EEF3F9',LINE='#C9D6E3';
+ const shown=(t,v)=>t==='date'?pDe(v):(t==='chk'?(v?'X':''):String(v??''));
+ let lg=null;if(CFG.logo)try{lg=await pJpeg(CFG.logo,900)}catch(e){}
+ const logo=lg?P.addImg(lg.d,lg.w,lg.h):null;let y=0;
+ const tsz=Math.min(17,17*(CW-215)/pTw(sc.title,17,1));
+ const head=()=>{P.page();if(logo){const h=Math.min(38,190*lg.h/lg.w);P.image(logo,M,26,h*lg.w/lg.h,h)}else P.text(CFG.firma||'',M,44,12,{bold:1,c:DARK});
+  P.text(sc.title,M+CW,44,tsz,{bold:1,align:'right',c:DARK});P.text(sc.sub,M+CW,58,8,{bold:1,align:'right',c:ACC});P.rect(0,68,P.W,3.5,ACC);y=88};
+ const need=h=>{if(y+h>BOT){head();return true}return false};
+ const sec=(t,nx=60)=>{need(nx);P.rect(M,y,CW,18,ACCBG);P.rect(M,y,3,18,ACC);P.text(t,M+10,y+12.5,10.5,{bold:1,c:DARK});y+=26};
+ const sub=t=>{need(30);P.text(t,M,y+9,9,{bold:1,c:DARK});y+=15};
+ const fld=(lab,val,x,w)=>{P.text(pFit(lab,6.8,w),x,y+6,6.8,{c:GREY});P.rect(x,y+9,w,17,FIELD);P.text(pFit(val,9,w-8),x+4,y+21,9)};
+ const area=(lab,val)=>{need(50);P.text(lab,M,y+6,6.8,{c:GREY});y+=9;const ls=pWrap(val||'–',9,CW-10);let i=0;
+  while(i<ls.length){if(i>0)need(30);const room=Math.max(1,Math.floor((BOT-y-8)/12)),ch=ls.slice(i,i+room),h=Math.max(26,ch.length*12+8);
+   P.rect(M,y,CW,h,FIELD);ch.forEach((l,j)=>P.text(l,M+5,y+13+j*12,9));y+=h+6;i+=room}};
+ const v=id=>String(f.v[id]??'').trim();
+ head();
+ for(const s of sc.sections){
+  const f0=s.items[0]||{};if(s.title)sec(s.title,f0.t==='sigs'?165:f0.t==='photos'?(sc.landscape?205:235):f0.t==='table'||f0.t==='matrix'?75:60);
+  for(const it of s.items){
+   if(it.t==='row'){
+    if(it.f.length===1&&it.f[0].t==='area'){area(it.f[0].l,v(it.f[0].id));continue}
+    need(34);const g=8,tot=CW-g*(it.f.length-1),sw=it.f.reduce((a,x)=>a+Math.max(20,x.w),0);let x=M;
+    it.f.forEach(x2=>{const w=tot*Math.max(20,x2.w)/sw;fld(x2.l,shown(x2.t,v(x2.id)),x,w);x+=w+g});y+=33}
+   else if(it.t==='checks'){
+    const n=sc.landscape?4:3,cw=(CW-(n-1)*10)/n;
+    for(let i=0;i<it.f.length;i+=n){const ch=it.f.slice(i,i+n),ls=ch.map(x=>pWrap(x.l,7.8,cw-15)),h=Math.max(...ls.map(l=>l.length))*9.5+5;need(h);
+     ch.forEach((x2,k)=>{const x=M+k*(cw+10);P.rect(x,y+1.5,8,8,'#FFFFFF','#5B6B7B',0.7);if(f.v[x2.id]){P.line(x+1.6,y+3.1,x+6.4,y+7.9,DARK,1.1);P.line(x+6.4,y+3.1,x+1.6,y+7.9,DARK,1.1)}
+      ls[k].forEach((l,j)=>P.text(l,x+13,y+8.5+j*9.5,7.8))});y+=h}
+    y+=4}
+   else if(it.t==='label')sub(it.s);
+   else if(it.t==='note'){const ls=pWrap(it.s,7.5,CW);need(ls.length*9+6);ls.forEach((l,j)=>P.text(l,M,y+7+j*9,7.5,{c:GREY}));y+=ls.length*9+6}
+   else if(it.t==='table'){
+    const rows=(f.t[it.id]||[]).filter(r=>r.some(c=>c!==''&&c!==false));
+    const nw=18,ws=it.cols.map(c=>c.t==='chk'?Math.max(40,c.w):c.w),sw=ws.reduce((a,b)=>a+b,0),cws=ws.map(w=>(CW-nw)*w/sw);
+    const hsz=it.cols.map((c,i)=>{let z=6.8;const lw=Math.max(...c.l.split(/\s+/).map(w=>pTw(w,1,1)));while(z>5.2&&lw*z>cws[i]-4)z-=0.2;return z});
+    const hdr=()=>{const ls=it.cols.map((c,i)=>pWrap(c.l,hsz[i],cws[i]-4,1)),h=Math.max(...ls.map(l=>l.length))*8+6;need(h+16);P.rect(M,y,CW,h,ACCBG);P.text('Nr.',M+2,y+9,6.8,{bold:1,c:DARK});
+     let x=M+nw;ls.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,x+2,y+9+j*8,hsz[i],{bold:1,c:DARK}));x+=cws[i]});y+=h};
+    hdr();
+    if(!rows.length){P.text('Keine Einträge.',M+nw+2,y+10,7.5,{c:GREY});y+=16}
+    rows.forEach((r,ri)=>{const ls=it.cols.map((c,i)=>c.t==='chk'?[r[i]?'X':'']:pWrap(shown(c.t,r[i]),7.5,cws[i]-4)),h=Math.max(...ls.map(l=>l.length))*9+5;
+     if(need(h))hdr();if(ri%2)P.rect(M,y,CW,h,'#F6F8FB');P.line(M,y+h,M+CW,y+h,LINE,0.4);P.text(String(ri+1),M+2,y+8.5,7.5,{c:GREY});
+     let x=M+nw;ls.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,it.cols[i].t==='chk'?x+cws[i]/2:x+2,y+8.5+j*9,7.5,it.cols[i].t==='chk'?{align:'center',bold:1}:{}));x+=cws[i]});y+=h});
+    y+=8}
+   else if(it.t==='matrix'){
+    const sw=30,stw=it.status.length*sw,wt=it.cols.map(c=>c.t==='sel'?1.1:2),wsum=wt.reduce((a,b)=>a+b,0);
+    const iw=it.cols.length?(CW-stw)*(it.status.length?0.42:0.3):CW-stw,rest=CW-stw-iw,cws=wt.map(w=>rest*w/wsum);
+    const hdr=()=>{need(30);P.rect(M,y,CW,14,ACCBG);P.text('Punkt',M+3,y+9.5,6.8,{bold:1,c:DARK});let x=M+iw;it.status.forEach(s2=>{P.text(s2,x+sw/2,y+9.5,6.8,{bold:1,c:DARK,align:'center'});x+=sw});
+     it.cols.forEach((c,i)=>{P.text(pFit(c.l,6.8,cws[i]-4,1),x+2,y+9.5,6.8,{bold:1,c:DARK});x+=cws[i]});y+=14};
+    hdr();
+    it.rows.forEach((r,ri)=>{const st=f.m[it.id][ri],il=pWrap(r,7.5,iw-6),cl=it.cols.map((c,i)=>pWrap(shown(c.t,st.c[i]),7.5,cws[i]-4)),h=Math.max(il.length,...cl.map(l=>l.length))*9+5;
+     if(need(h))hdr();if(ri%2)P.rect(M,y,CW,h,'#F6F8FB');P.line(M,y+h,M+CW,y+h,LINE,0.4);
+     il.forEach((t,j)=>P.text(t,M+3,y+8.5+j*9,7.5));let x=M+iw;
+     it.status.forEach(s2=>{P.rect(x+sw/2-4,y+2.5,8,8,'#FFFFFF','#5B6B7B',0.7);if(st.s===s2){const c=F_BAD.test(s2)?'#B03A2E':DARK;P.line(x+sw/2-2.4,y+4.1,x+sw/2+2.4,y+8.9,c,1.1);P.line(x+sw/2+2.4,y+4.1,x+sw/2-2.4,y+8.9,c,1.1)}x+=sw});
+     cl.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,x+2,y+8.5+j*9,7.5));x+=cws[i]});y+=h});
+    y+=8}
+   else if(it.t==='photos'){
+    let k=0;const list=(f.p[it.id]||[]).filter(p=>p&&p.f&&bild[p.f]).map(p=>({...p,src:bild[p.f].d,w:bild[p.f].w,h:bild[p.f].h}));
+    list.forEach(p=>{p.pl=/^(Foto|Beleg) \d+$/.test(p.l)?p.l.split(' ')[0]+' '+(++k):p.l});
+    if(!/Foto|Beleg/.test(s.title))sub('Fotos');
+    if(!list.length){need(16);P.text('Keine Fotos erfasst.',M,y+8,9,{c:GREY});y+=18}
+    const n=sc.landscape?3:2,g=14,cw=(CW-g*(n-1))/n,bh=sc.landscape?150:176;
+    for(let i=0;i<list.length;i+=n){const grp=list.slice(i,i+n),caps=grp.map(p=>pWrap(p.txt,8,cw-4).filter(Boolean).slice(0,3)),ch=14+bh+8+Math.max(0,...caps.map(c=>c.length))*10+10;need(ch);
+     grp.forEach((p,j)=>{const x=M+j*(cw+g);P.text(pFit(p.pl+(p.kat?'  –  '+p.kat:''),8.5,cw,1),x,y+9,8.5,{bold:1,c:DARK});
+      const by=y+14;P.rect(x,by,cw,bh,'#F1F4F8',LINE);const sc2=Math.min((cw-4)/p.w,(bh-4)/p.h),iw=p.w*sc2,ih=p.h*sc2;
+      P.image(P.addImg(p.src,p.w,p.h),x+(cw-iw)/2,by+(bh-ih)/2,iw,ih);caps[j].forEach((l,q)=>P.text(l,x,by+bh+12+q*10,8))});
+     y+=ch}
+    y+=4}
+   else if(it.t==='sigs'){
+    y+=6;need(130);const g=14,sw=(CW-g)/2;
+    for(const [k,sg] of it.s.entries()){const x=M+(k%2)*(sw+g);P.text(sg.l,x,y+9,9,{bold:1,c:DARK});P.rect(x,y+14,sw,70,null,'#8A9BAD',0.8);
+     if(sigOk(f.g[sg.id])){const im=await pJpeg(f.g[sg.id]),s2=Math.min((sw-6)/im.w,66/im.h);P.image(P.addImg(im.d,im.w,im.h),x+3,y+16,im.w*s2,im.h*s2)}
+     P.line(x+8,y+70,x+sw-8,y+70,'#B8C4D0');P.text('x',x+9,y+79,7,{c:'#B8C4D0'});
+     const yy=y+90,w1=sw*.6-4;P.text('Name (Druckschrift)',x,yy+6,6.8,{c:GREY});P.rect(x,yy+9,w1,17,FIELD);P.text(pFit(v(sg.name),9,w1-8),x+4,yy+21,9);
+     P.text('Ort, Datum',x+w1+8,yy+6,6.8,{c:GREY});P.rect(x+w1+8,yy+9,sw-w1-8,17,FIELD);P.text(pFit(v(sg.od),9,sw-w1-16),x+w1+12,yy+21,9)}
+    y+=124}}
+  y+=4}
+ const N=P.pages.length,foot=(CFG.firma||'')+'  ·  '+(sc.eb?'Energieberatung':'Elektrohandwerk');
+ P.pages.forEach((pg,i)=>{P.cur=pg;P.line(M,P.H-36,M+CW,P.H-36,LINE);P.text(foot,M,P.H-24,7.5,{c:GREY});
+  P.text(sc.code,P.W/2,P.H-24,7.5,{align:'center',c:GREY});P.text('Seite '+(i+1)+' von '+N,M+CW,P.H-24,7.5,{align:'right',c:GREY})});
+ return P.build(sc.code+' '+sc.title,CFG.firma||'')}
+const fPdfName=(f,sc)=>{const k=D.kunden.get(f.kundeId);return dName(f.datum+'_'+(k&&k.knr||'Kunde')+'_'+sc.file+'_V'+pad((f.pdf&&f.pdf.v)||1,2))+'.pdf'};
+$('#fmPdf').onclick=async()=>{const f=FE,sc=FSC,b=$('#fmPdf');if(!f||b.disabled)return;b.disabled=true;b.textContent='Erstelle PDF …';
+ try{const alt=f.pdf||null;
+  if(alt&&alt.f&&alt.ts===f.ts){let bl=null;try{bl=await FS.get(alt.f)}catch(e){}if(bl)return fPdfFertig(f,sc,bl)}   // nichts geändert: vorhandenes PDF
+  const bild={},fehlt=[];
+  for(const list of Object.values(f.p||{}))for(const p of list||[]){if(!p||!p.f)continue;let bl=null;try{bl=await FS.get(p.f)}catch(e){}
+   if(!bl&&p.od&&cloudTransport())try{bl=await getBin(p.od);if(bl)await FS.put(p.f,bl).catch(()=>{})}catch(e){}
+   if(!bl){fehlt.push(p.l);continue}
+   const u=URL.createObjectURL(bl);try{bild[p.f]=await pJpeg(u,1400)}finally{URL.revokeObjectURL(u)}}
+  if(fehlt.length)return ask('Fotos fehlen auf diesem Gerät',fehlt.join(', ')+(fehlt.length>1?' sind':' ist')+' noch nicht hier. Sie liegen auf dem Gerät, mit dem sie aufgenommen wurden, oder es fehlt gerade die Internetverbindung. Bitte später erneut versuchen.',[['OK',null,1]]);
+  const blob=await fPdfBauen(f,sc,bild),id=uid()+'.pdf';await FS.put(id,blob);
+  if(alt&&alt.f&&alt.f!==id)FS.del(alt.f).catch(()=>{});
+  // Schon in OneDrive abgelegt: das neue PDF wird die nächste Fassung (…_V02.pdf), das bisherige bleibt dort. Sonst ersetzt es den Entwurf.
+  const v=alt?((alt.od||alt.up)?(alt.v||1)+1:(alt.v||1)):1;
+  f.ts=Date.now();f.pdf={f:id,zeit:Date.now(),ts:f.ts,v};clearTimeout(fT);await put('formulare',f,0);
+  fPdfFertig(f,sc,blob)}
+ catch(e){console.error(e);toast('PDF konnte nicht erstellt werden: '+((e&&e.message)||e))}
+ finally{b.disabled=false;b.textContent='PDF erstellen'}};
+function fPdfFertig(f,sc,blob){const name=fPdfName(f,sc),url=URL.createObjectURL(blob);
+ const wo=!ablageMoeglich()?'Bitte herunterladen und selbst ablegen.':cloudTransport()&&navigator.onLine!==false&&!(syncInfo&&syncInfo.state==='offline')?'Es wird jetzt im Kundenordner in OneDrive abgelegt.':'Es kommt in den Kundenordner in OneDrive, sobald wieder Internet da ist.';
+ let share=false;try{share=!DS&&!!(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/pdf'})]}))}catch(e){}
+ const btns=[['Schließen'],['Herunterladen',()=>saveFile(name,blob),!!DS]];
+ if(share)btns.push(['Teilen',()=>navigator.share({files:[new File([blob],name,{type:'application/pdf'})],title:name}).catch(()=>{})]);
+ if(!DS)btns.push(['Ansehen',()=>window.open(url,'_blank'),1]);
+ ask('PDF ist fertig',name+' ('+(blob.size/1048576).toFixed(1).replace('.',',')+' MB). '+wo,btns);
+ setTimeout(()=>URL.revokeObjectURL(url),600000);fStand();if(cloudTransport())syncSoon(300)}
+
+/* ---- Dateien in OneDrive ablegen: läuft nach jedem Abgleich im Hintergrund ---- */
+// Hochladen kann nur das Gerät, auf dem die Datei liegt. Erfolgreiche Uploads merkt es sich zusätzlich in S.dat –
+// so gehen sie nicht verloren, falls ein anderes Gerät gleichzeitig dasselbe Formular ändert.
+let datBusy=false,datInfo={fehler:''};
+async function getBin(od){const ip='/me/drive/items/'+encodeURIComponent(od);
+ if(DS){let x;try{x=await DS.drive({m:'GET',p:ip,dl:true,r64:true})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
+  if(!x||!x.s)throw{error:(x&&x.error)||'keine Verbindung',net:true};if(x.s===404)return null;
+  if(x.s!==200)throw{error:x.error||('Download fehlgeschlagen ('+x.s+')'),status:x.s};return b64Blob(x.b64)}
+ const m=await gr('GET',ip);if(m.s===404)return null;if(m.s!==200)throw grErr(m);const u=m.j()['@microsoft.graph.downloadUrl'];
+ let d;try{d=/^https:\/\//.test(u||'')?await fetch(u):await gx('GET',ip+'/content')}catch(e){throw{error:'keine Internetverbindung',net:true}}
+ if(d.status===404)return null;if(!d.ok)throw{error:'Download fehlgeschlagen ('+d.status+')',status:d.status};return d.blob()}
+async function upTeil(url,teil,range){const j=b=>()=>{try{return JSON.parse(b||'{}')}catch(e){return{}}};
+ if(DS){let x;try{x=await DS.drive({m:'PUT',u:url,h:{'Content-Range':range},b64:await blobB64(teil)})}catch(e){throw{error:'Hilfsdienst des Programms antwortet nicht'}}
+  if(!x||!x.s)throw{error:(x&&x.error)||'keine Verbindung',net:true};return{s:x.s,b:x.b||'',j:j(x.b)}}
+ let r,b;try{r=await fetch(url,{method:'PUT',headers:{'Content-Range':range},body:teil});b=await r.text()}catch(e){throw{error:'keine Internetverbindung',net:true}}
+ return{s:r.status,b,j:j(b)}}
+// Hochladen: ersetzt den Inhalt einer vorhandenen Datei (ziel.item) oder legt sie im Ordner ziel.dir neu an.
+// Bis 4 MB in einem Stück, größere Dateien über eine Upload-Sitzung in Teilen.
+function putBin(ziel,name,blob){return putBinA(ziel,name,blob)}   // auch für die Tests erreichbar
+async function putBinA(ziel,name,blob){
+ const base=ziel.item?'/me/drive/items/'+encodeURIComponent(ziel.item):'/me/drive/items/'+encodeURIComponent(ziel.dir)+':/'+encodeURIComponent(name)+':';
+ if(blob.size<=4*1048576)return gr('PUT',base+'/content'+(ziel.item?'':'?@microsoft.graph.conflictBehavior=rename'),blob,{'Content-Type':blob.type||'application/octet-stream'});
+ const s=await gr('POST',base+'/createUploadSession',{item:{'@microsoft.graph.conflictBehavior':ziel.item?'replace':'rename'}});
+ if(s.s!==200)return s;const url=s.j().uploadUrl;if(!/^https:\/\//.test(url||''))throw{error:'OneDrive hat keine Upload-Adresse geliefert'};
+ const CH=10*327680;let r=null;
+ for(let o=0;o<blob.size;o+=CH){const e=Math.min(blob.size,o+CH);r=await upTeil(url,blob.slice(o,e),'bytes '+o+'-'+(e-1)+'/'+blob.size);if(r.s!==202)break}
+ return r}
+async function pfadId(path){let par='/me/drive/root',id=null;
+ for(const n of String(path||'').split('/').map(s=>s.trim()).filter(Boolean)){id=(await folderAt(par,n)).id;par='/me/drive/items/'+id}
+ if(!id)throw{error:'Unter Einstellungen ist kein Ordner für die Kundenordner eingetragen.'};return id}
+// Zielordner: <Ablage>/<Kundenordner>/<Datum>_<Anlass>[/Fotos]. Ein vorhandener Kundenordner wird an der Nummer erkannt (K10001_…).
+const merk=(n,k,v)=>{(S[n]=S[n]||{})[k]=v;return v};
+async function datOrdner(f,k,foto){
+ const base=String(CFG.kordner||DEF.kordner).trim();
+ if(!S.kb||S.kb.p!==base){const id=await pfadId(base);S.kb={p:base,id};S.ko={};S.vo={}}
+ const kb=S.kb.id,re=new RegExp('^'+String(k.knr).toLowerCase().replace(/[^a-z0-9]/g,'')+'(?:[ _-]|$)','i');
+ let kid=(S.ko||{})[k.knr];
+ if(!kid){const hit=(await listChildren(kb)).find(x=>x.folder&&re.test(x.name||''));
+  kid=merk('ko',k.knr,hit?hit.id:(await folderAt('/me/drive/items/'+kb,kOrdner(k))).id)}
+ const vk=kid+'/'+vOrdner(f),vid=(S.vo||{})[vk]||merk('vo',vk,(await folderAt('/me/drive/items/'+kid,vOrdner(f))).id);
+ if(!foto)return vid;
+ return(S.vo||{})[vk+'/Fotos']||merk('vo',vk+'/Fotos',(await folderAt('/me/drive/items/'+vid,'Fotos')).id)}
+function datJobs(f,k){const sc=fDef(f.code),out=[];if(!sc)return out;
+ for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f&&p.up!==p.f){
+  const m=/^(Foto|Beleg)\s+(\d+)$/.exec(p.l||''),lab=m?m[1]+'-'+pad(m[2],2):(p.l||'Foto');
+  out.push({fid:p.f,od:p.od||null,foto:true,name:dName(f.datum+'_'+k.knr+'_'+sc.code+'_'+lab+(p.kat?'_'+ascii(p.kat).slice(0,30):''))+'.jpg'})}
+ if(f.pdf&&f.pdf.f&&f.pdf.up!==f.pdf.f)out.push({fid:f.pdf.f,od:f.pdf.od||null,foto:false,name:fPdfName(f,sc)});
+ return out}
+function datEintrag(f,fid){if(f.pdf&&f.pdf.f===fid)return f.pdf;for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f===fid)return p;return null}
+function datNachtrag(f){const m=S.dat||{};let ch=false;for(const x of fDateien(f))if(x.up!==x.f&&m[x.f]){x.od=m[x.f].od;x.on=m[x.f].on;x.up=x.f;ch=true}return ch}
+async function datHoch(f,k,j,blob){
+ for(let i=0;;i++)try{
+  if(j.od){const r=await putBin({item:j.od},j.name,blob);if(r.s===200||r.s===201){const x=r.j();return{od:x.id||j.od,on:x.name||'',neu:false}}if(r.s!==404)throw grErr(r);j.od=null}   // in OneDrive gelöscht: neu anlegen
+  const r=await putBin({dir:await datOrdner(f,k,j.foto)},j.name,blob);
+  if(r.s===200||r.s===201){const x=r.j();if(!x.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};return{od:x.id,on:x.name||j.name,neu:true}}
+  if(r.s===404&&i===0){S.kb=null;continue}   // Ordner verschoben oder gelöscht: Weg neu suchen
+  throw grErr(r)}
+ catch(e){if(e&&e.again&&i===0){S.kb=null;continue}throw e}}
+async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=false;if(!f)return false;
+ for(const od of[...(f.weg||[])]){const r=await gr('DELETE','/me/drive/items/'+encodeURIComponent(od));if(!(r.s===204||r.s===200||r.s===404))throw grErr(r);
+  f=cur();if(!f)return ch;f.weg=(f.weg||[]).filter(x=>x!==od);if(!f.weg.length)delete f.weg;await put('formulare',f,0);ch=true}
+ for(const j of datJobs(f,k)){let b=null;try{b=await FS.get(j.fid)}catch(e){}if(!b)continue;   // liegt auf einem anderen Gerät
+  const r=await datHoch(f,k,j,b);f=cur();const e=f&&datEintrag(f,j.fid);
+  if(!e){if(f&&r.neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(r.od)).catch(()=>{});if(!f)return ch;continue}   // inzwischen entfernt oder ersetzt
+  merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
+ return ch}
+async function dateienRun(){
+ if(datBusy||!cloudTransport()||!D.formulare.size)return;datBusy=true;let ch=false,fehler='';
+ try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
+  for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
+   if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
+   if(!fOffen(f0))continue;
+   const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV)continue;   // erst mit endgültiger Kundennummer
+   try{if(await datForm(f0.id,k))ch=true}
+   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}}
+ catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}
+ finally{datBusy=false;datInfo={fehler};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen()}}
+function datZeigen(){const n=ablageMoeglich()?datZahl():0,el=$('#fmInfo');
+ if(el){const t=datInfo.fehler?'Ablage in OneDrive gerade nicht möglich: '+datInfo.fehler.slice(0,160)+' – die Dateien bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
+   :n?n+(n>1?' Dateien warten':' Datei wartet')+' auf das Ablegen in OneDrive. Das passiert beim Abgleich von selbst, sobald Internet da ist.':'';el.hidden=!t;el.textContent=t}
+ if(view==='formular')fStand();if(view==='start')renderStart()}
+// Aufräumen: Dateien auf dem Gerät, die zu keinem Formular mehr gehören (gelöscht oder ersetzt). Nur wenn sie in OneDrive
+// liegen oder älter als 30 Tage sind – die Kennung beginnt mit der Anlegezeit.
+async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);
+ const alt=Date.now()-30*864e5;for(const k of await FS.keys()){if(used.has(k))continue;const t=parseInt(String(k).slice(0,8),36);if((S.dat&&S.dat[k])||!(t>alt))await FS.del(k)}}catch(e){console.warn(e)}}
+
+setTimeout(fAufraeumen,30000);
 const startHot=d=>{restore=d||null};
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}
 route();connect();

@@ -33,8 +33,36 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .ic{min-width:36px;min-height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 .top{max-width:1100px;margin:auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
-.brand b{display:block;color:var(--head);font-size:20px;letter-spacing:.02em}
-.brand span{font-size:13px}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:10px}
+.brand b{color:var(--head);font-size:20px;letter-spacing:.02em}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:20px;color:var(--head);text-decoration:none;font-size:14px;font-weight:bold;background:var(--card)}
+.home:hover{background:var(--field)}
+.home svg{width:18px;height:18px}
+body.v-start header{display:none}
+/* Startseite */
+body.v-start main{padding-top:calc(44px + env(safe-area-inset-top))}
+.logobar{background:#fff;border:1px solid var(--line);border-radius:48px;padding:16px 32px;display:flex;align-items:center;justify-content:center;min-height:104px;margin:0 0 28px;box-shadow:0 2px 12px rgba(11,58,94,.07)}
+.logobar img{display:block;max-height:72px;max-width:100%;width:auto;height:auto}
+.logobar b{color:#0B3A5E;font-size:26px;letter-spacing:.02em;text-align:center}
+.hub{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tile{--tc:var(--blue);--tl:var(--accl);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--tc);border-radius:22px;overflow:hidden}
+.tile .th{display:flex;gap:14px;align-items:center;padding:18px 20px 10px;text-decoration:none;color:inherit}
+.tile .th svg{flex:none;width:46px;height:46px;padding:10px;border-radius:14px;background:var(--tl);color:var(--tc)}
+.tile .th h2{font-size:20px;line-height:1.2}
+.tile .th span{display:block;font-size:14px}
+.tile ul{list-style:none;margin:0;padding:2px 10px 12px}
+.tile li>a,.tile li>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--head);text-decoration:none;text-align:left;cursor:pointer;font-size:16px}
+.tile li>a:hover,.tile li>button:hover{background:var(--field)}
+.tile li>a>span,.tile li>button>span{flex:1}
+.tile li>a::after,.tile li>button::after{content:'›';font-size:22px;line-height:1;color:var(--line)}
+.tile .n{font-size:13px;font-weight:bold;color:var(--ink);background:var(--field);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.tile .n.alarm{background:#fde2df;color:#8a1c12}
+.tile li.soon{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;padding:6px 10px;font-size:15px;opacity:.7}
+.tile li.soon small{font-size:12px;border:1px dashed var(--line);border-radius:10px;padding:0 8px;white-space:nowrap}
+.t-intern{--tc:#0B3A5E;--tl:#E3EAF2}.t-buch{--tc:#006DB8;--tl:#E0EEF9}.t-vorort{--tc:#58A52B;--tl:#E7F2DB}.t-set{--tc:#6B7686;--tl:#EDF0F4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tile{--tl:var(--field)}:root:not([data-theme=light]) .t-intern{--tc:#9cc3ea}:root:not([data-theme=light]) .t-buch{--tc:#4da3e6}:root:not([data-theme=light]) .t-vorort{--tc:#7cc451}:root:not([data-theme=light]) .t-set{--tc:#a3adbb}}
+:root[data-theme=dark] .tile{--tl:var(--field)}:root[data-theme=dark] .t-intern{--tc:#9cc3ea}:root[data-theme=dark] .t-buch{--tc:#4da3e6}:root[data-theme=dark] .t-vorort{--tc:#7cc451}:root[data-theme=dark] .t-set{--tc:#a3adbb}
+@media(max-width:600px){.logobar{min-height:76px;padding:12px 18px;margin-bottom:20px}.logobar img{max-height:52px}.hub{gap:14px}.tile .th{padding:14px 16px 8px}}
 .bar{height:4px;background:linear-gradient(90deg,var(--blue) 62%,var(--green) 62%)}
 nav{display:flex;gap:2px;overflow-x:auto}
 nav a{flex:none;padding:12px 12px;min-height:44px;border-bottom:3px solid transparent;color:var(--ink);text-decoration:none;white-space:nowrap}
@@ -135,18 +163,11 @@ body.v-beleg .dock{display:block}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
 </head>
-<body class="v-uebersicht">
+<body class="v-start">
 <header>
   <div class="top">
-    <div class="brand"><b id="hFirma">Siebenmorgen Energie &amp; Technik</b><span>Kunden · Angebote · Rechnungen</span></div>
-    <nav id="tabs">
-      <a href="#uebersicht" data-v="uebersicht" class="on">Übersicht</a>
-      <a href="#kunden" data-v="kunden">Kunden</a>
-      <a href="#angebote" data-v="angebote">Angebote</a>
-      <a href="#rechnungen" data-v="rechnungen">Rechnungen</a>
-      <a href="#artikel" data-v="artikel">Artikel</a>
-      <a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
-    </nav>
+    <div class="brand"><a href="#start" class="home" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Start</a><b id="hArea"></b></div>
+    <nav id="tabs"></nav>
   </div>
   <div class="bar"></div>
 </header>
@@ -154,8 +175,55 @@ body.v-beleg .dock{display:block}
 <button id="syncBadge" class="sbadge" hidden type="button"></button>
 <div id="connWarn" class="warn">Verbinde mit dem Datenspeicher …</div>
 
+<!-- Startseite -->
+<section class="view on" id="v-start">
+  <div class="logobar"><img id="logoImg" alt="" hidden><b id="logoTxt">Siebenmorgen Energie &amp; Technik</b></div>
+  <div class="hub">
+    <article class="tile t-intern">
+      <a class="th" href="#artikel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></svg><div><h2>Firmenintern</h2><span>Preise, Unterlagen, Fristen</span></div></a>
+      <ul>
+        <li><a href="#artikel"><span>Artikel und Preisliste</span><b class="n" id="cArt" hidden></b></a></li>
+        <li class="soon">Firmendokumente<small>folgt</small></li>
+        <li class="soon">Prüffristen und Wiedervorlagen<small>folgt</small></li>
+        <li class="soon">Fahrzeug und Werkzeug<small>folgt</small></li>
+      </ul>
+    </article>
+    <article class="tile t-buch">
+      <a class="th" href="#uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><div><h2>Buchhaltung</h2><span>Angebote, Rechnungen, Kunden</span></div></a>
+      <ul>
+        <li><a href="#uebersicht"><span>Übersicht und offene Posten</span><b class="n" id="cDash" hidden></b></a></li>
+        <li><a href="#angebote"><span>Angebote</span><b class="n" id="cAN" hidden></b></a></li>
+        <li><a href="#rechnungen"><span>Rechnungen</span><b class="n" id="cRE" hidden></b></a></li>
+        <li><a href="#kunden"><span>Kunden</span><b class="n" id="cK" hidden></b></a></li>
+        <li class="soon">Auswertung<small>folgt</small></li>
+        <li class="soon">Export für Steuerberater<small>folgt</small></li>
+      </ul>
+    </article>
+    <article class="tile t-vorort">
+      <div class="th"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h2>Kundentermin vor Ort</h2><span>Beim Kunden, auch ohne Netz</span></div></div>
+      <ul>
+        <li><button type="button" data-new="K"><span>Neuen Kunden anlegen</span></button></li>
+        <li><button type="button" data-new="AN"><span>Neues Angebot schreiben</span></button></li>
+        <li class="soon">Formulare (Aufnahme, Aufmaß, Prüfung …)<small>folgt</small></li>
+        <li class="soon">Notizen und Fotos<small>folgt</small></li>
+        <li class="soon">Unterschrift des Kunden<small>folgt</small></li>
+        <li class="soon">Arbeitszeit erfassen<small>folgt</small></li>
+      </ul>
+    </article>
+    <article class="tile t-set">
+      <a class="th" href="#einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><div><h2>Einstellungen</h2><span>Firma, Abgleich, Sicherung</span></div></a>
+      <ul>
+        <li><a href="#einstellungen" data-scroll="cardFirma"><span>Firmendaten und Logo</span></a></li>
+        <li><a href="#einstellungen" data-scroll="cardSteuer"><span>Steuer, Texte und Nummernkreise</span></a></li>
+        <li><a href="#einstellungen" data-scroll="syncCard,mailCard"><span>Abgleich und E-Mail</span></a></li>
+        <li><a href="#einstellungen" data-scroll="cardSicher"><span>Datensicherung</span></a></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
 <!-- Übersicht -->
-<section class="view on" id="v-uebersicht">
+<section class="view" id="v-uebersicht">
   <div class="page-h"><h1 id="dashTitle">Übersicht</h1></div>
   <div class="quick">
     <button class="btn p" data-new="AN">+ Neues Angebot</button>
@@ -270,7 +338,7 @@ body.v-beleg .dock{display:block}
 <!-- Einstellungen -->
 <section class="view" id="v-einstellungen">
   <div class="page-h"><h1>Einstellungen</h1></div>
-  <div class="card"><div class="sec"><h2>Firmendaten (Briefkopf und Fußzeile)</h2></div><div class="in" id="setFirma"></div>
+  <div class="card" id="cardFirma"><div class="sec"><h2>Firmendaten (Briefkopf und Fußzeile)</h2></div><div class="in" id="setFirma"></div>
     <div class="note">Steuernummer oder USt-IdNr. ist für Rechnungen Pflicht (§ 14 UStG). Ohne sie lässt sich keine Rechnung festschreiben.</div></div>
   <div class="card"><div class="sec"><h2>Logo</h2></div>
     <div class="in">
@@ -278,7 +346,7 @@ body.v-beleg .dock{display:block}
       <div id="logoPrev" style="display:flex;align-items:center;gap:10px"></div>
     </div>
     <div class="note">Ohne Logo steht der Firmenname in Arial Fett im Briefkopf. Das Logo wird automatisch verkleinert.</div></div>
-  <div class="card"><div class="sec"><h2>Steuer, Fristen und Nummernkreise</h2></div>
+  <div class="card" id="cardSteuer"><div class="sec"><h2>Steuer, Fristen und Nummernkreise</h2></div>
     <div class="in">
       <div class="w"><label class="chk"><input type="checkbox" id="s_klein" data-s="klein"> Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer ausweisen)</label></div>
       <div><label for="s_ust">Umsatzsteuersatz %</label><input id="s_ust" data-s="ust" inputmode="decimal" class="num"></div>
@@ -308,14 +376,14 @@ body.v-beleg .dock{display:block}
       <div class="w" id="qrBox" hidden></div>
     </div>
     <div class="note" id="syncNote"></div></div>
-  <div class="card"><div class="sec"><h2>Datensicherung und Übernahme</h2></div>
+  <div class="card" id="cardSicher"><div class="sec"><h2>Datensicherung und Übernahme</h2></div>
     <div class="in"><div class="w" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn p" id="bkOut">Komplette Sicherung herunterladen (.json)</button>
       <label class="btn" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Sicherung oder altes Angebotsprogramm einspielen<input type="file" id="bkIn" accept="application/json,.json" hidden></label>
       <button class="btn" id="exeImport" hidden>Daten aus dem Windows-Programm übernehmen</button>
       <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
     </div></div>
-    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (9)</small></div></div>
+    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small id="verNote">Programmversion: Entwicklungsstand</small></div></div>
 </section>
 </main>
 
@@ -455,6 +523,8 @@ function firstLoad(){if(booted)return;booted=true;
 /* ================= Abgleich über OneDrive ================= */
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
+const APP_VER="v1.1";
+if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'};
 function cloudTransport(){
@@ -555,7 +625,7 @@ async function webBoot(){
   else if(pk.st===u.get('state')){try{await webToken(new URLSearchParams({grant_type:'authorization_code',code:u.get('code'),redirect_uri:WEB.redirect(),code_verifier:pk.v}));
     sessionStorage.removeItem('smb-auto');const me=await(await gx('GET','/me?$select=mail,userPrincipalName')).json().catch(()=>({}));WEB.save({...WEB.cfg(),account:me.mail||me.userPrincipalName||''});toast('Angemeldet als '+(WEB.cfg().account||'Microsoft 365')+'.')}
    catch(e){toast(String(e.error||e.message).slice(0,200))}}}
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
  if(WEB.ready())syncNow();else{setSync('aus','nicht verbunden');const w=$('#connWarn');w.hidden=false;w.innerHTML='Noch nicht mit OneDrive verbunden – Kunden, Angebote und Rechnungen vom PC erscheinen nach der Anmeldung. <button class="btn s p" id="cwLogin" type="button">Mit Microsoft 365 anmelden</button>';$('#cwLogin').onclick=()=>webLogin()}
  renderSet()}
 
@@ -589,20 +659,34 @@ const ST_LABEL={entwurf:'Entwurf',offen:'offen',ueber:'überfällig',bezahlt:'be
 const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 
 /* ================= Navigation ================= */
-const VIEWS=['uebersicht','kunden','angebote','rechnungen','artikel','einstellungen'];
-let view='uebersicht';
+// Bereiche der Startseite und ihre Seiten (Reiter in der Kopfzeile)
+const AREAS=[
+ {t:'Firmenintern',v:[['artikel','Artikel und Preise']]},
+ {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden']]},
+ {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
+const VIEWS=['start',...AREAS.flatMap(a=>a.v.map(x=>x[0]))];
+const areaOf=v=>{const k=v==='beleg'?(eCol||'angebote'):v;return AREAS.find(a=>a.v.some(x=>x[0]===k))};
+let view='start',navArea=null;
 function show(v){view=v;document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim()+' v-'+v;
+ const ar=v==='start'?null:areaOf(v);
+ if(ar&&ar!==navArea){navArea=ar;$('#hArea').textContent=ar.t;$('#tabs').hidden=ar.v.length<2;$('#tabs').innerHTML=ar.v.map(([k,l])=>`<a href="#${k}" data-v="${k}">${esc(l)}</a>`).join('')}
  $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='beleg'&&a.dataset.v===(eCol||''))));
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v!=='beleg'){E=null;eCol=null;document.body.classList.remove('eb')}
  refresh();window.scrollTo(0,0);
 }
-function route(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'uebersicht')}
+function route(){const h=location.hash.slice(1);show(VIEWS.includes(h)?h:'start')}
+// Einstellungen-Links der Startseite springen zur passenden Karte
+document.addEventListener('click',e=>{const a=e.target.closest('[data-scroll]');if(!a)return;const ids=a.dataset.scroll.split(',');
+ setTimeout(()=>{const el=ids.map(i=>document.getElementById(i)).find(x=>x&&!x.hidden);if(el)el.scrollIntoView({block:'start'})},80)});
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!==view)route()});
 function go(v){if(location.hash.slice(1)===v)show(v);else location.hash=v}
+function renderBrand(){const lg=$('#logoImg'),t=$('#logoTxt'),has=!!CFG.logo;
+ lg.hidden=!has;t.hidden=has;t.textContent=CFG.firma||'';lg.alt=CFG.firma||'Logo';if(has&&lg.getAttribute('src')!==CFG.logo)lg.src=CFG.logo}
 function refresh(){
- $('#hFirma').textContent=CFG.firma;
+ renderBrand();
  if(!booted)return;
+ if(view==='start')renderStart();
  if(view==='uebersicht')renderDash();
  if(view==='kunden')renderKunden();
  if(view==='angebote')renderList('AN');
@@ -612,6 +696,19 @@ function refresh(){
  if(view==='beleg'&&E){renderKSel();renderArtPick()}
 }
 try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null}))}catch(e){}
+
+/* ================= Startseite ================= */
+function renderStart(){
+ const AN=[...D.angebote.values()],RE=[...D.rechnungen.values()];
+ const anO=AN.filter(o=>o.status==='offen').length,reO=RE.filter(o=>o.status==='offen'),over=reO.filter(o=>reState(o)==='ueber').length;
+ const dr=[...AN,...RE].filter(o=>o.status==='entwurf').length;
+ const n=(id,txt,alarm)=>{const e=$('#'+id);e.textContent=txt||'';e.hidden=!txt;e.classList.toggle('alarm',!!alarm)};
+ n('cDash',over?over+' überfällig':(dr?dr+(dr===1?' Entwurf':' Entwürfe'):''),over);
+ n('cAN',anO?anO+' offen':'');
+ n('cRE',reO.length?reO.length+' offen':'',over);
+ n('cK',D.kunden.size?String(D.kunden.size):'');
+ n('cArt',D.artikel.size?String(D.artikel.size):'');
+}
 
 /* ================= Übersicht ================= */
 function renderDash(){
@@ -1196,7 +1293,7 @@ $('#mailAlt').addEventListener('click',e=>{if(e.target.id==='hxConnect')connectH
 $('#exeImport').onclick=async()=>{try{const raw=JSON.parse(await DK.fs.readFile(HX.dataFile,'utf8'));importData(raw)}catch(e){toast('Daten des Windows-Programms nicht lesbar: '+e.message)}};
 $('#v-einstellungen').addEventListener('input',e=>{
  const el=e.target;
- if(el.dataset.sf){CFG[el.dataset.sf]=el.value;$('#hFirma').textContent=CFG.firma;saveCfg()}
+ if(el.dataset.sf){CFG[el.dataset.sf]=el.value;saveCfg()}
  if(el.dataset.s){CFG[el.dataset.s]=el.type==='checkbox'?el.checked:el.value;saveCfg()}
 });
 $('#v-einstellungen').addEventListener('change',e=>{const el=e.target;if(!el.dataset.z)return;const y=today().slice(0,4),z=el.dataset.z,v=parseInt(el.value,10);

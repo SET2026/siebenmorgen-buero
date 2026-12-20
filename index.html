@@ -315,7 +315,7 @@ body.v-beleg .dock{display:block}
       <button class="btn" id="exeImport" hidden>Daten aus dem Windows-Programm übernehmen</button>
       <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
     </div></div>
-    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (8)</small></div></div>
+    <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small>Programmversion: 20.12.2026 (9)</small></div></div>
 </section>
 </main>
 
@@ -1223,8 +1223,8 @@ function importData(d){
  if(d.settings&&Array.isArray(d.offers)){
   const cust=d.customers||[];
   ask('Altes Angebotsprogramm übernehmen','Gefunden: '+cust.length+' Kunden und '+d.offers.length+' Angebote aus „Siebenmorgen Angebote“. Firmendaten, Logo, Texte und Nummernkreise werden ebenfalls übernommen.',[['Abbrechen'],['Übernehmen',()=>{
-   const st=d.settings;['firma','inhaber','strasse','plzort','tel','mail','web','hwk','stnr','ustid','bank','iban','bic','logo','klein','ust','tage','anschreiben','schluss','zahlung','lohnText'].forEach(k=>{if(st[k]!==undefined&&st[k]!=='')CFG[k]=st[k]});
-   if(CFG.logo&&CFG.logo.length>200000)CFG.logo='';saveCfg(0);
+   const st=d.settings;['firma','inhaber','strasse','plzort','tel','mail','web','hwk','stnr','ustid','bank','iban','bic','klein','ust','tage','anschreiben','schluss','zahlung','lohnText'].forEach(k=>{if(st[k]!==undefined&&st[k]!=='')CFG[k]=st[k]});
+   if(st.logo&&st.logo.length<=200000&&!CFG.logo)CFG.logo=st.logo;saveCfg(0);
    for(const y in st.counters||{})ZAE['AN-'+y]=Math.max(+ZAE['AN-'+y]||1,+st.counters[y]||1);if(st.nextK)ZAE.K=Math.max(+ZAE.K||10001,+st.nextK);saveZae();
    const byKnr={};
    cust.forEach(k=>{const id='k-'+(k.knr||uid());byKnr[k.knr]=id;put('kunden',{typ:'privat',firma:'',anrede:'',name:'',strasse:'',plzort:'',email:'',tel:'',ustid:'',leitweg:'',notiz:'',...k,id},0)});

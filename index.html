@@ -237,6 +237,11 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 .warn{color:var(--red)}
 details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px;font-weight:600}
 #v-auswertung .tools select,#v-ausgaben .sec select{width:auto}
+.aubel.mini{max-width:140px;margin:0}.aubel.mini img{max-height:100px}
+.frdok{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+tr.storno td{text-decoration:line-through;opacity:.6}
+.subsec{padding:0 14px 14px}.subsec h3{font-size:16px;margin:14px 0 8px;color:var(--head)}
+#v-inventar .sec select,#v-fahrten .tools select{width:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -259,12 +264,13 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
   <div class="logobar"><img id="logoImg" alt="" hidden><b id="logoTxt">Siebenmorgen Energie &amp; Technik</b></div>
   <div class="hub">
     <article class="tile t-intern">
-      <a class="th" href="#artikel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></svg><div><h2>Firmenintern</h2><span>Preise, Unterlagen, Fristen</span></div></a>
+      <a class="th" href="#artikel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></svg><div><h2>Firmenintern</h2><span>Preise, Inventar, Fristen, Fahrtenbuch</span></div></a>
       <ul>
         <li><a href="#artikel"><span>Artikel und Preisliste</span><b class="n" id="cArt" hidden></b></a></li>
-        <li class="soon">Firmendokumente<small>folgt</small></li>
-        <li class="soon">Prüffristen und Wiedervorlagen<small>folgt</small></li>
-        <li class="soon">Fahrzeug und Werkzeug<small>folgt</small></li>
+        <li><a href="#inventar"><span>Inventar, Werkzeug und Fahrzeuge</span><b class="n" id="cInv" hidden></b></a></li>
+        <li><a href="#fristen"><span>Dokumente und Fristen</span><b class="n" id="cFr" hidden></b></a></li>
+        <li><a href="#fahrten"><span>Fahrtenbuch</span><b class="n" id="cFt" hidden></b></a></li>
+        <li><a href="#fahrten" data-ftneu=""><span>Fahrt eintragen</span></a></li>
       </ul>
     </article>
     <article class="tile t-buch">
@@ -364,6 +370,35 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
   <div class="card" id="cardExport"><div class="sec"><h2>Export für den Steuerberater</h2></div>
     <div class="dlgx"><p id="exNote" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="exZip">ZIP-Datei für den Steuerberater erstellen</button><button class="btn" id="exDatev">Nur DATEV-Datei (CSV)</button></div></div>
     <div class="note" id="exOd">Die ZIP-Datei wird heruntergeladen und zusätzlich in OneDrive im Ordner „Steuerberater“ des Jahres abgelegt. Exportierte Ausgaben werden markiert und lassen sich danach nicht mehr löschen.</div></div>
+</section>
+
+<section class="view" id="v-inventar">
+  <div class="page-h"><h1>Inventar und Werkzeug</h1><div class="tools"><button class="btn p" data-ineu="">+ Neues Gerät</button></div></div>
+  <div class="note" id="invInfo" hidden style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px"></div>
+  <div class="card">
+    <div class="sec"><div class="filt" id="invF"></div><select id="invK" aria-label="Kategorie"></select><input id="invQ" placeholder="Suchen: Nummer, Bezeichnung, Seriennummer, Kennzeichen" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="invList"></div>
+    <div class="note" id="invSum"></div>
+  </div>
+</section>
+
+<section class="view" id="v-fristen">
+  <div class="page-h"><h1>Dokumente und Fristen</h1><div class="tools"><button class="btn p" data-frneu="">+ Neuer Eintrag</button></div></div>
+  <div class="card"><div class="sec"><h2>Als Nächstes fällig</h2><span class="status">Prüfungen der Geräte und Fristen</span></div><div id="frFaellig"></div></div>
+  <div class="card"><div class="sec"><h2>Alle Dokumente und Fristen</h2><input id="frQ" placeholder="Suchen" style="width:auto;flex:1 1 200px;max-width:300px"></div><div id="frList"></div></div>
+  <div class="card" id="cardKal"><div class="sec"><h2>Erinnerung im Outlook-Kalender</h2></div>
+    <div class="dlgx"><p id="kalSt" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="kalAn" type="button">Outlook-Kalender einschalten</button><button class="btn" id="kalAus" type="button" hidden>Ausschalten</button></div></div></div>
+</section>
+
+<section class="view" id="v-fahrten">
+  <div class="page-h"><h1>Fahrtenbuch</h1><div class="tools"><select id="ftFz" aria-label="Fahrzeug"></select><select id="ftY" aria-label="Jahr"></select><button class="btn p" data-ftneu="">+ Fahrt eintragen</button></div></div>
+  <div class="card" id="ftNoFz" hidden><div class="empty">Noch kein Fahrzeug angelegt. Lege es unter Inventar mit der Kategorie „Fahrzeuge und Anhänger“ an – dort trägst du auch TÜV, Inspektion und Versicherung ein.<br><br><button class="btn p" data-ineu="FZ">Fahrzeug anlegen</button></div></div>
+  <div id="ftMain">
+    <div class="kpis" id="ftKpis"></div>
+    <div class="note" id="ftWarn" hidden style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px;color:var(--red)"></div>
+    <div class="card"><div class="sec"><h2>Fahrten</h2><div class="acts"><button class="btn s" id="ftPdf">PDF für das Finanzamt</button><button class="btn s" id="ftCsv">CSV</button></div></div><div id="ftList"></div>
+      <div class="note">Fahrten werden nach 7 Tagen festgeschrieben. Spätere Änderungen gehen nur mit Begründung und werden protokolliert; gelöscht wird nicht, sondern storniert.</div></div>
+  </div>
 </section>
 
 <!-- Beleg-Editor -->
@@ -486,6 +521,12 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
       <div><label for="s_vName">Bearbeiter in den Formularen</label><input id="s_vName" data-s="vName" autocomplete="off" placeholder="leer = Inhaber"></div>
     </div>
     <div class="note" id="kordnerNote">Fotos und PDFs der Formulare legt das Programm in diesem Ordner ab: je Kunde ein Ordner (z. B. „K10001_Name“, ein vorhandener wird an der Kundennummer erkannt), darin je Termin ein Ordner „Datum_Anlass“ und für die Fotos der Unterordner „Fotos“.</div></div>
+  <div class="card" id="cardFirma"><div class="sec"><h2>Firmenintern</h2></div>
+    <div class="in">
+      <div class="w" id="fordnerBox"><label for="s_fordner">Ordner in OneDrive für Firmenunterlagen</label><input id="s_fordner" data-s="fordner" autocomplete="off"></div>
+      <div><label for="s_vorlauf">Vorwarnzeit für Prüfungen (Tage)</label><input id="s_vorlauf" data-s="vorlauf" inputmode="numeric"></div>
+    </div>
+    <div class="note" id="fordnerNote">Fotos und Prüfprotokolle der Geräte kommen nach „04_Inventar“ (z. B. SET-MG-001_Kalibrierung_2027.pdf), Dokumente je nach Art nach „02_Versicherungen“, „03_Vertraege“, „05_Nachweise“ usw.</div></div>
   <div class="card" id="cardBuch"><div class="sec"><h2>Buchhaltung und Steuerberater</h2></div>
     <div class="in">
       <div class="w" id="bordnerBox"><label for="s_bordner">Ordner in OneDrive für die Buchhaltung</label><input id="s_bordner" data-s="bordner" autocomplete="off"></div>
@@ -549,6 +590,83 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="fdCancel">Abbrechen</button><button class="btn p" type="button" id="fdOk">Formular öffnen</button></div>
 </div></div>
 <div class="sigov" id="sigOv" role="dialog" aria-modal="true" aria-labelledby="sigTitle"><div class="sigtop"><b id="sigTitle">Unterschrift</b><span>Mit dem Finger im Feld unterschreiben</span></div><div class="sigpad"><canvas id="sigCan"></canvas><i>x</i></div><div class="sigbtns"><button type="button" class="btn" id="sigClr">Löschen</button><button type="button" class="btn" id="sigCancel">Abbrechen</button><button type="button" class="btn p" id="sigOk" disabled>Übernehmen</button></div></div>
+
+<div class="dlg wide" id="invdlg"><div>
+  <div class="sec"><h2 id="ivT">Gerät</h2><span class="status" id="ivNr"></span></div>
+  <div class="in">
+    <div class="w"><label>Foto</label><div class="frdok"><span id="ivFoto"></span><button type="button" class="btn s" id="ivFotoCam">Foto aufnehmen</button><button type="button" class="btn s d" id="ivFotoDel" hidden>Entfernen</button></div></div>
+    <div><label for="iv_kat">Kategorie</label><select id="iv_kat" data-iv="kat"></select></div>
+    <div><label for="iv_bez">Bezeichnung</label><input id="iv_bez" data-iv="bez" autocomplete="off" placeholder="z. B. Installationstester"></div>
+    <div><label for="iv_typ">Hersteller / Typ</label><input id="iv_typ" data-iv="typ" autocomplete="off"></div>
+    <div><label for="iv_sn">Seriennummer</label><input id="iv_sn" data-iv="sn" autocomplete="off"></div>
+    <div><label for="iv_standort">Standort</label><input id="iv_standort" data-iv="standort" autocomplete="off" placeholder="z. B. Büro, Fahrzeug, Lager"></div>
+    <div><label for="iv_status">Status</label><select id="iv_status" data-iv="status"></select></div>
+    <div><label for="iv_herkunft">Herkunft</label><select id="iv_herkunft" data-iv="herkunft"></select></div>
+    <div><label for="iv_kaufdatum">Kaufdatum (ursprünglich)</label><input type="date" id="iv_kaufdatum" data-iv="kaufdatum"></div>
+    <div><label for="iv_zugang">Zugang / Einlage am</label><input type="date" id="iv_zugang" data-iv="zugang"></div>
+    <div><label for="iv_belegnr">Beleg-Nr. (EG / ER)</label><input id="iv_belegnr" data-iv="belegnr" autocomplete="off"></div>
+    <div><label for="iv_wert">Wert in € (Einlagewert / Anschaffung netto)</label><input id="iv_wert" data-iv="wert" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="iv_behandlung">Behandlung in der Buchhaltung</label><select id="iv_behandlung" data-iv="behandlung"></select><span class="status" id="ivVor"></span></div>
+    <div><label for="iv_intervall">Prüfintervall in Monaten (leer = keine Pflicht)</label><input id="iv_intervall" data-iv="intervall" inputmode="numeric"></div>
+    <div><label for="iv_letzte">Letzte Prüfung / Kalibrierung</label><input type="date" id="iv_letzte" data-iv="letzte"></div>
+    <div class="w"><span class="status" id="ivNext"></span></div>
+    <div class="w"><label for="iv_bem">Bemerkung</label><textarea id="iv_bem" data-iv="bem" rows="2"></textarea></div>
+  </div>
+  <div class="subsec" id="ivFzBox" hidden><h3>Fahrzeug</h3><div class="in" style="padding:0">
+    <div><label for="fz_kennz">Kennzeichen</label><input id="fz_kennz" data-fz="kennz" autocomplete="off"></div>
+    <div><label for="fz_km">Kilometerstand</label><input id="fz_km" data-fz="km" inputmode="numeric"></div>
+    <div><label for="fz_hu">HU (TÜV) fällig</label><input type="date" id="fz_hu" data-fz="hu"></div>
+    <div><label for="fz_insp">Inspektion fällig</label><input type="date" id="fz_insp" data-fz="insp"></div>
+    <div><label for="fz_reifen">Reifenwechsel</label><input type="date" id="fz_reifen" data-fz="reifen"></div>
+    <div><label for="fz_vers">Versicherung läuft ab / Kündigungsfrist</label><input type="date" id="fz_vers" data-fz="vers"></div>
+  </div><div class="note" style="border:0;padding:6px 0 0">Die Termine erscheinen unter „Dokumente und Fristen“ und – wenn eingeschaltet – in deinem Outlook-Kalender.</div></div>
+  <div class="subsec"><h3>Prüfungen und Kalibrierungen</h3><div id="ivPr"></div>
+    <div id="ivPrNeu" hidden class="in" style="padding:8px 0 0">
+      <div><label for="pr_datum">Datum</label><input type="date" id="pr_datum"></div>
+      <div><label for="pr_art">Art</label><select id="pr_art"></select></div>
+      <div><label for="pr_erg">Ergebnis</label><select id="pr_erg"><option value="bestanden">bestanden</option><option value="Mängel">Mängel</option><option value="nicht bestanden">nicht bestanden</option></select></div>
+      <div><label for="pr_notiz">Notiz / Prüfer</label><input id="pr_notiz" autocomplete="off"></div>
+      <div class="w"><div class="frdok"><button type="button" class="btn s" id="prDokC">Protokoll fotografieren</button><button type="button" class="btn s" id="prDokB">Protokoll als Datei (PDF)</button><span class="status" id="prDokSt"></span></div></div>
+      <div class="w"><div class="frdok"><button type="button" class="btn p s" id="prOk">Prüfung übernehmen</button><button type="button" class="btn s" id="prAb">Abbrechen</button></div></div>
+    </div>
+    <div class="frdok" style="margin-top:8px"><button type="button" class="btn s" id="ivPrAdd">+ Prüfung eintragen</button></div></div>
+  <div class="foot"><span class="status" style="flex:1">Geräte werden nicht gelöscht – bei Abgang Status „ausgemustert“ wählen.</span><button class="btn" id="ivCancel">Abbrechen</button><button class="btn p" id="ivSave">Speichern</button></div>
+</div></div>
+
+<div class="dlg wide" id="frdlg"><div>
+  <div class="sec"><h2 id="frT">Dokument</h2></div>
+  <div class="in">
+    <div class="w"><label for="fr_titel">Titel</label><input id="fr_titel" data-fr="titel" autocomplete="off" placeholder="z. B. Betriebshaftpflicht, Elektrofachkraft-Zertifikat"></div>
+    <div><label for="fr_art">Art</label><select id="fr_art" data-fr="art"></select></div>
+    <div><label for="fr_datum">Fällig / läuft ab am (leer = keine Frist)</label><input type="date" id="fr_datum" data-fr="datum"></div>
+    <div><label for="fr_wdh">Wiederholung</label><select id="fr_wdh" data-fr="wdh"></select></div>
+    <div><label for="fr_vorlauf">Erinnern … Tage vorher</label><input id="fr_vorlauf" data-fr="vorlauf" inputmode="numeric"></div>
+    <div class="w"><label for="fr_bezug">Gehört zu Gerät / Fahrzeug (optional)</label><select id="fr_bezug" data-fr="bezug"></select></div>
+    <div class="w"><label for="fr_notiz">Notiz (z. B. Vertragsnummer, Ansprechpartner, Kündigungsfrist)</label><textarea id="fr_notiz" data-fr="notiz" rows="2"></textarea></div>
+    <div class="w"><label>Dokumente</label><div id="frDoks"></div><div class="frdok"><button type="button" class="btn s" id="frDokC">Foto aufnehmen</button><button type="button" class="btn s" id="frDokP">Datei wählen (PDF oder Foto)</button></div><span class="status" id="frOrd"></span></div>
+    <div class="w"><span class="status" id="frHist"></span></div>
+  </div>
+  <div class="foot"><button class="btn d" id="frDel">Löschen</button><span style="flex:1"></span><button class="btn" id="frErl">Erledigt</button><button class="btn" id="frCancel">Abbrechen</button><button class="btn p" id="frSave">Speichern</button></div>
+</div></div>
+
+<div class="dlg wide" id="ftdlg"><div>
+  <div class="sec"><h2 id="ftT">Fahrt</h2><span class="status" id="ftKm"></span></div>
+  <div class="in">
+    <div><label for="ft_fz">Fahrzeug</label><select id="ft_fz" data-ft="fz"></select></div>
+    <div><label for="ft_datum">Datum</label><input type="date" id="ft_datum" data-ft="datum"></div>
+    <div><label for="ft_kmStart">km-Stand Beginn</label><input id="ft_kmStart" data-ft="kmStart" inputmode="numeric" autocomplete="off"></div>
+    <div><label for="ft_kmEnde">km-Stand Ende</label><input id="ft_kmEnde" data-ft="kmEnde" inputmode="numeric" autocomplete="off"></div>
+    <div class="w"><label>Art der Fahrt</label><div class="seg" id="segFt"><button type="button" data-a="b">betrieblich</button><button type="button" data-a="p">privat</button><button type="button" data-a="w">Wohnung – Betrieb</button></div></div>
+    <div class="w" id="ftZielBox"><label for="ft_kunde">Kunde (optional – übernimmt die Adresse)</label><select id="ft_kunde" data-ft="kundeId"></select>
+      <label for="ft_ziel" style="margin-top:8px">Ziel (Adresse)</label><input id="ft_ziel" data-ft="ziel" autocomplete="off"></div>
+    <div class="w" id="ftZweckBox"><label for="ft_zweck">Zweck / Anlass</label><input id="ft_zweck" data-ft="zweck" autocomplete="off" placeholder="z. B. Montage Wallbox, Materialeinkauf"></div>
+    <div class="w"><label for="ft_notiz">Bemerkung (z. B. Umweg wegen Stau)</label><input id="ft_notiz" data-ft="notiz" autocomplete="off"></div>
+    <div class="w" id="ftGrundBox" hidden><label for="ft_grund">Grund der Änderung (Pflicht, die Fahrt ist festgeschrieben)</label><input id="ft_grund" autocomplete="off"></div>
+    <div class="w"><span class="status" id="ftHist"></span><span class="status warn" id="ftStornoInfo"></span></div>
+  </div>
+  <div class="foot"><button class="btn d" id="ftStorno">Stornieren</button><span style="flex:1"></span><button class="btn" id="ftCancel">Abbrechen</button><button class="btn p" id="ftSave">Speichern</button></div>
+</div></div>
+<input type="file" id="fiCam" accept="image/*" capture="environment" hidden><input type="file" id="fiPick" accept="image/*,application/pdf" hidden>
 
 <div class="dlg wide" id="audlg"><div>
   <div class="sec"><h2 id="auT">Ausgabe</h2><span class="status" id="auNr"></span></div>
@@ -614,7 +732,7 @@ const ascii=s=>String(s||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= Vorgaben ================= */
-const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',kordner:'Siebenmorgen - Energie & Technik/02_Kunden',bordner:'Siebenmorgen - Energie & Technik/06_Buchhaltung',skr:'03',vName:'',klein:false,ust:'19',tage:'30',ziel:'14',
+const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',kordner:'Siebenmorgen - Energie & Technik/02_Kunden',bordner:'Siebenmorgen - Energie & Technik/06_Buchhaltung',skr:'03',fordner:'Siebenmorgen - Energie & Technik/01_Unternehmen',vorlauf:'30',vName:'',klein:false,ust:'19',tage:'30',ziel:'14',
  anschreiben:'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an. Bei Fragen erklären wir Ihnen alles in Ruhe – rufen Sie uns einfach an.',
  schluss:'Dieses Angebot ist gültig bis {gueltig}. Abgerechnet wird nach tatsächlichem Aufwand bzw. Aufmaß zu den angebotenen Einheitspreisen. Optionale Positionen sind nicht in der Summe enthalten.',
  zahlung:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug.',
@@ -637,8 +755,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -755,7 +873,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.4.1";
+const APP_VER="v1.5";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -816,7 +934,7 @@ async function syncRun(manual,streng){
   await saveNow(true);
   const n=pendingCount();
   setSync('ok','Abgeglichen um '+hhmm()+' Uhr'+(n?' · '+n+' Änderung'+(n>1?'en':'')+' noch offen':''));
-  if(hinweise.length)ask('Nummer geändert',hinweise.join(' ')+' Die bisherige Nummer war inzwischen auf einem anderen Gerät vergeben. Falls du schon ein PDF weitergegeben hast, bitte ein neues erstellen.',[['OK',null,1]]);
+  if(hinweise.length)ask('Nummer geändert',hinweise.join(' ')+' Die bisherige Nummer war inzwischen auf einem anderen Gerät vergeben.'+(hinweise.some(h=>!/^Gerät /.test(h))?' Falls du schon ein PDF weitergegeben hast, bitte ein neues erstellen.':'')+'',[['OK',null,1]]);
  }catch(e){if(chg)commitL();await saveNow(true);
   const st=e&&e.status,msg=String((e&&(e.error||e.message))||'keine Verbindung'),n=pendingCount();
   if((e&&e.net)||navigator.onLine===false)setSync('offline','Keine Internetverbindung – '+(n?n+(n>1?' Änderungen werden':' Änderung wird')+' übertragen, sobald wieder Netz da ist.':'alles ist auf dem Gerät gespeichert.'));
@@ -1028,13 +1146,14 @@ async function webLogin(silent){
  const c=WEB.cfg();if(!c.clientId)return toast('Bitte zuerst die Anwendungs-ID eintragen.');
  const v=rnd(32),st=rnd(16),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
  sessionStorage.setItem('smb-pkce',JSON.stringify({v,st}));
- const q=new URLSearchParams({client_id:c.clientId,response_type:'code',redirect_uri:WEB.redirect(),response_mode:'query',scope:MS_SCOPE,state:st,code_challenge:ch,code_challenge_method:'S256'});
+ const q=new URLSearchParams({client_id:c.clientId,response_type:'code',redirect_uri:WEB.redirect(),response_mode:'query',scope:webScope(c),state:st,code_challenge:ch,code_challenge_method:'S256'});
  if(silent)q.set('prompt','none');if(c.account)q.set('login_hint',c.account);
  location.href=WEB.authority(c)+'authorize?'+q}
-async function webToken(form){const c=WEB.cfg();form.set('client_id',c.clientId);form.set('scope',MS_SCOPE);
+const webScope=c=>MS_SCOPE+(c.cal||/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':'');   // Kalender nur, wenn eingeschaltet
+async function webToken(form){const c=WEB.cfg();form.set('client_id',c.clientId);form.set('scope',form.get('grant_type')==='refresh_token'?MS_SCOPE+(/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':''):webScope(c));
  const r=await fetch(WEB.authority(c)+'token',{method:'POST',body:form});const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.access_token)throw{error:(j.error||'Anmeldung fehlgeschlagen')+(j.error_description?': '+j.error_description.split('\r\n')[0]:''),status:401};
- WEB.tok=j.access_token;WEB.exp=Date.now()+((+j.expires_in||3600)-120)*1000;if(j.refresh_token)WEB.save({...WEB.cfg(),rt:j.refresh_token});return j}
+ WEB.tok=j.access_token;WEB.exp=Date.now()+((+j.expires_in||3600)-120)*1000;if(j.refresh_token)WEB.save({...WEB.cfg(),rt:j.refresh_token});if(j.scope)WEB.save({...WEB.cfg(),sc:j.scope});return j}
 async function webAccess(){if(WEB.tok&&Date.now()<WEB.exp)return WEB.tok;const c=WEB.cfg();if(!c.rt)throw{error:'nicht angemeldet',status:401};
  try{await webToken(new URLSearchParams({grant_type:'refresh_token',refresh_token:c.rt}))}catch(e){
   if(/invalid_grant|interaction|expired|AADSTS700084|AADSTS70043/i.test(e.error||'')&&!sessionStorage.getItem('smb-auto')){sessionStorage.setItem('smb-auto','1');webLogin(true)}
@@ -1057,7 +1176,7 @@ async function webBoot(){
  const h=location.hash.match(/setup=([^&]+)/);if(h){const [cid,tid]=decodeURIComponent(h[1]).split('~');WEB.save({...WEB.cfg(),clientId:cid||'',tenantId:tid||''});history.replaceState(null,'',location.pathname);toast('Einrichtung übernommen – jetzt mit Microsoft 365 anmelden.');go('einstellungen')}
  const u=new URLSearchParams(location.search);
  if(u.get('code')||u.get('error')){const pk=JSON.parse(sessionStorage.getItem('smb-pkce')||'{}');history.replaceState(null,'',location.pathname);sessionStorage.removeItem('smb-pkce');
-  if(u.get('error')){if(u.get('error')!=='login_required'&&u.get('error')!=='interaction_required')toast('Anmeldung nicht möglich: '+(u.get('error_description')||u.get('error')).slice(0,160));setSync('fehler','Bitte bei Microsoft 365 anmelden (Einstellungen).')}
+  if(u.get('error')){if(WEB.cfg().cal&&!/Calendars/i.test(WEB.cfg().sc||'')){WEB.save({...WEB.cfg(),cal:false});CFG.kal=false;toast('Die Kalender-Freigabe wurde nicht erteilt – das Programm erinnert nur auf der Startseite.')}if(u.get('error')!=='login_required'&&u.get('error')!=='interaction_required')toast('Anmeldung nicht möglich: '+(u.get('error_description')||u.get('error')).slice(0,160));setSync('fehler','Bitte bei Microsoft 365 anmelden (Einstellungen).')}
   else if(pk.st===u.get('state')){try{await webToken(new URLSearchParams({grant_type:'authorization_code',code:u.get('code'),redirect_uri:WEB.redirect(),code_verifier:pk.v}));
     sessionStorage.removeItem('smb-auto');const me=await(await gx('GET','/me?$select=mail,userPrincipalName')).json().catch(()=>({}));WEB.save({...WEB.cfg(),account:me.mail||me.userPrincipalName||''});toast('Angemeldet als '+(WEB.cfg().account||'Microsoft 365')+'.')}
    catch(e){toast(String(e.error||e.message).slice(0,200))}}}
@@ -1071,10 +1190,11 @@ async function webBoot(){
 // die beim nächsten Abgleich bestätigt oder – falls inzwischen woanders vergeben – geändert wird.
 // Rechnungsnummern gibt es bei eingerichtetem Abgleich nur mit Verbindung (GoBD: jede Nummer genau einmal).
 function usedMax(col,key){let m=0;for(const x of D[col].values()){const n=String(x.nr||x.knr||'');if(n.startsWith(key)){const v=parseInt(n.slice(key.length),10);if(v>m)m=v}}return m}
-const NRK={K:'kunden',AN:'angebote',RE:'rechnungen'},VF={kunden:'knr',angebote:'nr'};
-const nrKey=(kind,datum)=>kind==='K'?'K':kind+'-'+(datum||today()).slice(0,4);
-const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):key+'-'+pad(n,4);
-const nrFloor=(kind,key)=>kind==='K'?Math.max(10001,usedMax('kunden','K')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
+const NRK={K:'kunden',AN:'angebote',RE:'rechnungen'},VF={kunden:'knr',angebote:'nr',inventar:'nr'};
+const isSET=k=>/^SET-[A-Z]{2}$/.test(k);   // Inventar: SET-KK-NNN (Fahrzeuge SET-FZ-NN), ohne Jahr
+const nrKey=(kind,datum)=>kind==='K'||isSET(kind)?kind:kind+'-'+(datum||today()).slice(0,4);
+const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):isSET(kind)?key+'-'+pad(n,kind==='SET-FZ'?2:3):key+'-'+pad(n,4);
+const nrFloor=(kind,key)=>kind==='K'?Math.max(10001,usedMax('kunden','K')+1):isSET(kind)?Math.max(1,usedMax('inventar',key+'-')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
 async function takeNr(kind,datum){const key=nrKey(kind,datum);
  if(cloudTransport()){
   try{const n=await exklusiv(async()=>{await syncRun(false,true);return casNr(key,nrFloor(kind,key),false)});return{nr:nrFmt(kind,key,n),vorl:false}}
@@ -1108,8 +1228,8 @@ async function confirmVorl(){
  for(const p in L){const i=p.indexOf('/'),col=p.slice(0,i),d=L[p];if(!VF[col]||!d||!d.nrV)continue;
   const k=col+'|'+d.nrV;if(!fam.has(k))fam.set(k,{col,tok:d.nrV,nr:String(d[VF[col]]||''),ids:[]});fam.get(k).ids.push(p.slice(i+1))}
  for(const f of [...fam.values()].sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))){
-  const m=f.col==='kunden'?/^K(\d+)$/.exec(f.nr):/^(AN-\d{4})-(\d+)$/.exec(f.nr);let nr=f.nr;
-  if(m){const kind=f.col==='kunden'?'K':'AN',key=kind==='K'?'K':m[1],n=+m[m.length-1];
+  const m=f.col==='kunden'?/^K(\d+)$/.exec(f.nr):f.col==='inventar'?/^(SET-[A-Z]{2})-(\d+)$/.exec(f.nr):/^(AN-\d{4})-(\d+)$/.exec(f.nr);let nr=f.nr;
+  if(m){const kind=f.col==='kunden'?'K':f.col==='inventar'?m[1]:'AN',key=kind==='K'?'K':m[1],n=+m[m.length-1];
    const frei=!Object.keys(L).some(p=>p.startsWith(f.col+'/')&&L[p]&&L[p][VF[f.col]]===f.nr&&L[p].nrV!==f.tok);
    if(!(frei&&await casNr(key,n,true)))nr=nrFmt(kind,key,await casNr(key,nrFloor(kind,key),false))}
   nrSetzen(f,nr)}}
@@ -1122,7 +1242,7 @@ function nrSetzen(f,nr){const fld=VF[f.col],alt=f.nr,ids=new Set(f.ids);
  for(const p in L){const d=L[p];if(p==='_del'||!d)continue;
   if(f.col==='kunden'&&/^(angebote|rechnungen)\//.test(p)&&ids.has(d.kundeId)&&d.kunde&&d.kunde.knr===alt&&(p.startsWith('angebote/')||d.status==='entwurf'))patchL(p,o=>{o.kunde={...o.kunde,knr:nr}});
   if(f.col==='angebote'&&p.startsWith('rechnungen/')&&d.status==='entwurf'&&ids.has(d.angebotId)&&String(d.angebotNr||'').startsWith(alt))patchL(p,o=>{o.angebotNr=nr+String(o.angebotNr).slice(alt.length)})}
- hinweise.push((f.col==='kunden'?'Kunde ':'Angebot ')+alt+' hat jetzt die Nummer '+nr+'.')}
+ hinweise.push((f.col==='kunden'?'Kunde ':f.col==='inventar'?'Gerät ':'Angebot ')+alt+' hat jetzt die Nummer '+nr+(f.col==='inventar'?' – bitte den Aufkleber ändern.':'.'))}
 function nrFehler(e){const msg=String((e&&(e.error||e.message))||'keine Verbindung'),
   t='Rechnungsnummern vergibt das Programm über OneDrive, damit auf PC, iPhone und Tablet keine Nummer doppelt vorkommt. ';
  if(e&&e.login)return ask('Noch nicht festgeschrieben',t+(DS?'Bitte zuerst unter Einstellungen → E-Mail-Versand wieder mit Microsoft 365 anmelden.':'Bitte zuerst unter Einstellungen → Abgleich mit Microsoft 365 anmelden.')+' Der Entwurf bleibt gespeichert.',[['Später'],['Zu den Einstellungen',()=>go('einstellungen'),1]]);
@@ -1154,7 +1274,7 @@ const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 /* ================= Navigation ================= */
 // Bereiche der Startseite und ihre Seiten (Reiter in der Kopfzeile)
 const AREAS=[
- {t:'Firmenintern',v:[['artikel','Artikel und Preise']]},
+ {t:'Firmenintern',v:[['artikel','Artikel und Preise'],['inventar','Inventar'],['fristen','Dokumente und Fristen'],['fahrten','Fahrtenbuch']]},
  {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['auswertung','Auswertung']]},
  {t:'Vor Ort',v:[['vorort','Formulare']]},
  {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
@@ -1193,6 +1313,9 @@ function refresh(){
  if(view==='vorort')renderVorort();
  if(view==='ausgaben')renderAus();
  if(view==='auswertung')renderAusw();
+ if(view==='inventar')renderInv();
+ if(view==='fristen')renderFr();
+ if(view==='fahrten')renderFt();
  if(view==='formular')fStand();
 }
 try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null,fm:FE?FE.id:null}))}catch(e){}
@@ -1209,6 +1332,9 @@ function renderStart(){
  n('cK',D.kunden.size?String(D.kunden.size):'');
  n('cArt',D.artikel.size?String(D.artikel.size):'');
  n('cFm',D.formulare.size?String(D.formulare.size):'');
+ {const fr=fristenAlle(),ue=fr.filter(x=>frStand(x)==='ueber').length,ba=fr.filter(x=>frStand(x)==='bald').length,pi=fr.filter(x=>x.col==='inventar'&&frStand(x)!=='ok').length;
+  n('cInv',pi?pi+' Prüfung'+(pi>1?'en':'')+' fällig':(D.inventar.size?String([...D.inventar.values()].filter(o=>o.status!=='ausgemustert').length):''),pi&&fr.some(x=>x.col==='inventar'&&frStand(x)==='ueber'));
+  n('cFr',ue?ue+' überfällig':ba?ba+' bald fällig':'',ue);n('cFt',D.fahrten.size?String([...D.fahrten.values()].filter(f=>!f.storno&&String(f.datum).startsWith(today().slice(0,4))).length):'')}
  {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
 }
 
@@ -1768,6 +1894,7 @@ function renderSet(){
  $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
  $('#kordnerBox').hidden=$('#kordnerNote').hidden=!ablageMoeglich();
  $('#bordnerBox').hidden=$('#bordnerNote').hidden=!ablageMoeglich();renderKonten();
+ $('#fordnerBox').hidden=$('#fordnerNote').hidden=!ablageMoeglich();
  $('#mailCard').hidden=false;if(!$('#s_mailVia').value)$('#s_mailVia').value='graph';msUi();renderMailAlt();renderSync();
  $('#logoPrev').innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="Logo" style="max-height:48px;max-width:200px;background:#fff;padding:4px;border-radius:4px"><button class="btn s" id="logoDel">Entfernen</button>`:'<span style="font-size:14px">Kein Logo hinterlegt.</span>';
 }
@@ -1852,7 +1979,7 @@ $('#oldLocal').onclick=()=>{try{importData(JSON.parse(localStorage.getItem('sieb
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',4200)}
 function ask(t,m,btns,extra){$('#dlgT').textContent=t;$('#dlgM').textContent=m;$('#dlgX').innerHTML=extra||'';$('#dlgB').innerHTML='';
  btns.forEach(([l,fn,p])=>{const b=document.createElement('button');b.className='btn'+(p?' p':'');b.textContent=l;b.onclick=()=>{$('#dlg').style.display='none';fn&&fn()};$('#dlgB').appendChild(b)});$('#dlg').style.display='flex'}
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none';if($('#audlg').style.display==='flex')$('#auCancel').click()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none';if($('#audlg').style.display==='flex')$('#auCancel').click();for(const [d,b] of[['invdlg','ivCancel'],['frdlg','frCancel'],['ftdlg','ftCancel']])if($('#'+d).style.display==='flex')$('#'+b).click()}});
 addEventListener('claude:export',e=>{try{e.detail.setRows('#v-'+view,(view==='kunden'?[...D.kunden.values()].map(k=>({Nr:k.knr,Name:kName(k),Ort:k.plzort,EMail:k.email,Telefon:k.tel})):[...D[view==='rechnungen'?'rechnungen':'angebote'].values()].map(o=>({Nummer:fullNr(o),Datum:de(o.datum),Kunde:kName(kunde(o)),Betreff:o.betreff,Brutto:eur(calc(o).brutto),Status:ST_LABEL[o.kind==='RE'?reState(o):o.status]}))))}catch(x){}});
 /* ================= Vor Ort: Formulare mit Fotos und Unterschrift ================= */
 // Die bisherigen Tablet-Formulare (OneDrive „09_Vorlagen/Tablet“) sind hier als Beschreibung hinterlegt: Abschnitte mit
@@ -2376,7 +2503,7 @@ async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=fa
   merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
  return ch}
 async function dateienRun(){
- if(datBusy||!cloudTransport()||!(D.formulare.size||D.ausgaben.size))return;datBusy=true;let ch=false,fehler='',fehlerA='';
+ if(datBusy||!cloudTransport()||!(D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='';
  try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
@@ -2384,16 +2511,17 @@ async function dateienRun(){
    const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV)continue;   // erst mit endgültiger Kundennummer
    try{if(await datForm(f0.id,k))ch=true}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
-  const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler}
+  const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler;
+  const fz=await firmaRun();if(fz.ch)ch=true;datInfo.firma=fz.fehler;fehlerF=fz.fehler}
  catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}
- finally{datBusy=false;datInfo={fehler,aus:fehlerA};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen();if(view==='ausgaben')renderAus()}}
+ finally{datBusy=false;datInfo={fehler,aus:fehlerA,firma:fehlerF};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen();if(view==='ausgaben')renderAus();if(view==='inventar')renderInv();if(view==='fristen')renderFr()}}
 function datZeigen(){const n=ablageMoeglich()?datZahl():0,el=$('#fmInfo');
  if(el){const t=datInfo.fehler?'Ablage in OneDrive gerade nicht möglich: '+datInfo.fehler.slice(0,160)+' – die Dateien bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
    :n?n+(n>1?' Dateien warten':' Datei wartet')+' auf das Ablegen in OneDrive. Das passiert beim Abgleich von selbst, sobald Internet da ist.':'';el.hidden=!t;el.textContent=t}
  if(view==='formular')fStand();if(view==='start')renderStart()}
 // Aufräumen: Dateien auf dem Gerät, die zu keinem Formular mehr gehören (gelöscht oder ersetzt). Nur wenn sie in OneDrive
 // liegen oder älter als 30 Tage sind – die Kennung beginnt mit der Anlegezeit.
-async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);for(const a of D.ausgaben.values())if(a.beleg&&a.beleg.f)used.add(a.beleg.f);
+async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);for(const a of D.ausgaben.values())if(a.beleg&&a.beleg.f)used.add(a.beleg.f);for(const f of firmaDateien())used.add(f);
  const alt=Date.now()-30*864e5;for(const k of await FS.keys()){if(used.has(k))continue;const t=parseInt(String(k).slice(0,8),36);if((S.dat&&S.dat[k])||!(t>alt))await FS.del(k)}}catch(e){console.warn(e)}}
 
 setTimeout(fAufraeumen,30000);
@@ -2715,6 +2843,332 @@ function renderKonten(){const el=$('#ktoList');if(!el)return;const o=CFG.konten|
   return`<div><label for="kto_${k}">${esc(l)}</label><input id="kto_${k}" data-kto="${k}" inputmode="numeric" placeholder="${d}" value="${esc(o[k]||'')}"></div>`}).join('')}
 $('#v-einstellungen').addEventListener('input',e=>{const el=e.target;if(el.dataset.kto){const v=el.value.trim();CFG.konten={...(CFG.konten||{})};if(v)CFG.konten[el.dataset.kto]=v;else delete CFG.konten[el.dataset.kto];saveCfg()}
  if(el.id==='s_skr')renderKonten()});
+
+/* ================= Firmenintern: Inventar, Fahrzeuge, Dokumente und Fristen, Fahrtenbuch ================= */
+// inventar/<id>: Geräte mit Nummer SET-KK-NNN (wie die Inventarliste), nie gelöscht, nur „ausgemustert“.
+// fristen/<id>: Dokumente und Fristen (Versicherung, Vertrag, Zertifikat …), auf Wunsch wiederkehrend.
+// fahrten/<id>: Fahrtenbuch; Änderungen werden protokolliert, gelöscht wird nicht (Storno mit Grund).
+// Fotos und Dokumente liegen als Dateien auf dem Gerät und kommen nach OneDrive unter <fordner>/…
+const INV_KAT=[['MG','Messgeräte',12],['WZ','Elektrowerkzeug und Verlängerungen',12],['LE','Leitern und Tritte',12],['IT','Laptop, Tablet, Smartphone, Netzwerk',0],['FZ','Fahrzeuge und Anhänger',24],['BG','Sonstige Betriebsausstattung',0]];
+const INV_ST=['aktiv','defekt','ausgemustert'],INV_HK=['Kauf (ER-Beleg)','Einlage Privatvermögen'],INV_BEH=['','GWG sofort','Sammelposten','AfA','Sofortaufwand bis 250 €'];
+const PRUEF_ART=['DGUV V3','Kalibrierung','Sichtprüfung','Prüfung Leiter','HU (TÜV)','UVV','Inspektion','Sonstige'];
+const FR_ART=[['Versicherung','02_Versicherungen'],['Vertrag','03_Vertraege'],['Zertifikat','05_Nachweise'],['Fortbildung','05_Nachweise/06_Fortbildungen'],['Behörde','01_Gruendung_Behoerden'],['Fahrzeug','04_Inventar'],['Datenschutz','07_Datenschutz'],['Sonstiges','']];
+const FR_WDH=[[0,'einmalig'],[1,'jeden Monat'],[3,'jedes Quartal'],[6,'jedes halbe Jahr'],[12,'jedes Jahr'],[24,'alle 2 Jahre'],[36,'alle 3 Jahre'],[60,'alle 5 Jahre']];
+const FZ_FR=[['hu','HU (TÜV)',24],['insp','Inspektion',12],['reifen','Reifenwechsel',6],['vers','Versicherung',12]];
+const kat=k=>INV_KAT.find(x=>x[0]===k)||INV_KAT[5];
+const addMon=(iso,n)=>{if(!iso||!(+n))return'';const [y,m,d]=iso.split('-').map(Number),t=new Date(y,m-1+(+n),1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+ return t.getFullYear()+'-'+pad(t.getMonth()+1,2)+'-'+pad(Math.min(d,last),2)};
+const tageBis=iso=>{if(!iso)return null;const [y,m,d]=iso.split('-').map(Number),[a,b,c]=today().split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(a,b-1,c))/864e5)};
+const fBasis=()=>String(CFG.fordner||DEF.fordner).trim();
+const invNaechste=o=>o&&o.kat!=='FZ'&&o.status!=='ausgemustert'&&+o.intervall&&o.letzte?addMon(o.letzte,o.intervall):'';   // Fahrzeuge: TÜV & Co. laufen über die Fristen
+const fzHu=o=>{const f=o&&o.kat==='FZ'&&[...D.fristen.values()].find(x=>x.bezug===o.id&&x.fzk==='hu'&&!x.erledigt&&x.datum);return f?f.datum:''};
+const behVorschlag=w=>{w=numIn(w);if(!w)return'';return w<=250?'Sofortaufwand bis 250 €':w<=800?'GWG sofort':w<=1000?'Sammelposten oder AfA':'AfA'};
+
+/* ---- Alle Fristen (Prüfungen der Geräte + Einträge in „Dokumente und Fristen“) ---- */
+function fristenAlle(){const out=[];
+ for(const o of D.inventar.values()){const d=invNaechste(o);if(d)out.push({key:'inventar/'+o.id,col:'inventar',o,titel:'Prüfung '+(o.nr||'')+' '+(o.bez||''),datum:d,vorlauf:+CFG.vorlauf||30,art:'Prüfung'})}
+ for(const o of D.fristen.values())if(o.datum&&!o.erledigt){const g=o.bezug&&D.inventar.get(o.bezug);
+  out.push({key:'fristen/'+o.id,col:'fristen',o,titel:(o.titel||o.art||'Frist')+(g&&!String(o.titel||'').includes(g.fz&&g.fz.kennz||g.nr||g.bez)?' · '+(g.fz&&g.fz.kennz||g.nr||g.bez):''),datum:o.datum,vorlauf:+o.vorlauf||30,art:o.art||'Sonstiges'})}
+ return out.sort((a,b)=>a.datum.localeCompare(b.datum))}
+const frStand=x=>{const t=tageBis(x.datum);return t<0?'ueber':t<=x.vorlauf?'bald':'ok'};
+const frTag=x=>{const s=frStand(x),t=tageBis(x.datum);return`<span class="tag ${s==='ueber'?'ueber':s==='bald'?'entwurf':'bezahlt'}">${s==='ueber'?'überfällig seit '+(-t)+' Tag'+(t===-1?'':'en'):s==='bald'?(t===0?'heute':'in '+t+' Tag'+(t===1?'':'en')):'ok'}</span>`};
+
+/* ---- Anhänge (Fotos, PDFs) und ihre Ablage in OneDrive ---- */
+const FR_ORDNER=a=>{const x=FR_ART.find(y=>y[0]===a);return x?x[1]:''};
+function anhAlle(col,o){const a=[];if(!o)return a;
+ if(col==='inventar'){if(o.foto&&o.foto.f)a.push({x:o.foto,rel:'04_Inventar',name:(o.nr||'Geraet')+'_Foto.'+(o.foto.typ||'jpg')});
+  for(const p of o.pruef||[])if(p.dok&&p.dok.f)a.push({x:p.dok,rel:'04_Inventar',name:dName((o.nr||'Geraet')+'_'+ascii(p.art||'Pruefung')+'_'+String(p.datum||today()).slice(0,4))+'.'+(p.dok.typ||'pdf')})}
+ if(col==='fristen')for(const d of o.dok||[])if(d&&d.f){const g=o.bezug&&D.inventar.get(o.bezug);
+  a.push({x:d,rel:FR_ORDNER(o.art),name:dName((g&&g.nr?g.nr+'_':'')+ascii(o.titel||o.art||'Dokument').slice(0,50)+'_'+(d.d||o.datum||today()))+'.'+(d.typ||'pdf')})}
+ return a}
+const anhOffen=(col,o)=>anhAlle(col,o).filter(y=>y.x.up!==y.x.f).length+((o&&o.weg)||[]).length;
+const anhBereit=(col,o)=>col!=='inventar'||(o.nr&&!o.nrV);   // Gerätedateien tragen die Nummer im Namen
+async function anhBlob(x){if(!x||!x.f)return null;let b=null;try{b=await FS.get(x.f)}catch(e){}
+ if(!b&&x.od&&cloudTransport())try{b=await getBin(x.od);if(b)await FS.put(x.f,b).catch(()=>{})}catch(e){}return b}
+async function anhOrdner(rel){const base=fBasis();if(!S.fb||S.fb.p!==base){S.fb={p:base,id:await pfadId(base)};S.fo={}}
+ if(!rel)return S.fb.id;let id=(S.fo||{})[rel];if(id)return id;let par='/me/drive/items/'+S.fb.id;
+ for(const n of rel.split('/')){id=(await folderAt(par,n)).id;par='/me/drive/items/'+id}return merk('fo',rel,id)}
+async function anhDoc(col,id){const cur=()=>D[col].get(id);let o=cur(),ch=false;if(!o)return false;
+ for(const od of[...(o.weg||[])]){const r=await gr('DELETE','/me/drive/items/'+encodeURIComponent(od));if(!(r.s===204||r.s===200||r.s===404))throw grErr(r);
+  o=cur();if(!o)return ch;o.weg=(o.weg||[]).filter(x=>x!==od);if(!o.weg.length)delete o.weg;await put(col,o,0);ch=true}
+ if(!anhBereit(col,o))return ch;
+ for(const j of anhAlle(col,o)){if(j.x.up===j.x.f)continue;const fid=j.x.f;
+  const m=(S.dat||{})[fid];if(m){o=cur();const e=anhAlle(col,o).find(y=>y.x.f===fid);if(e){e.x.od=m.od;e.x.on=m.on;e.x.up=fid;await put(col,o,0);ch=true}continue}
+  let blob=null;try{blob=await FS.get(fid)}catch(e){}if(!blob)continue;
+  let r=null,neu=false;
+  for(let i=0;i<2&&!r;i++)try{
+   if(j.x.od){const x=await putBin({item:j.x.od},j.name,blob);if(x.s===200||x.s===201){r=x;break}if(x.s!==404)throw grErr(x);j.x.od=null}
+   const x=await putBin({dir:await anhOrdner(j.rel)},j.name,blob);if(x.s===200||x.s===201){r=x;neu=true;break}
+   if(x.s===404&&i===0){S.fb=null;continue}throw grErr(x)}
+  catch(e){if(e&&e.again&&i===0){S.fb=null;continue}throw e}
+  const k=r.j();if(!k.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
+  o=cur();const e=o&&anhAlle(col,o).find(y=>y.x.f===fid);
+  if(!e){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(k.id)).catch(()=>{});if(!o)return ch;continue}
+  merk('dat',fid,{od:k.id,on:k.name||'',t:Date.now()});e.x.od=k.id;e.x.on=k.name||'';e.x.up=fid;await put(col,o,0);ch=true}
+ return ch}
+async function firmaRun(){let ch=false,fehler='';
+ for(const col of['inventar','fristen'])for(const o of[...D[col].values()]){if(!anhOffen(col,o))continue;
+  try{if(await anhDoc(col,o.id))ch=true}
+  catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage Firmenintern',e)}}
+ try{if(await kalRun())ch=true}catch(e){if(e&&e.net)throw e;fehler=fehler||'Outlook-Kalender: '+String((e&&(e.error||e.message))||e);console.warn('Kalender',e)}
+ return{ch,fehler}}
+const firmaDateien=()=>{const a=[];for(const col of['inventar','fristen'])for(const o of D[col].values())for(const y of anhAlle(col,o))a.push(y.x.f);return a};
+// Datei (Foto oder PDF) vom Gerät übernehmen → {f,typ,w,h}
+async function dateiNeu(file){let blob,typ,w,h;
+ if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')){if(file.size>20*1048576)throw new Error('Die PDF-Datei ist größer als 20 MB.');blob=file;typ='pdf'}
+ else{({b:blob,w,h}=await fotoKlein(file));typ='jpg'}
+ const id=uid()+'.'+typ;await FS.put(id,blob);if(!FS.dauerhaft())toast('Hinweis: In dieser Ansicht bleiben Dateien nur bis zum Schließen erhalten.');return{f:id,typ,w,h}}
+let dWahl=null;   // wartet auf eine Datei aus #fiCam / #fiPick
+function dateiWaehlen(cam,fn){dWahl=fn;$(cam?'#fiCam':'#fiPick').click()}
+['#fiCam','#fiPick'].forEach(s=>$(s).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0],fn=dWahl;e.target.value='';dWahl=null;if(!f||!fn)return;
+ try{fn(await dateiNeu(f))}catch(x){console.error(x);toast('Datei konnte nicht übernommen werden: '+((x&&x.message)||x))}}));
+const anhURL=new Map();
+async function anhZeigen(el,x,klein){if(!el||!x||!x.f)return;let u=anhURL.get(x.f);
+ if(!u){const b=await anhBlob(x);if(!b){el.innerHTML='<span class="aubel leer">liegt auf einem anderen Gerät</span>';return}u=URL.createObjectURL(b);anhURL.set(x.f,u)}
+ el.innerHTML=x.typ==='pdf'?`<a href="${u}" target="_blank" rel="noopener">PDF öffnen</a>`:`<a class="aubel${klein?' mini':''}" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Foto"></a>`}
+const anhTag=x=>!x||!x.f?'':ablageMoeglich()&&x.up!==x.f?'<span class="tag entwurf">⇡ wartet</span>':`<span class="tag bezahlt">${x.typ==='pdf'?'PDF':'Foto'}${ablageMoeglich()&&x.od?' in OneDrive':''}</span>`;
+
+/* ================= Inventar ================= */
+let invF='aktiv';
+function renderInv(){
+ const all=[...D.inventar.values()],q=($('#invQ').value||'').toLowerCase(),k=$('#invK').value;
+ $('#invK').innerHTML='<option value="">Alle Kategorien</option>'+INV_KAT.map(x=>`<option value="${x[0]}"${k===x[0]?' selected':''}>${esc(x[1])}</option>`).join('');
+ const fae=o=>{const d=invNaechste(o);return d&&tageBis(d)<=(+CFG.vorlauf||30)};
+ $('#invF').innerHTML=[['aktiv','Im Einsatz'],['faellig','Prüfung fällig'],['alle','Alle'],['aus','Ausgemustert']].map(([a,l])=>`<button data-f="${a}" class="${invF===a?'on':''}">${l}${a==='faellig'&&all.filter(fae).length?' ('+all.filter(fae).length+')':''}</button>`).join('');
+ const list=all.filter(o=>(invF==='alle'||(invF==='aktiv'&&o.status!=='ausgemustert')||(invF==='aus'&&o.status==='ausgemustert')||(invF==='faellig'&&fae(o)))
+   &&(!k||o.kat===k)&&(!q||[o.nr,o.bez,o.typ,o.sn,o.standort,o.fz&&o.fz.kennz].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(a.nr||'~').localeCompare(String(b.nr||'~'),'de',{numeric:true}));
+ const wert=r2(all.filter(o=>o.status!=='ausgemustert').reduce((s,o)=>s+numIn(o.wert),0));
+ $('#invSum').textContent=all.filter(o=>o.status!=='ausgemustert').length+' im Einsatz · Wert '+eur(wert);
+ $('#invList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Nummer</th><th>Bezeichnung</th><th>Kategorie</th><th>Standort</th><th>Nächste Prüfung</th><th>Status</th><th class="r">Wert</th></tr></thead><tbody>${list.map(o=>{const d=invNaechste(o);
+  return`<tr class="click" data-inv="${esc(o.id)}"><td><b>${esc(o.nr||'—')}</b>${o.nrV?'<br><span style="font-size:13px">vorläufig</span>':''}</td><td>${esc(o.bez||'')}${o.typ||o.sn?'<br><span style="font-size:13px">'+esc([o.typ,o.sn&&'SN '+o.sn].filter(Boolean).join(' · '))+'</span>':''}${o.fz&&o.fz.kennz?'<br><span style="font-size:13px">'+esc(o.fz.kennz)+(o.fz.km?' · '+esc(o.fz.km)+' km':'')+'</span>':''}</td><td>${esc(kat(o.kat)[1])}</td><td>${esc(o.standort||'')}</td><td>${d?de(d)+' '+frTag({datum:d,vorlauf:+CFG.vorlauf||30}):fzHu(o)?'HU '+de(fzHu(o))+' '+frTag({datum:fzHu(o),vorlauf:30}):+o.intervall&&o.kat!=='FZ'&&o.status!=='ausgemustert'?'<span class="tag ueber">Datum fehlt</span>':'–'}</td><td><span class="tag ${o.status==='defekt'?'ueber':o.status==='ausgemustert'?'storniert':'offen'}">${esc(o.status||'aktiv')}</span></td><td class="r">${numIn(o.wert)?eur(numIn(o.wert)):''}</td></tr>`}).join('')}</tbody></table>`
+  :`<div class="empty">${all.length?'Keine Treffer.':'Noch kein Inventar. Lege über „+ Neues Gerät“ Messgeräte, Werkzeug, Leitern, Fahrzeuge oder IT an. Jedes Gerät bekommt eine Nummer wie SET-MG-001 zum Aufkleben.'}</div>`;
+ const n=ablageMoeglich()?all.reduce((s,o)=>s+anhOffen('inventar',o),0):0;$('#invInfo').hidden=!n;$('#invInfo').textContent=n?n+(n>1?' Dateien warten':' Datei wartet')+' auf das Ablegen in OneDrive (Ordner 04_Inventar). Das passiert beim Abgleich von selbst.':''}
+$('#invF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;invF=b.dataset.f;renderInv()};
+$('#invQ').oninput=()=>renderInv();$('#invK').onchange=()=>renderInv();
+$('#invList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-inv]');if(tr)invDialog(tr.dataset.inv)});
+
+let IV=null,ivAlt=null,ivNeu=false,ivFz={};
+function invDialog(id,katVor){const o=id&&D.inventar.get(id);ivNeu=!o;
+ IV=o?clone(o):{id:uid(),nr:'',kat:katVor||'WZ',bez:'',typ:'',sn:'',herkunft:INV_HK[0],kaufdatum:'',zugang:today(),belegnr:'',wert:'',behandlung:'',intervall:String(kat(katVor||'WZ')[2]||''),letzte:'',standort:'',status:'aktiv',bem:'',foto:null,pruef:[],ts:Date.now()};
+ ivAlt=o?clone(o):null;
+ $('#iv_kat').innerHTML=INV_KAT.map(x=>`<option value="${x[0]}">${esc(x[1])} (${x[0]})</option>`).join('');
+ $('#iv_herkunft').innerHTML=INV_HK.map(x=>`<option>${esc(x)}</option>`).join('');
+ $('#iv_behandlung').innerHTML=INV_BEH.map(x=>`<option value="${esc(x)}">${esc(x||'noch nicht festgelegt')}</option>`).join('');
+ $('#iv_status').innerHTML=INV_ST.map(x=>`<option>${x}</option>`).join('');
+ $$('#invdlg [data-iv]').forEach(el=>el.value=IV[el.dataset.iv]??'');
+ $('#iv_kat').disabled=!!IV.nr;
+ // Fahrzeug: Fristen aus „Dokumente und Fristen“
+ ivFz={};for(const [k] of FZ_FR){const f=[...D.fristen.values()].find(x=>x.bezug===IV.id&&x.fzk===k&&!x.erledigt);ivFz[k]=f?f.datum:''}
+ $$('#invdlg [data-fz]').forEach(el=>el.value=el.dataset.fz in ivFz?ivFz[el.dataset.fz]:((IV.fz||{})[el.dataset.fz]??''));
+ $('#ivPrNeu').hidden=true;ivStand();ivFoto();ivPruef();$('#invdlg').style.display='flex';if(ivNeu)setTimeout(()=>$('#iv_bez').focus(),30)}
+function ivStand(){const o=IV;if(!o)return;$('#ivT').textContent=ivNeu?'Neues Gerät':(o.nr||'Gerät')+' · '+(o.bez||'');
+ $('#ivNr').textContent=o.nr?o.nr+(o.nrV?' (vorläufig)':''):'Nummer wird beim Speichern vergeben ('+'SET-'+o.kat+'-…)';
+ $('#ivVor').textContent=behVorschlag(o.wert)?'Vorschlag: '+behVorschlag(o.wert)+' (mit dem Steuerberater abstimmen)':'';
+ const d=invNaechste(o);$('#ivNext').innerHTML=d?'Nächste Prüfung: <b>'+de(d)+'</b> '+frTag({datum:d,vorlauf:+CFG.vorlauf||30}):+o.intervall&&o.kat!=='FZ'?'Bitte das Datum der letzten Prüfung eintragen.':'';
+ $('#ivFzBox').hidden=o.kat!=='FZ'}
+function ivFoto(){const x=IV&&IV.foto;$('#ivFotoDel').hidden=!(x&&x.f);const el=$('#ivFoto');
+ if(!x||!x.f){el.innerHTML='<span class="aubel leer">Kein Foto. Ein Foto hilft beim Wiederfinden und als Nachweis.</span>';return}anhZeigen(el,x,true)}
+function ivPruef(){const o=IV,l=[...(o.pruef||[])].sort((a,b)=>String(b.datum).localeCompare(String(a.datum)));
+ $('#ivPr').innerHTML=l.length?`<table class="stack"><thead><tr><th>Datum</th><th>Art</th><th>Ergebnis</th><th>Notiz</th><th>Dokument</th></tr></thead><tbody>${l.map(p=>`<tr><td>${de(p.datum)}</td><td>${esc(p.art)}</td><td>${p.ergebnis==='bestanden'?'<span class="tag bezahlt">bestanden</span>':'<span class="tag ueber">'+esc(p.ergebnis)+'</span>'}</td><td>${esc(p.notiz||'')}</td><td><span data-prdok="${esc(p.id)}"></span> ${anhTag(p.dok)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Prüfung eingetragen.</div>';
+ for(const p of l)if(p.dok&&p.dok.f)anhZeigen($(`[data-prdok="${p.id}"]`),p.dok,true)}
+$('#invdlg').addEventListener('input',e=>{const el=e.target;if(!IV)return;
+ if(el.dataset.iv){IV[el.dataset.iv]=el.value;if(el.dataset.iv==='kat'&&!IV.nr){IV.intervall=String(kat(el.value)[2]||'');$('#iv_intervall').value=IV.intervall}ivStand()}
+ if(el.dataset.fz){if(el.dataset.fz in ivFz)ivFz[el.dataset.fz]=el.value;else IV.fz={...(IV.fz||{}),[el.dataset.fz]:el.value}}});
+$('#ivFotoCam').onclick=()=>dateiWaehlen(true,x=>{if(!IV)return;const alt=IV.foto;if(alt&&alt.f&&!(ivAlt&&ivAlt.foto&&ivAlt.foto.f===alt.f))FS.del(alt.f).catch(()=>{});
+ IV.foto={...x,od:alt&&alt.od&&x.typ===alt.typ?alt.od:null};if(alt&&alt.od&&x.typ!==alt.typ)IV.weg=[...(IV.weg||[]),alt.od];ivFoto()});
+$('#ivFotoDel').onclick=()=>{const x=IV&&IV.foto;if(!x)return;if(x.od)IV.weg=[...(IV.weg||[]),x.od];IV.foto=null;ivFoto()};
+let prDok=null;
+$('#ivPrAdd').onclick=()=>{$('#ivPrNeu').hidden=false;$('#pr_datum').value=today();$('#pr_art').innerHTML=PRUEF_ART.map(x=>`<option>${x}</option>`).join('');
+ $('#pr_art').value=IV.kat==='MG'?'Kalibrierung':IV.kat==='LE'?'Prüfung Leiter':IV.kat==='FZ'?'HU (TÜV)':'DGUV V3';$('#pr_erg').value='bestanden';$('#pr_notiz').value='';prDok=null;$('#prDokSt').textContent='';$('#pr_datum').focus()};
+$('#prDokB').onclick=()=>dateiWaehlen(false,x=>{prDok=x;$('#prDokSt').textContent=(x.typ==='pdf'?'PDF':'Foto')+' übernommen ✓'});
+$('#prDokC').onclick=()=>dateiWaehlen(true,x=>{prDok=x;$('#prDokSt').textContent='Foto übernommen ✓'});
+$('#prOk').onclick=()=>{if(!IV)return;const d=$('#pr_datum').value;if(!d)return toast('Bitte das Datum der Prüfung eintragen.');
+ IV.pruef=[...(IV.pruef||[]),{id:uid(),datum:d,art:$('#pr_art').value,ergebnis:$('#pr_erg').value,notiz:$('#pr_notiz').value.trim(),dok:prDok}];prDok=null;
+ if(!IV.letzte||d>IV.letzte){IV.letzte=d;$('#iv_letzte').value=d}if($('#pr_erg').value!=='bestanden'&&IV.status==='aktiv'){IV.status='defekt';$('#iv_status').value='defekt';toast('Status auf „defekt“ gesetzt – bitte nicht benutzen, bis es repariert ist.')}
+ $('#ivPrNeu').hidden=true;ivPruef();ivStand()};
+$('#prAb').onclick=()=>{if(prDok)FS.del(prDok.f).catch(()=>{});prDok=null;$('#ivPrNeu').hidden=true};
+function ivVerwerfen(){const o=IV,alt=ivAlt,keep=new Set(alt?anhAlle('inventar',alt).map(y=>y.x.f):[]);if(o)for(const y of anhAlle('inventar',o))if(!keep.has(y.x.f))FS.del(y.x.f).catch(()=>{})}
+$('#ivCancel').onclick=()=>{ivVerwerfen();IV=null;$('#invdlg').style.display='none'};
+$('#ivSave').onclick=async()=>{const o=IV;if(!o)return;o.bez=(o.bez||'').trim();if(!o.bez)return toast('Bitte eine Bezeichnung eintragen, z. B. „Installationstester“.');
+ const b=$('#ivSave');b.disabled=true;
+ try{if(!o.nr){const r=await takeNr('SET-'+o.kat);if(!o.nr){o.nr=r.nr;if(r.vorl)o.nrV=o.id}}
+  if(o.kat==='FZ')fzFristen(o);
+  const keep=new Set(anhAlle('inventar',o).map(y=>y.x.f));if(ivAlt)for(const y of anhAlle('inventar',ivAlt))if(!keep.has(y.x.f))FS.del(y.x.f).catch(()=>{});
+  o.ts=Date.now();put('inventar',o,0);toast((ivNeu?'Gerät angelegt: ':'Gespeichert: ')+o.nr+(o.nrV?' (Nummer vorläufig, bis wieder Internet da ist)':'')+(ivNeu?' – Nummer aufs Gerät kleben.':''));
+  IV=null;$('#invdlg').style.display='none';refresh();syncSoon(1500)}
+ catch(e){toast('Nummer konnte nicht vergeben werden: '+((e&&(e.error||e.message))||e))}finally{b.disabled=false}};
+// Fahrzeug-Termine als Fristen mit Bezug auf das Fahrzeug
+function fzFristen(o){for(const [k,l,m] of FZ_FR){const d=ivFz[k]||'',f=[...D.fristen.values()].find(x=>x.bezug===o.id&&x.fzk===k&&!x.erledigt);
+ if(f){if(f.datum!==d){if(d){f.datum=d;f.ts=Date.now();put('fristen',f,0)}else{f.erledigt=today();f.ts=Date.now();put('fristen',f,0)}}}
+ else if(d)put('fristen',{id:uid(),titel:l+' '+(o.fz&&o.fz.kennz||o.bez||''),art:'Fahrzeug',datum:d,wdh:m,vorlauf:k==='reifen'?14:30,bezug:o.id,fzk:k,notiz:'',dok:[],ts:Date.now()},0)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ineu]');if(!b)return;e.preventDefault();if(view!=='inventar')go('inventar');invDialog(null,b.dataset.ineu||'WZ')});
+
+/* ================= Dokumente und Fristen ================= */
+function renderFr(){
+ const all=fristenAlle(),q=($('#frQ').value||'').toLowerCase();
+ const nah=all.filter(x=>frStand(x)!=='ok');
+ $('#frFaellig').innerHTML=all.length?`<table class="stack"><thead><tr><th>Fällig</th><th>Was</th><th>Art</th><th>Stand</th><th>Aktion</th></tr></thead><tbody>${all.slice(0,nah.length>8?nah.length:8).map(x=>`<tr class="click" data-frk="${esc(x.key)}"><td>${de(x.datum)}</td><td><b>${esc(x.titel)}</b></td><td>${esc(x.art)}</td><td>${frTag(x)}</td><td><div class="acts"><button class="btn s" data-fra="erl">Erledigt</button></div></td></tr>`).join('')}</tbody></table>`
+  :'<div class="empty">Keine Fristen eingetragen. Prüffristen der Geräte erscheinen hier von selbst.</div>';
+ const docs=[...D.fristen.values()].filter(o=>!q||[o.titel,o.art,o.notiz].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.art||'').localeCompare(b.art||'')||(a.titel||'').localeCompare(b.titel||'','de'));
+ $('#frList').innerHTML=docs.length?`<table class="stack"><thead><tr><th>Art</th><th>Titel</th><th>Fällig / Ablauf</th><th>Wiederholung</th><th>Dokumente</th></tr></thead><tbody>${docs.map(o=>{const g=o.bezug&&D.inventar.get(o.bezug);
+  return`<tr class="click" data-fr="${esc(o.id)}"><td>${esc(o.art||'')}</td><td><b>${esc(o.titel||'')}</b>${g?'<br><span style="font-size:13px">'+esc(g.nr+' '+(g.bez||''))+'</span>':''}</td><td>${o.erledigt?'erledigt '+de(o.erledigt):o.datum?de(o.datum):'–'}</td><td>${esc((FR_WDH.find(w=>w[0]===+o.wdh)||FR_WDH[0])[1])}</td><td>${(o.dok||[]).length?(o.dok||[]).length+' · '+anhTag((o.dok||[]).find(d=>d.up!==d.f)||(o.dok||[])[0]):'–'}</td></tr>`}).join('')}</tbody></table>`
+  :`<div class="empty">${D.fristen.size?'Keine Treffer.':'Noch keine Dokumente. Trage Versicherungen, Verträge, Zertifikate oder Fortbildungen ein – mit Ablaufdatum erinnert dich das Programm rechtzeitig.'}</div>`;
+ kalZeigen()}
+$('#frQ').oninput=()=>renderFr();
+$('#v-fristen').addEventListener('click',e=>{const b=e.target.closest('[data-fra]'),tr=e.target.closest('[data-frk]');
+ if(tr){const [col,id]=tr.dataset.frk.split('/');if(b&&b.dataset.fra==='erl'){if(col==='inventar'){invDialog(id);$('#ivPrAdd').click()}else frErledigt(id);return}
+  if(col==='inventar')invDialog(id);else frDialog(id);return}
+ const t=e.target.closest('tr[data-fr]');if(t)frDialog(t.dataset.fr)});
+function frErledigt(id,cb){const o=D.fristen.get(id);if(!o)return;
+ const w=+o.wdh,next=w?addMon(o.datum,w):'';
+ ask('Erledigt',`„${o.titel}“ (fällig ${de(o.datum)}) als erledigt vermerken.`+(w?' Die nächste Frist wird auf den '+de(next)+' gesetzt.':''),[['Abbrechen'],['Erledigt',()=>{
+  const x=D.fristen.get(id);if(!x)return;x.erl=[...(x.erl||[]),{d:x.datum,am:$('#erlAm').value||today()}];if(w)x.datum=next;else x.erledigt=$('#erlAm').value||today();x.ts=Date.now();put('fristen',x,0);refresh();syncSoon(1500);cb&&cb()},1]],
+  `<label for="erlAm">Erledigt am</label><input type="date" id="erlAm" value="${today()}" style="margin-bottom:16px">`)}
+let FR=null,frAlt=null,frNeu=false;
+function frDialog(id,vor){const o=id&&D.fristen.get(id);frNeu=!o;FR=o?clone(o):{id:uid(),titel:'',art:'Versicherung',datum:'',wdh:12,vorlauf:30,bezug:'',notiz:'',dok:[],ts:Date.now(),...(vor||{})};frAlt=o?clone(o):null;
+ $('#fr_art').innerHTML=FR_ART.map(x=>`<option>${x[0]}</option>`).join('');
+ $('#fr_wdh').innerHTML=FR_WDH.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+ $('#fr_bezug').innerHTML='<option value="">–</option>'+[...D.inventar.values()].filter(x=>x.status!=='ausgemustert').sort((a,b)=>String(a.nr).localeCompare(String(b.nr),'de',{numeric:true})).map(x=>`<option value="${esc(x.id)}">${esc(x.nr+' '+(x.bez||'')+(x.fz&&x.fz.kennz?' ('+x.fz.kennz+')':''))}</option>`).join('');
+ $$('#frdlg [data-fr]').forEach(el=>el.value=FR[el.dataset.fr]??'');
+ $('#frT').textContent=frNeu?'Neues Dokument / neue Frist':FR.titel||'Dokument';$('#frDel').hidden=frNeu;$('#frErl').hidden=frNeu||!FR.datum||!!FR.erledigt;
+ frdStand();frDoks();$('#frdlg').style.display='flex';if(frNeu)setTimeout(()=>$('#fr_titel').focus(),30)}
+function frdStand(){const o=FR;if(!o)return;const r=FR_ORDNER(o.art);
+ $('#frOrd').textContent=ablageMoeglich()?'Dokumente kommen nach OneDrive: '+(fBasis().split('/').pop()||'')+(r?' › '+r.replace(/\//g,' › '):''):'';
+ $('#frHist').innerHTML=(o.erl||[]).length?'Erledigt: '+o.erl.map(x=>de(x.d)+' (am '+de(x.am)+')').join(', '):''}
+function frDoks(){const o=FR,l=o.dok||[];
+ $('#frDoks').innerHTML=l.length?l.map((d,i)=>`<div class="frdok"><span data-frdok="${i}"></span><span>${esc(d.name||'')}</span>${anhTag(d)}<button type="button" class="btn s d" data-frdel="${i}">Entfernen</button></div>`).join(''):'<span class="aubel leer">Noch kein Dokument. Lade z. B. die Police, den Vertrag oder das Zertifikat als PDF oder Foto hoch.</span>';
+ l.forEach((d,i)=>anhZeigen($(`[data-frdok="${i}"]`),d,true))}
+$('#frdlg').addEventListener('input',e=>{const el=e.target;if(!FR||!el.dataset.fr)return;FR[el.dataset.fr]=el.value;if(el.dataset.fr==='art'||el.dataset.fr==='datum'){frdStand();$('#frErl').hidden=frNeu||!FR.datum}});
+$('#frDokC').onclick=()=>dateiWaehlen(true,x=>{if(!FR)return;FR.dok=[...(FR.dok||[]),{...x,d:today()}];frDoks()});
+$('#frDokP').onclick=()=>dateiWaehlen(false,x=>{if(!FR)return;FR.dok=[...(FR.dok||[]),{...x,d:today()}];frDoks()});
+$('#frDoks').addEventListener('click',e=>{const b=e.target.closest('[data-frdel]');if(!b||!FR)return;const d=FR.dok[+b.dataset.frdel];if(!d)return;
+ if(d.od)FR.weg=[...(FR.weg||[]),d.od];if(!(frAlt&&(frAlt.dok||[]).some(x=>x.f===d.f)))FS.del(d.f).catch(()=>{});FR.dok=FR.dok.filter(x=>x!==d);frDoks()});
+function frVerwerfen(){const keep=new Set(frAlt?(frAlt.dok||[]).map(x=>x.f):[]);if(FR)for(const d of FR.dok||[])if(!keep.has(d.f))FS.del(d.f).catch(()=>{})}
+$('#frCancel').onclick=()=>{frVerwerfen();FR=null;$('#frdlg').style.display='none'};
+$('#frSave').onclick=()=>{const o=FR;if(!o)return;o.titel=(o.titel||'').trim();if(!o.titel)return toast('Bitte einen Titel eintragen, z. B. „Betriebshaftpflicht“.');
+ o.wdh=+o.wdh||0;o.vorlauf=Math.max(1,Math.min(180,+o.vorlauf||30));if(o.datum&&o.erledigt&&frAlt&&o.datum!==frAlt.datum)delete o.erledigt;
+ const keep=new Set((o.dok||[]).map(x=>x.f));if(frAlt)for(const d of frAlt.dok||[])if(!keep.has(d.f))FS.del(d.f).catch(()=>{});
+ o.ts=Date.now();put('fristen',o,0);toast('Gespeichert.');FR=null;$('#frdlg').style.display='none';refresh();syncSoon(1500)};
+$('#frErl').onclick=()=>{const o=FR;if(!o)return;$('#frSave').click();setTimeout(()=>frErledigt(o.id),50)};
+$('#frDel').onclick=()=>{const o=FR;if(!o)return;ask('Löschen','„'+o.titel+'“ wird auf allen Geräten gelöscht.'+((o.dok||[]).some(d=>d.od)?' Die Dokumente in OneDrive bleiben erhalten.':''),[['Abbrechen'],['Löschen',()=>{
+ for(const d of [...(o.dok||[]),...((frAlt&&frAlt.dok)||[])])FS.del(d.f).catch(()=>{});const k=D.fristen.get(o.id);if(k&&k.kal&&k.kal.id)S.kw=[...(S.kw||[]),k.kal.id];
+ remove('fristen',o.id);FR=null;$('#frdlg').style.display='none';refresh();syncSoon(1500)},1]])};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-frneu]');if(!b)return;e.preventDefault();if(view!=='fristen')go('fristen');frDialog(null,b.dataset.frneu?{art:b.dataset.frneu}:null)});
+
+/* ---- Outlook-Kalender ---- */
+// Nur auf Wunsch: braucht die zusätzliche Freigabe „Kalender“ bei Microsoft 365. Je Frist ein ganztägiger Termin am
+// Fälligkeitstag mit Erinnerung vorher. Die Termin-Kennung steht in der Frist (Feld kal) bzw. im Gerät.
+// Termine gelöschter Fristen: S.kw (bleibt über einen Neustart erhalten)
+const kalOk=()=>!!(CFG.kal&&cloudTransport()&&(DS&&DS.drive?PCMS&&PCMS.calOk:IS_WEB&&/Calendars\.ReadWrite/i.test(WEB.cfg().sc||'')));
+const kalFrei=()=>DS&&DS.drive?!!(PCMS&&PCMS.calOk):IS_WEB&&/Calendars\.ReadWrite/i.test(WEB.cfg().sc||'');
+function kalEvent(x){const t=addDays(x.datum,1),v=Math.min(14,Math.max(1,x.vorlauf));
+ return{subject:'Frist: '+x.titel,body:{contentType:'text',content:'Fällig am '+de(x.datum)+' ('+x.art+'). Eingetragen von Siebenmorgen Büro – erledigen und abhaken im Programm unter Firmenintern.'},
+  start:{dateTime:x.datum+'T00:00:00',timeZone:'W. Europe Standard Time'},end:{dateTime:t+'T00:00:00',timeZone:'W. Europe Standard Time'},isAllDay:true,showAs:'free',
+  isReminderOn:true,reminderMinutesBeforeStart:v*1440,categories:['Siebenmorgen Büro']}}
+async function kalRun(){if(!kalOk())return false;let ch=false;
+ while((S.kw||[]).length){const id=S.kw[0];const r=await gr('DELETE','/me/events/'+encodeURIComponent(id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);S.kw=S.kw.slice(1);ch=true}
+ const soll=new Map(fristenAlle().map(x=>[x.key,x]));
+ for(const col of['inventar','fristen'])for(const o0 of[...D[col].values()]){const key=col+'/'+o0.id,x=soll.get(key),k=o0.kal;
+  if(!x&&!(k&&k.id))continue;
+  if(!x){const r=await gr('DELETE','/me/events/'+encodeURIComponent(k.id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);const o=D[col].get(o0.id);if(o){delete o.kal;await put(col,o,0);ch=true}continue}
+  if(k&&k.id&&k.d===x.datum&&k.t===x.titel&&k.v===x.vorlauf)continue;
+  let r=null,ev=kalEvent(x);
+  if(k&&k.id){r=await gr('PATCH','/me/events/'+encodeURIComponent(k.id),ev);if(r.s===404)r=null;else if(r.s!==200)throw grErr(r)}
+  if(!r){r=await gr('POST','/me/events',{...ev,transactionId:('smb-'+key+'-'+x.datum).replace(/[^A-Za-z0-9-]/g,'-').slice(0,100)});if(r.s!==201&&r.s!==200)throw grErr(r)}
+  const j=r.j(),o=D[col].get(o0.id);if(!o)continue;o.kal={id:j.id||(k&&k.id),d:x.datum,t:x.titel,v:x.vorlauf};await put(col,o,0);ch=true}
+ return ch}
+function kalZeigen(){const el=$('#kalSt');if(!el)return;const frei=kalFrei();
+ el.innerHTML=!ablageMoeglich()?'In dieser Ansicht nicht verfügbar.':!cloudTransport()?'Erst mit Microsoft 365 anmelden (Einstellungen).'
+  :CFG.kal&&frei?'Eingeschaltet ✓ – fällige Fristen stehen als ganztägige Termine in deinem Outlook-Kalender, mit Erinnerung vorher.'
+  :CFG.kal?'Eingeschaltet, aber Microsoft 365 hat den Kalender noch nicht freigegeben. Bitte einmal neu anmelden und die Kalender-Freigabe bestätigen.'
+  :'Aus. Wenn du es einschaltest, fragt Microsoft einmal nach der Freigabe für deinen Kalender.';
+ $('#kalAn').hidden=!cloudTransport()||(CFG.kal&&frei);$('#kalAn').textContent=CFG.kal&&!frei?'Kalender freigeben':'Outlook-Kalender einschalten';$('#kalAus').hidden=!CFG.kal}
+$('#kalAn').onclick=async()=>{CFG.kal=true;saveCfg(0);await flushAll().catch(()=>{});
+ if(kalFrei()){kalZeigen();toast('Kalender eingeschaltet – die Termine werden beim nächsten Abgleich eingetragen.');syncSoon(500);return}
+ if(IS_WEB){WEB.save({...WEB.cfg(),cal:true});webLogin(false);return}
+ if(DS&&DS.msLogin){const st=await DS.msStatus().catch(()=>({}));const r=await DS.msLogin({clientId:st.clientId,tenantId:st.tenantId,cal:true});
+  if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung – bitte die Kalender-Freigabe bestätigen.');
+  let n=0;const t=setInterval(async()=>{const s=await DS.msStatus().catch(()=>null);if((s&&s.calOk)||++n>90){clearInterval(t);if(s&&s.calOk){PCMS=s;kalZeigen();toast('Kalender freigegeben.');syncSoon(500)}}},2000)}};
+$('#kalAus').onclick=()=>ask('Outlook-Kalender ausschalten','Das Programm trägt keine neuen Termine mehr ein. Bereits eingetragene Termine bleiben in deinem Kalender.',[['Abbrechen'],['Ausschalten',()=>{CFG.kal=false;saveCfg(0);kalZeigen()},1]]);
+
+/* ================= Fahrtenbuch ================= */
+const FT_ART={b:'betrieblich',p:'privat',w:'Wohnung – Betrieb'};
+const FT_LBL={fz:'Fahrzeug',datum:'Datum',kmStart:'km Beginn',kmEnde:'km Ende',art:'Art',von:'Start',ziel:'Ziel',kundeId:'Kunde',zweck:'Zweck',notiz:'Notiz'};
+let FB={fz:'',y:today().slice(0,4)};
+const fahrzeuge=()=>[...D.inventar.values()].filter(o=>o.kat==='FZ').sort((a,b)=>String(a.nr).localeCompare(String(b.nr),'de',{numeric:true}));
+const ftKm=f=>Math.max(0,(+f.kmEnde||0)-(+f.kmStart||0));
+const ftFest=f=>!!f.fest||(f.erst&&Date.now()-f.erst>7*864e5);   // nach 7 Tagen festgeschrieben
+function ftListe(fz,y){return[...D.fahrten.values()].filter(f=>f.fz===fz&&String(f.datum||'').startsWith(y)).sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||(+a.kmStart||0)-(+b.kmStart||0))}
+function renderFt(){const fzs=fahrzeuge();
+ if(!fzs.some(x=>x.id===FB.fz))FB.fz=(fzs.find(x=>x.status!=='ausgemustert')||fzs[0]||{}).id||'';
+ $('#ftFz').innerHTML=fzs.map(x=>`<option value="${esc(x.id)}"${x.id===FB.fz?' selected':''}>${esc((x.fz&&x.fz.kennz||x.nr)+' · '+(x.bez||''))}</option>`).join('');
+ const ys=new Set([today().slice(0,4)]);for(const f of D.fahrten.values())if(f.fz===FB.fz&&f.datum)ys.add(f.datum.slice(0,4));
+ $('#ftY').innerHTML=[...ys].sort().reverse().map(y=>`<option${y===FB.y?' selected':''}>${y}</option>`).join('');
+ $('#ftNoFz').hidden=!!fzs.length;$('#ftMain').hidden=!fzs.length;if(!fzs.length)return;
+ const l=ftListe(FB.fz,FB.y),ok=l.filter(f=>!f.storno),km=a=>ok.filter(f=>!a||f.art===a).reduce((s,f)=>s+ftKm(f),0);
+ const kg=km(),kb=km('b');
+ $('#ftKpis').innerHTML=[['Kilometer '+FB.y,kg.toLocaleString('de-DE')+' km',ok.length+' Fahrt'+(ok.length===1?'':'en')],['betrieblich',kb.toLocaleString('de-DE')+' km',kg?dez(Math.round(kb/kg*1000)/10)+' %':'–'],['privat',km('p').toLocaleString('de-DE')+' km',''],['Wohnung – Betrieb',km('w').toLocaleString('de-DE')+' km','']]
+  .map(([a,b,c])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+ // km-Stände lückenlos?
+ const luecken=[];for(let i=1;i<ok.length;i++)if(+ok[i].kmStart!==+ok[i-1].kmEnde)luecken.push(ok[i]);
+ $('#ftWarn').hidden=!luecken.length;$('#ftWarn').textContent=luecken.length?luecken.length+(luecken.length>1?' Stellen, an denen':' Stelle, an der')+' der Kilometerstand nicht an die vorige Fahrt anschließt ('+luecken.map(f=>de(f.datum)).slice(0,5).join(', ')+'). Das Finanzamt erwartet lückenlose Kilometerstände – fehlende Fahrten bitte nachtragen.':'';
+ $('#ftList').innerHTML=l.length?`<table class="stack"><thead><tr><th>Datum</th><th class="r">km-Stand</th><th class="r">km</th><th>Art</th><th>Ziel / Kunde</th><th>Zweck</th><th></th></tr></thead><tbody>${[...l].reverse().map(f=>{const k=f.kundeId&&D.kunden.get(f.kundeId);
+  return`<tr class="click${f.storno?' storno':''}" data-ft="${esc(f.id)}"><td>${de(f.datum)}</td><td class="r">${esc(f.kmStart)} – ${esc(f.kmEnde)}</td><td class="r"><b>${ftKm(f)}</b></td><td>${esc(FT_ART[f.art]||'')}</td><td>${esc(f.ziel||'')}${k?'<br><span style="font-size:13px">'+esc(k.knr+' '+kName(k))+'</span>':''}</td><td>${esc(f.zweck||'')}</td><td>${f.storno?'<span class="tag storniert">storniert</span>':(f.hist||[]).length?'<span class="tag" title="nachträglich geändert">geändert</span>':ftFest(f)?'<span title="festgeschrieben">🔒</span>':''}</td></tr>`}).join('')}</tbody></table>`
+  :'<div class="empty">Noch keine Fahrten in diesem Jahr. Trage jede Fahrt am besten gleich nach der Fahrt ein.</div>'}
+$('#ftFz').onchange=e=>{FB.fz=e.target.value;renderFt()};$('#ftY').onchange=e=>{FB.y=e.target.value;renderFt()};
+$('#ftList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ft]');if(tr)ftDialog(tr.dataset.ft)});
+let FT=null,ftAlt=null;
+function ftDialog(id){const f=id&&D.fahrten.get(id),fzs=fahrzeuge().filter(x=>x.status!=='ausgemustert'||(f&&x.id===f.fz));
+ if(!fzs.length){go('fahrten');return toast('Bitte zuerst unter Inventar ein Fahrzeug anlegen (Kategorie „Fahrzeuge und Anhänger“).')}
+ const fz=f?f.fz:(fzs.some(x=>x.id===FB.fz)?FB.fz:fzs[0].id);
+ const letzte=[...D.fahrten.values()].filter(x=>x.fz===fz&&!x.storno).sort((a,b)=>(+b.kmEnde||0)-(+a.kmEnde||0))[0],g=D.inventar.get(fz);
+ FT=f?clone(f):{id:uid(),fz,datum:today(),kmStart:String(letzte?letzte.kmEnde:((g&&g.fz&&g.fz.km)||'')),kmEnde:'',art:'b',von:'',ziel:'',kundeId:'',zweck:'',notiz:'',ts:Date.now()};ftAlt=f?clone(f):null;
+ $('#ft_fz').innerHTML=fzs.map(x=>`<option value="${esc(x.id)}">${esc((x.fz&&x.fz.kennz||x.nr)+' · '+(x.bez||''))}</option>`).join('');
+ $('#ft_kunde').innerHTML='<option value="">– kein Kunde –</option>'+[...D.kunden.values()].sort((a,b)=>kName(a).localeCompare(kName(b),'de')).map(k=>`<option value="${esc(k.id)}">${esc(k.knr+' '+kName(k))}</option>`).join('');
+ $$('#ftdlg [data-ft]').forEach(el=>el.value=FT[el.dataset.ft]??'');
+ $('#ftT').textContent=f?'Fahrt vom '+de(f.datum):'Fahrt eintragen';$('#ftStorno').hidden=!f||!!f.storno;
+ const fest=f&&ftFest(f);$('#ftGrundBox').hidden=!fest;$('#ft_grund').value='';
+ $('#ftHist').innerHTML=f&&(f.hist||[]).length?'<b>Änderungen:</b><br>'+f.hist.map(h=>esc(new Date(h.t).toLocaleString('de-DE'))+': '+esc(Object.entries(h.alt||{}).map(([k,v])=>(FT_LBL[k]||k)+' war „'+(k==='art'?FT_ART[v]||v:k==='fz'?((D.inventar.get(v)||{}).nr||v):k==='kundeId'?((D.kunden.get(v)||{}).knr||v||'–'):v)+'“').join(', '))+(h.grund?' – Grund: '+esc(h.grund):'')).join('<br>'):'';
+ $('#ftStornoInfo').textContent=f&&f.storno?'Storniert am '+de(f.storno.d)+': '+f.storno.grund:'';
+ $('#ftSave').hidden=!!(f&&f.storno);ftSeg();ftStand();$('#ftdlg').style.display='flex';if(!f)setTimeout(()=>$('#ft_kmEnde').focus(),30)}
+function ftSeg(){$$('#segFt button').forEach(b=>b.classList.toggle('on',b.dataset.a===FT.art));$('#ftZielBox').hidden=FT.art==='p';$('#ftZweckBox').hidden=FT.art!=='b'}
+function ftStand(){const k=ftKm(FT),s=+FT.kmStart,e=+FT.kmEnde;$('#ftKm').textContent=FT.kmEnde===''?'':e<s?'Der Kilometerstand am Ende ist kleiner als am Anfang.':k+' km'}
+$('#segFt').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!FT)return;FT.art=b.dataset.a;ftSeg()};
+$('#ftdlg').addEventListener('input',e=>{const el=e.target;if(!FT||!el.dataset.ft)return;FT[el.dataset.ft]=el.value;
+ if(el.dataset.ft==='kundeId'){const k=D.kunden.get(el.value);if(k){FT.ziel=[k.strasse,k.plzort].filter(Boolean).join(', ');$('#ft_ziel').value=FT.ziel;if(!FT.zweck){FT.zweck='Kundentermin '+kName(k);$('#ft_zweck').value=FT.zweck}}}
+ if(el.dataset.ft==='fz'&&!ftAlt){const l=[...D.fahrten.values()].filter(x=>x.fz===el.value&&!x.storno).sort((a,b)=>(+b.kmEnde||0)-(+a.kmEnde||0))[0];if(l){FT.kmStart=String(l.kmEnde);$('#ft_kmStart').value=FT.kmStart}}
+ ftStand()});
+const FT_FELDER=['fz','datum','kmStart','kmEnde','art','von','ziel','kundeId','zweck','notiz'];
+$('#ftCancel').onclick=()=>{FT=null;$('#ftdlg').style.display='none'};
+$('#ftSave').onclick=()=>{const f=FT;if(!f)return;
+ if(!f.datum)return toast('Bitte das Datum eintragen.');if(!/^\d+$/.test(String(f.kmStart).trim())||!/^\d+$/.test(String(f.kmEnde).trim()))return toast('Bitte die Kilometerstände am Anfang und am Ende als ganze Zahl eintragen.');
+ f.kmStart=String(+f.kmStart);f.kmEnde=String(+f.kmEnde);if(+f.kmEnde<+f.kmStart)return toast('Der Kilometerstand am Ende ist kleiner als am Anfang.');
+ if(f.art==='b'&&(!String(f.ziel||'').trim()||!String(f.zweck||'').trim()))return toast('Für betriebliche Fahrten verlangt das Finanzamt Ziel und Zweck (z. B. Kunde, Baustelle).');
+ if(f.art==='p'){f.zweck='';}
+ if(ftAlt){const alt={};for(const k of FT_FELDER)if(String(ftAlt[k]??'')!==String(f[k]??''))alt[k]=ftAlt[k]??'';
+  if(!Object.keys(alt).length){FT=null;$('#ftdlg').style.display='none';return}
+  const grund=$('#ft_grund').value.trim();if(ftFest(ftAlt)&&!grund)return toast('Diese Fahrt ist festgeschrieben. Bitte den Grund für die Änderung eintragen.');
+  f.hist=[...(ftAlt.hist||[]),{t:Date.now(),alt,...(grund?{grund}:{})}]}
+ else f.erst=Date.now();
+ f.ts=Date.now();put('fahrten',f,0);
+ const g=D.inventar.get(f.fz);if(g&&+f.kmEnde>+((g.fz||{}).km||0)){g.fz={...(g.fz||{}),km:f.kmEnde,kmDatum:f.datum};g.ts=Date.now();put('inventar',g,0)}
+ FB.fz=f.fz;FB.y=f.datum.slice(0,4);toast('Fahrt gespeichert ('+ftKm(f)+' km).');FT=null;$('#ftdlg').style.display='none';refresh();syncSoon(1500)};
+$('#ftStorno').onclick=()=>{const f=ftAlt;if(!f)return;ask('Fahrt stornieren','Fahrten werden nicht gelöscht, sondern mit Grund storniert – so bleibt das Fahrtenbuch für das Finanzamt nachvollziehbar.',[['Abbrechen'],['Stornieren',()=>{
+  const g=$('#stGrund').value.trim();if(!g)return toast('Bitte einen Grund angeben.');const x=D.fahrten.get(f.id);if(!x)return;x.storno={d:today(),t:Date.now(),grund:g};x.ts=Date.now();put('fahrten',x,0);FT=null;$('#ftdlg').style.display='none';refresh();syncSoon(1500)},1]],
+ `<label for="stGrund">Grund</label><input id="stGrund" placeholder="z. B. doppelt eingetragen" style="margin-bottom:16px">`)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ftneu]');if(!b)return;e.preventDefault();if(view!=='fahrten')go('fahrten');ftDialog(null)});
+// Ausgabe als PDF (für das Finanzamt) und CSV
+$('#ftPdf').onclick=()=>{try{const g=D.inventar.get(FB.fz);if(!g)return;const l=ftListe(FB.fz,FB.y),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Fahrtenbuch '+FB.y+' – '+(g.fz&&g.fz.kennz||'')+' '+(g.bez||'')+' ('+g.nr+')',14,16);
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text((CFG.firma||'')+' · erstellt am '+de(today())+' · Siebenmorgen Büro (Änderungen werden protokolliert)',14,22);
+ doc.autoTable({startY:27,styles:{fontSize:8,cellPadding:1.5},headStyles:{fillColor:[0,109,184]},head:[['Datum','km Beginn','km Ende','km','Art','Ziel / Kunde','Zweck','Bemerkung']],
+  body:l.map(f=>{const k=f.kundeId&&D.kunden.get(f.kundeId);return[de(f.datum),f.kmStart,f.kmEnde,f.storno?'0':String(ftKm(f)),FT_ART[f.art]||'',[f.ziel,k&&(k.knr+' '+kName(k))].filter(Boolean).join(' · '),f.zweck||'',[f.storno&&'STORNIERT: '+f.storno.grund,(f.hist||[]).length&&'geändert: '+f.hist.map(h=>new Date(h.t).toLocaleDateString('de-DE')+(h.grund?' ('+h.grund+')':'')).join('; '),f.notiz].filter(Boolean).join(' · ')]})});
+ const ok=l.filter(f=>!f.storno),km=a=>ok.filter(f=>!a||f.art===a).reduce((s,f)=>s+ftKm(f),0);let y=doc.lastAutoTable.finalY+8;
+ doc.setFontSize(10);doc.text('Summe: '+km()+' km · betrieblich '+km('b')+' km · privat '+km('p')+' km · Wohnung – Betrieb '+km('w')+' km',14,y);
+ saveFile('Fahrtenbuch_'+FB.y+'_'+ascii(g.fz&&g.fz.kennz||g.nr)+'.pdf',doc.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}};
+$('#ftCsv').onclick=()=>{const g=D.inventar.get(FB.fz);if(!g)return;csvOut('Fahrtenbuch_'+FB.y+'_'+ascii(g.fz&&g.fz.kennz||g.nr)+'.csv',[['Datum','km Beginn','km Ende','km','Art','Ziel','Kunde','Zweck','Notiz','Storniert','Änderungen']].concat(ftListe(FB.fz,FB.y).map(f=>{const k=f.kundeId&&D.kunden.get(f.kundeId);
+ return[de(f.datum),f.kmStart,f.kmEnde,f.storno?0:ftKm(f),FT_ART[f.art]||'',f.ziel||'',k?k.knr+' '+kName(k):'',f.zweck||'',f.notiz||'',f.storno?de(f.storno.d)+' '+f.storno.grund:'',(f.hist||[]).map(h=>new Date(h.t).toLocaleString('de-DE')+(h.grund?' ('+h.grund+')':'')).join('; ')]})))};
 
 const startHot=d=>{restore=d||null};
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}

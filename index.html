@@ -647,17 +647,30 @@ let L={},S={},gesperrt=false;
 const DS=window.desktopStore||null;
 // Browser (iPhone, Tablet): IndexedDB – bleibt dauerhaft und fasst später auch Fotos. Bis Version 1.1: localStorage.
 const IDB={db:null,
- open(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('siebenmorgen-buero',1)}catch(e){return rej(e)}
+ // Safari (iPhone) antwortet beim Öffnen manchmal gar nicht – darum mit Zeitgrenze und neuen Versuchen.
+ open1(ms){return new Promise((res,rej)=>{let r,fertig=false;const t=setTimeout(()=>{fertig=true;rej({hang:true,message:'Gerätespeicher antwortet nicht'})},ms);
+  try{r=indexedDB.open('siebenmorgen-buero',1)}catch(e){clearTimeout(t);return rej(e)}
   r.onupgradeneeded=()=>{for(const n of ['kv','dateien'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};
-  r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>this.db.close();res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Speicher blockiert'))})},
+  r.onsuccess=()=>{clearTimeout(t);if(fertig){try{r.result.close()}catch(e){}return}fertig=true;this.db=r.result;this.db.onversionchange=()=>this.db.close();res()};
+  r.onerror=()=>{clearTimeout(t);fertig=true;rej(r.error)};r.onblocked=()=>{clearTimeout(t);fertig=true;rej(new Error('Speicher blockiert'))}})},
+ async open(){for(let i=0;;i++){
+  if(i&&indexedDB.databases)await Promise.race([indexedDB.databases().catch(()=>{}),warte(1500)]);   // weckt den Speicher in Safari auf
+  try{return await this.open1(i<2?4000:8000)}catch(e){if(!(e&&e.hang)||i>=3)throw e;startInfo('Gerätespeicher antwortet noch nicht – neuer Versuch ('+(i+2)+'/4) …')}}},
+ mit(p,ms){return Promise.race([p,warte(ms).then(()=>{throw{hang:true,message:'Gerätespeicher antwortet nicht'}})])},
  get(k){return new Promise((res,rej)=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  put(o){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite'),s=t.objectStore('kv');for(const k in o)s.put(o[k],k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new Error('Speichern abgebrochen'))})}};
+const warte=ms=>new Promise(r=>setTimeout(r,ms));
+function startInfo(t){const w=$('#connWarn');if(w&&mode==='laden'){w.hidden=false;w.textContent=t}}
+function startFehler(e){const w=$('#connWarn');if(!w)return;w.hidden=false;
+ w.innerHTML=(e&&e.hang?'Der Speicher auf diesem Gerät antwortet nicht. Das ist ein bekannter Fehler von Safari. Bitte die App ganz schließen (vom unteren Rand nach oben wischen, die App nach oben wegschieben) und neu öffnen. Hilft das nicht, das iPhone einmal neu starten. Deine Daten bleiben erhalten.'
+  :'Die Daten auf diesem Gerät konnten nicht geladen werden: '+esc((e&&(e.message||e.error))||String(e)))+' <button class="btn s p" type="button" id="startNeu">Neu laden</button>';
+ $('#startNeu').onclick=()=>location.reload()}
 async function loadLocal(){
  if(DS){try{L=JSON.parse(DS.load()||'{}')}catch(e){L={}}try{S=JSON.parse((DS.stateLoad&&await DS.stateLoad())||'{}')}catch(e){S={}}return}
- if(IS_WEB&&window.indexedDB)try{await IDB.open();const l=await IDB.get('L');
-  if(l){L=l;S=(await IDB.get('S'))||{};return}
+ if(IS_WEB&&window.indexedDB)try{startInfo('Öffne den Speicher auf diesem Gerät …');await IDB.open();const l=await IDB.mit(IDB.get('L'),15000);
+  if(l){L=l;S=(await IDB.mit(IDB.get('S'),15000))||{};return}
   try{L=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){L={}}S={};await IDB.put({L,S});return}   // einmalig aus dem bisherigen Speicher übernehmen
- catch(e){console.warn('IndexedDB nicht nutzbar',e);IDB.db=null}
+ catch(e){if(e&&e.hang)throw e;console.warn('IndexedDB nicht nutzbar',e);IDB.db=null}   // hängt: nicht auf den alten Speicher ausweichen (Daten liegen in IndexedDB)
  try{L=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){L={}}try{S=JSON.parse(localStorage.getItem(LKEY+'-abgleich')||'{}')}catch(e){S={}}}
 let lsT,saveP=Promise.resolve();
 function saveLocal(){clearTimeout(lsT);lsT=setTimeout(saveNow,150)}
@@ -697,7 +710,7 @@ function applyDocs(col,docs){
 async function connect(){
  let to=setTimeout(()=>{if(mode==='laden')$('#connWarn').textContent='Der Datenspeicher antwortet noch nicht. Bitte einen Moment warten – oder die Seite später neu öffnen.'},10000);
  let h=null;if(!DS)try{h=await window.claude?.use?.('db')}catch(e){h=null}
- if(!h){clearTimeout(to);startLocal().catch(e=>{console.error(e);toast('Die Daten auf diesem Gerät konnten nicht geladen werden: '+((e&&e.message)||e))});return}
+ if(!h){clearTimeout(to);startLocal().catch(e=>{console.error(e);startFehler(e)});return}
  db=h;mode='db';
  const done=()=>{if(loaded.size>=COLS.length+2){clearTimeout(to);$('#connWarn').hidden=true;firstLoad()}};
  const fail=e=>{clearTimeout(to);const w=$('#connWarn');w.hidden=false;w.textContent='Verbindung zum Datenspeicher unterbrochen ('+(e&&e.code||'Fehler')+'). Bitte die Seite neu laden. Nichts wird lokal gelöscht.'};
@@ -707,7 +720,7 @@ async function connect(){
 }
 // Nur ein Fenster je Gerät arbeitet mit den Daten – sonst überschreiben sich zwei offene Tabs gegenseitig.
 function webLock(steal){if(!navigator.locks||!navigator.locks.request)return Promise.resolve(true);
- return new Promise(res=>{let ok=false;
+ return new Promise(res=>{let ok=false;setTimeout(()=>{if(!ok){console.warn('Web Lock antwortet nicht');res(true)}},3000);
   navigator.locks.request('siebenmorgen-buero',steal?{steal:true}:{ifAvailable:true},lk=>{if(!lk)return res(false);ok=true;res(true);return new Promise(()=>{})})
    .catch(()=>{if(ok){gesperrt=true;lockMsg(true)}else res(true)})})}
 function lockMsg(weg){let o=$('#lockOv');if(!o){o=document.createElement('div');o.id='lockOv';o.className='dlg';o.style.cssText='display:flex;z-index:60';document.body.appendChild(o)}
@@ -742,7 +755,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.4";
+const APP_VER="v1.4.1";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];

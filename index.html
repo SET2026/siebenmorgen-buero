@@ -229,6 +229,14 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 @media(max-width:760px){.mr{grid-template-columns:minmax(0,1fr)}.mr .cols{grid-auto-flow:row}}
 @media(max-width:640px){.fgrid,.photos,.sigs{grid-template-columns:minmax(0,1fr)!important}.fdg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){body.v-formular #toast{bottom:calc(130px + env(safe-area-inset-bottom))}}
+.aubel{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:320px;margin-bottom:8px;background:var(--field)}
+.aubel img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff}
+.aubel.leer{padding:12px;font-size:14px;max-width:none}
+.aubtn{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.awl{list-style:none;margin:0;padding:0}.awl li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}.awl li.alarm b{color:var(--red)}
+.warn{color:var(--red)}
+details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px;font-weight:600}
+#v-auswertung .tools select,#v-ausgaben .sec select{width:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -260,14 +268,16 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
       </ul>
     </article>
     <article class="tile t-buch">
-      <a class="th" href="#uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><div><h2>Buchhaltung</h2><span>Angebote, Rechnungen, Kunden</span></div></a>
+      <a class="th" href="#uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><div><h2>Buchhaltung</h2><span>Angebote, Rechnungen, Ausgaben, Steuerberater</span></div></a>
       <ul>
         <li><a href="#uebersicht"><span>Übersicht und offene Posten</span><b class="n" id="cDash" hidden></b></a></li>
         <li><a href="#angebote"><span>Angebote</span><b class="n" id="cAN" hidden></b></a></li>
         <li><a href="#rechnungen"><span>Rechnungen</span><b class="n" id="cRE" hidden></b></a></li>
         <li><a href="#kunden"><span>Kunden</span><b class="n" id="cK" hidden></b></a></li>
-        <li class="soon">Auswertung<small>folgt</small></li>
-        <li class="soon">Export für Steuerberater<small>folgt</small></li>
+        <li><a href="#ausgaben"><span>Ausgaben und Belege</span><b class="n" id="cAus" hidden></b></a></li>
+        <li><a href="#ausgaben" data-aneu="foto"><span>Beleg fotografieren</span></a></li>
+        <li><a href="#auswertung"><span>Auswertung</span></a></li>
+        <li><a href="#auswertung" data-scroll="cardExport"><span>Export für Steuerberater</span></a></li>
       </ul>
     </article>
     <article class="tile t-vorort">
@@ -334,6 +344,26 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
     <div class="sec"><div class="filt" id="rF"></div><input id="rQ" placeholder="Suchen: Nummer, Kunde, Betreff" style="width:auto;flex:1 1 220px;max-width:340px"></div>
     <div id="rList"></div>
   </div>
+</section>
+
+<section class="view" id="v-ausgaben">
+  <div class="page-h"><h1>Ausgaben</h1><div class="tools"><button class="btn" data-aneu="neu">+ Ausgabe von Hand</button><button class="btn p" data-aneu="foto">Beleg fotografieren</button></div></div>
+  <div class="note" id="auInfo" hidden style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px"></div>
+  <div class="card">
+    <div class="sec"><div class="filt" id="auF"></div><select id="auY" aria-label="Jahr"></select><input id="auQ" placeholder="Suchen: Lieferant, Beschreibung, Betrag" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="auList"></div>
+  </div>
+</section>
+
+<section class="view" id="v-auswertung">
+  <div class="page-h"><h1 id="awTitle">Auswertung</h1><div class="tools"><select id="awY" aria-label="Jahr"></select><select id="awZ" aria-label="Zeitraum"></select></div></div>
+  <div class="kpis" id="awKpis"></div>
+  <div class="card"><div class="sec"><h2>Nach Monaten</h2><span class="status">gezählt nach Zahlungsdatum (Ist-Versteuerung)</span></div><div id="awMon"></div></div>
+  <div class="card"><div class="sec"><h2>Ausgaben nach Kategorien</h2></div><div id="awKat"></div></div>
+  <div class="card"><div class="sec"><h2>Offen und Hinweise</h2></div><div id="awOff"></div></div>
+  <div class="card" id="cardExport"><div class="sec"><h2>Export für den Steuerberater</h2></div>
+    <div class="dlgx"><p id="exNote" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="exZip">ZIP-Datei für den Steuerberater erstellen</button><button class="btn" id="exDatev">Nur DATEV-Datei (CSV)</button></div></div>
+    <div class="note" id="exOd">Die ZIP-Datei wird heruntergeladen und zusätzlich in OneDrive im Ordner „Steuerberater“ des Jahres abgelegt. Exportierte Ausgaben werden markiert und lassen sich danach nicht mehr löschen.</div></div>
 </section>
 
 <!-- Beleg-Editor -->
@@ -456,6 +486,16 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
       <div><label for="s_vName">Bearbeiter in den Formularen</label><input id="s_vName" data-s="vName" autocomplete="off" placeholder="leer = Inhaber"></div>
     </div>
     <div class="note" id="kordnerNote">Fotos und PDFs der Formulare legt das Programm in diesem Ordner ab: je Kunde ein Ordner (z. B. „K10001_Name“, ein vorhandener wird an der Kundennummer erkannt), darin je Termin ein Ordner „Datum_Anlass“ und für die Fotos der Unterordner „Fotos“.</div></div>
+  <div class="card" id="cardBuch"><div class="sec"><h2>Buchhaltung und Steuerberater</h2></div>
+    <div class="in">
+      <div class="w" id="bordnerBox"><label for="s_bordner">Ordner in OneDrive für die Buchhaltung</label><input id="s_bordner" data-s="bordner" autocomplete="off"></div>
+      <div><label for="s_skr">Kontenrahmen des Steuerberaters</label><select id="s_skr" data-s="skr"><option value="03">SKR 03</option><option value="04">SKR 04</option></select></div>
+      <div><label for="s_vst">Versteuerung</label><input id="s_vst" value="Ist-Versteuerung (nach Zahlungseingang)" disabled></div>
+      <div><label for="s_datevB">DATEV-Beraternummer</label><input id="s_datevB" data-s="datevB" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="s_datevM">DATEV-Mandantennummer</label><input id="s_datevM" data-s="datevM" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <div class="note" id="bordnerNote">Belege legt das Programm in diesem Ordner ab, je Jahr unter „Eingang“ (Eigenbelege unter „Eigenbelege“), Exporte für den Steuerberater unter „Steuerberater“. Berater- und Mandantennummer bekommst du von deinem Steuerberater.</div>
+    <details class="kto"><summary>Konten anpassen</summary><div class="note" style="border-top:0">Die Konten sind übliche Vorschläge für den gewählten Kontenrahmen. Stimme sie einmal mit deinem Steuerberater ab. Leer lassen = Vorschlag.</div><div class="in" id="ktoList"></div></details></div>
   <div class="card" id="mailCard" hidden><div class="sec"><h2>E-Mail-Versand über Outlook</h2><span class="status" id="msState"></span></div>
     <div class="in">
       <div class="w"><label for="s_mailVia">Versand über</label><select id="s_mailVia" data-s="mailVia"><option value="graph">Microsoft 365 – neues Outlook, Outlook im Web (empfohlen)</option><option value="classic">Klassisches Outlook auf diesem PC</option></select></div>
@@ -510,6 +550,27 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 </div></div>
 <div class="sigov" id="sigOv" role="dialog" aria-modal="true" aria-labelledby="sigTitle"><div class="sigtop"><b id="sigTitle">Unterschrift</b><span>Mit dem Finger im Feld unterschreiben</span></div><div class="sigpad"><canvas id="sigCan"></canvas><i>x</i></div><div class="sigbtns"><button type="button" class="btn" id="sigClr">Löschen</button><button type="button" class="btn" id="sigCancel">Abbrechen</button><button type="button" class="btn p" id="sigOk" disabled>Übernehmen</button></div></div>
 
+<div class="dlg wide" id="audlg"><div>
+  <div class="sec"><h2 id="auT">Ausgabe</h2><span class="status" id="auNr"></span></div>
+  <div class="in">
+    <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div>
+      <label class="chk" id="auEigenBox"><input type="checkbox" id="au_eigen" data-au="eigen"> Kein Beleg vorhanden – Eigenbeleg erstellen</label></div>
+    <div><label for="au_datum">Belegdatum</label><input type="date" id="au_datum" data-au="datum"></div>
+    <div><label for="au_brutto">Betrag brutto in €</label><input id="au_brutto" data-au="brutto" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div><label for="au_lief">Lieferant / Geschäft</label><input id="au_lief" data-au="lieferant" list="auLief" autocomplete="off"><datalist id="auLief"></datalist></div>
+    <div><label for="au_kat">Kategorie</label><select id="au_kat" data-au="kat"></select></div>
+    <div id="auSatzBox"><label for="au_satz">Umsatzsteuer auf dem Beleg</label><select id="au_satz" data-au="satz"><option value="19">19 %</option><option value="7">7 %</option><option value="0">keine</option></select></div>
+    <div><label for="au_nr">Belegnummer (optional)</label><input id="au_nr" data-au="belegnr" autocomplete="off"></div>
+    <div class="w"><label for="au_text">Beschreibung, z. B. „Kabel für Baustelle“</label><input id="au_text" data-au="text" autocomplete="off"></div>
+    <div><label for="au_zahl">Bezahlt</label><select id="au_zahl"><option value="bank">per Bank oder Karte</option><option value="kasse">bar</option><option value="privat">privat ausgelegt</option><option value="offen">noch nicht bezahlt</option></select></div>
+    <div id="auBezBox"><label for="au_bez">Bezahlt am</label><input type="date" id="au_bez" data-au="bezahltAm"></div>
+    <div class="w"><span class="status" id="auRech"></span></div>
+    <div class="w note" id="auExp" hidden>Diese Ausgabe ist schon beim Steuerberater. Wenn du sie änderst, gib ihm bitte Bescheid.</div>
+  </div>
+  <div class="foot"><button class="btn d" id="auDel">Löschen</button><span style="flex:1"></span><button class="btn" id="auCancel">Abbrechen</button><button class="btn p" id="auSave">Speichern</button></div>
+</div></div>
+<input type="file" id="auCam" accept="image/*" capture="environment" hidden><input type="file" id="auPick" accept="image/*,application/pdf" hidden><input type="file" id="auNeuCam" accept="image/*" capture="environment" hidden>
+
 <div class="dlg wide" id="kdlg"><div>
   <div class="sec"><h2 id="kdT">Kunde</h2><span class="status" id="kdNr"></span></div>
   <div class="in">
@@ -553,7 +614,7 @@ const ascii=s=>String(s||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= Vorgaben ================= */
-const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',kordner:'Siebenmorgen - Energie & Technik/02_Kunden',vName:'',klein:false,ust:'19',tage:'30',ziel:'14',
+const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen',strasse:'Waldenbucher Weg 37',plzort:'72141 Walddorfhäslach',tel:'0151 26141575',mail:'info@siebenmorgen-energie-technik.de',web:'siebenmorgen-energie-technik.de',hwk:'Eingetragen in die Handwerksrolle der HWK Reutlingen, Betriebsnr. 81200',stnr:'',ustid:'',bank:'',iban:'',bic:'',logo:'',kordner:'Siebenmorgen - Energie & Technik/02_Kunden',bordner:'Siebenmorgen - Energie & Technik/06_Buchhaltung',skr:'03',vName:'',klein:false,ust:'19',tage:'30',ziel:'14',
  anschreiben:'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an. Bei Fragen erklären wir Ihnen alles in Ruhe – rufen Sie uns einfach an.',
  schluss:'Dieses Angebot ist gültig bis {gueltig}. Abgerechnet wird nach tatsächlichem Aufwand bzw. Aufmaß zu den angebotenen Einheitspreisen. Optionale Positionen sind nicht in der Summe enthalten.',
  zahlung:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung ohne Abzug.',
@@ -576,8 +637,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -681,11 +742,11 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.3";
+const APP_VER="v1.4";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
-const LIESMICH='Dieser Ordner gehört zum Programm „Siebenmorgen Büro“.\r\n\r\nJede Datei ist ein Kunde, ein Angebot, eine Rechnung, ein Artikel oder eine Einstellung. PC, iPhone und Tablet gleichen sich über diese Dateien ab.\r\nBitte hier nichts von Hand ändern, verschieben oder löschen. Fehlende Dateien stellt das Programm von selbst wieder her.\r\n\r\nEine Gesamtsicherung aller Daten liegt eine Ebene höher in „daten.json“.\r\n';
+const LIESMICH='Dieser Ordner gehört zum Programm „Siebenmorgen Büro“.\r\n\r\nJede Datei ist ein Kunde, ein Angebot, eine Rechnung, ein Artikel, ein Formular, eine Ausgabe oder eine Einstellung. PC, iPhone und Tablet gleichen sich über diese Dateien ab.\r\nBitte hier nichts von Hand ändern, verschieben oder löschen. Fehlende Dateien stellt das Programm von selbst wieder her.\r\n\r\nEine Gesamtsicherung aller Daten liegt eine Ebene höher in „daten.json“.\r\n';
 let PCMS=null,syncBusy=false,syncAgain=false,syncT=null,syncInfo={state:'aus',text:'nicht verbunden'},chg=false,hinweise=[];
 function cloudTransport(){
  if(mode!=='lokal'||gesperrt)return null;
@@ -1081,7 +1142,7 @@ const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 // Bereiche der Startseite und ihre Seiten (Reiter in der Kopfzeile)
 const AREAS=[
  {t:'Firmenintern',v:[['artikel','Artikel und Preise']]},
- {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden']]},
+ {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['auswertung','Auswertung']]},
  {t:'Vor Ort',v:[['vorort','Formulare']]},
  {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
 const VIEWS=['start',...AREAS.flatMap(a=>a.v.map(x=>x[0]))];
@@ -1091,6 +1152,7 @@ function show(v){view=v;document.body.className=document.body.className.replace(
  const ar=v==='start'?null:areaOf(v);
  if(ar&&ar!==navArea){navArea=ar;$('#hArea').textContent=ar.t;$('#tabs').hidden=ar.v.length<2;$('#tabs').innerHTML=ar.v.map(([k,l])=>`<a href="#${k}" data-v="${k}">${esc(l)}</a>`).join('')}
  $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='beleg'&&a.dataset.v===(eCol||''))));
+ {const nv=$('#tabs'),on=$('#tabs a.on');if(on&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=Math.max(0,on.offsetLeft-nv.offsetLeft-(nv.clientWidth-on.offsetWidth)/2)}   // aktiver Reiter sichtbar (iPhone)
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  if(v!=='beleg'){E=null;eCol=null;document.body.classList.remove('eb')}
  if(v!=='formular'){FE=null;FSC=null}
@@ -1116,6 +1178,8 @@ function refresh(){
  if(view==='einstellungen'&&!$('#v-einstellungen').contains(document.activeElement))renderSet();
  if(view==='beleg'&&E){renderKSel();renderArtPick()}
  if(view==='vorort')renderVorort();
+ if(view==='ausgaben')renderAus();
+ if(view==='auswertung')renderAusw();
  if(view==='formular')fStand();
 }
 try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null,fm:FE?FE.id:null}))}catch(e){}
@@ -1132,6 +1196,7 @@ function renderStart(){
  n('cK',D.kunden.size?String(D.kunden.size):'');
  n('cArt',D.artikel.size?String(D.artikel.size):'');
  n('cFm',D.formulare.size?String(D.formulare.size):'');
+ {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
 }
 
 /* ================= Übersicht ================= */
@@ -1689,6 +1754,7 @@ function renderSet(){
  $('#z_AN').value=Math.max(+ZAE['AN-'+y]||1,usedMax('angebote','AN-'+y+'-')+1);
  $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
  $('#kordnerBox').hidden=$('#kordnerNote').hidden=!ablageMoeglich();
+ $('#bordnerBox').hidden=$('#bordnerNote').hidden=!ablageMoeglich();renderKonten();
  $('#mailCard').hidden=false;if(!$('#s_mailVia').value)$('#s_mailVia').value='graph';msUi();renderMailAlt();renderSync();
  $('#logoPrev').innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="Logo" style="max-height:48px;max-width:200px;background:#fff;padding:4px;border-radius:4px"><button class="btn s" id="logoDel">Entfernen</button>`:'<span style="font-size:14px">Kein Logo hinterlegt.</span>';
 }
@@ -1773,7 +1839,7 @@ $('#oldLocal').onclick=()=>{try{importData(JSON.parse(localStorage.getItem('sieb
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',4200)}
 function ask(t,m,btns,extra){$('#dlgT').textContent=t;$('#dlgM').textContent=m;$('#dlgX').innerHTML=extra||'';$('#dlgB').innerHTML='';
  btns.forEach(([l,fn,p])=>{const b=document.createElement('button');b.className='btn'+(p?' p':'');b.textContent=l;b.onclick=()=>{$('#dlg').style.display='none';fn&&fn()};$('#dlgB').appendChild(b)});$('#dlg').style.display='flex'}
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none'}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';$('#kdlg').style.display='none';if($('#audlg').style.display==='flex')$('#auCancel').click()}});
 addEventListener('claude:export',e=>{try{e.detail.setRows('#v-'+view,(view==='kunden'?[...D.kunden.values()].map(k=>({Nr:k.knr,Name:kName(k),Ort:k.plzort,EMail:k.email,Telefon:k.tel})):[...D[view==='rechnungen'?'rechnungen':'angebote'].values()].map(o=>({Nummer:fullNr(o),Datum:de(o.datum),Kunde:kName(kunde(o)),Betreff:o.betreff,Brutto:eur(calc(o).brutto),Status:ST_LABEL[o.kind==='RE'?reState(o):o.status]}))))}catch(x){}});
 /* ================= Vor Ort: Formulare mit Fotos und Unterschrift ================= */
 // Die bisherigen Tablet-Formulare (OneDrive „09_Vorlagen/Tablet“) sind hier als Beschreibung hinterlegt: Abschnitte mit
@@ -2297,26 +2363,346 @@ async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=fa
   merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
  return ch}
 async function dateienRun(){
- if(datBusy||!cloudTransport()||!D.formulare.size)return;datBusy=true;let ch=false,fehler='';
+ if(datBusy||!cloudTransport()||!(D.formulare.size||D.ausgaben.size))return;datBusy=true;let ch=false,fehler='',fehlerA='';
  try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
    if(!fOffen(f0))continue;
    const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV)continue;   // erst mit endgültiger Kundennummer
    try{if(await datForm(f0.id,k))ch=true}
-   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}}
+   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
+  const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler}
  catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}
- finally{datBusy=false;datInfo={fehler};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen()}}
+ finally{datBusy=false;datInfo={fehler,aus:fehlerA};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen();if(view==='ausgaben')renderAus()}}
 function datZeigen(){const n=ablageMoeglich()?datZahl():0,el=$('#fmInfo');
  if(el){const t=datInfo.fehler?'Ablage in OneDrive gerade nicht möglich: '+datInfo.fehler.slice(0,160)+' – die Dateien bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
    :n?n+(n>1?' Dateien warten':' Datei wartet')+' auf das Ablegen in OneDrive. Das passiert beim Abgleich von selbst, sobald Internet da ist.':'';el.hidden=!t;el.textContent=t}
  if(view==='formular')fStand();if(view==='start')renderStart()}
 // Aufräumen: Dateien auf dem Gerät, die zu keinem Formular mehr gehören (gelöscht oder ersetzt). Nur wenn sie in OneDrive
 // liegen oder älter als 30 Tage sind – die Kennung beginnt mit der Anlegezeit.
-async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);
+async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);for(const a of D.ausgaben.values())if(a.beleg&&a.beleg.f)used.add(a.beleg.f);
  const alt=Date.now()-30*864e5;for(const k of await FS.keys()){if(used.has(k))continue;const t=parseInt(String(k).slice(0,8),36);if((S.dat&&S.dat[k])||!(t>alt))await FS.del(k)}}catch(e){console.warn(e)}}
 
 setTimeout(fAufraeumen,30000);
+/* ================= Buchhaltung: Ausgaben, Auswertung, Export für den Steuerberater ================= */
+// Ausgaben liegen als „ausgaben/<id>“ in den Daten und werden wie alles andere abgeglichen. Der Beleg (Foto oder PDF)
+// liegt als Datei auf dem Gerät (wie die Fotos der Formulare) und kommt in OneDrive nach <bordner>/<Jahr>/Eingang
+// bzw. …/Eigenbelege. Gezählt wird nach Zahlungsdatum (Ist-Versteuerung).
+const KATS=[   // Schlüssel, Bezeichnung, SKR03, SKR04, Vorsteuer möglich
+ ['material','Material und Waren','3200','5200',1],
+ ['fremd','Fremdleistungen, Subunternehmer','3100','5900',1],
+ ['werkzeug','Werkzeug und Kleingeräte','4985','6845',1],
+ ['gwg','Anschaffung bis 800 € netto (GWG)','0480','0670',1],
+ ['kfz','Fahrzeug: Tanken, Werkstatt','4530','6530',1],
+ ['buero','Büro und Software','4930','6815',1],
+ ['telefon','Telefon und Internet','4920','6805',1],
+ ['porto','Porto und Versand','4910','6800',1],
+ ['werbung','Werbung','4600','6600',1],
+ ['fortb','Fortbildung','4945','6821',1],
+ ['miete','Miete, Lager','4210','6310',1],
+ ['versich','Versicherungen, Beiträge','4360','6400',0],
+ ['bankgeb','Bankgebühren','4970','6855',0],
+ ['sonst','Sonstiges','4900','6300',1]];
+const KONTEN=[   // Geld- und Erlöskonten
+ ['bank','Bank','1200','1800'],['kasse','Kasse (bar)','1000','1600'],['privat','Privat bezahlt (Privateinlage)','1890','2180'],
+ ['e19','Erlöse 19 % USt','8400','4400'],['e7','Erlöse 7 % USt','8300','4300'],['e0','Erlöse ohne USt','8200','4200'],
+ ['e13b','Erlöse § 13b UStG (Steuerschuldnerschaft Kunde)','8337','4337'],['eklein','Erlöse als Kleinunternehmer (§ 19 UStG)','8195','4185']];
+const ZAHLART={bank:'Bank',kasse:'bar',privat:'privat ausgelegt'};
+const katDef=k=>KATS.find(x=>x[0]===k)||KATS[KATS.length-1];
+const skr=()=>CFG.skr==='04'?'04':'03';
+function konto(k){const o=(CFG.konten||{})[k];if(o&&/^\d{1,8}$/.test(String(o).trim()))return String(o).trim();
+ const d=KATS.find(x=>x[0]===k)||KONTEN.find(x=>x[0]===k);return d?d[skr()==='04'?3:2]:''}
+function aCalc(a){const brutto=r2(numIn(a.brutto)),kat=katDef(a.kat),satz=(CFG.klein||!kat[4])?0:numIn(a.satz);
+ const vst=satz?r2(brutto*satz/(100+satz)):0;return{brutto,satz,vst,netto:r2(brutto-vst)}}
+const aPaid=a=>a.zahlart!=='offen'&&!!a.bezahltAm;
+const aDatum=a=>aPaid(a)?a.bezahltAm:'';
+
+/* ---- Zeitraum ---- */
+const ZR_LABEL={J:'Gesamtjahr',Q1:'1. Quartal',Q2:'2. Quartal',Q3:'3. Quartal',Q4:'4. Quartal'};
+const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function zrRange(y,z){if(/^Q[1-4]$/.test(z)){const q=+z[1];return[y+'-'+pad(q*3-2,2)+'-01',y+'-'+pad(q*3,2)+'-31']}
+ if(/^M\d\d$/.test(z))return[y+'-'+z.slice(1)+'-01',y+'-'+z.slice(1)+'-31'];return[y+'-01-01',y+'-12-31']}
+const zrName=(y,z)=>/^M\d\d$/.test(z)?MONATE[+z.slice(1)-1]+' '+y:(ZR_LABEL[z]||'Gesamtjahr')+' '+y;
+const inR=(d,r)=>!!d&&d>=r[0]&&d<=r[1];
+let AW={y:today().slice(0,4),z:'J'};
+function jahre(){const s=new Set([today().slice(0,4)]);for(const o of D.rechnungen.values())for(const d of[o.datum,o.bezahltAm])if(/^\d{4}/.test(d||''))s.add(d.slice(0,4));
+ for(const a of D.ausgaben.values())for(const d of[a.datum,a.bezahltAm])if(/^\d{4}/.test(d||''))s.add(d.slice(0,4));return[...s].sort().reverse()}
+
+/* ---- Zahlen ---- */
+function erloesKonto(o,c){const f=o.fix||{klein:CFG.klein};if(f.klein)return'eklein';if(o.r13b)return'e13b';return c.satz===19?'e19':c.satz===7?'e7':c.satz?'e19':'e0'}
+function einnahmen(r){return[...D.rechnungen.values()].filter(o=>o.status==='bezahlt'&&inR(o.bezahltAm,r)).sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)||String(a.nr).localeCompare(String(b.nr)))
+ .map(o=>{const c=calc(o);return{o,datum:o.bezahltAm,brutto:c.brutto,ust:c.ust,netto:c.nach,satz:c.satz,kto:erloesKonto(o,c)}})}
+function ausgabenIn(r){return[...D.ausgaben.values()].filter(a=>aPaid(a)&&inR(a.bezahltAm,r)).sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)||(a.ts||0)-(b.ts||0))
+ .map(a=>({a,datum:a.bezahltAm,...aCalc(a)}))}
+const summe=(l,k)=>r2(l.reduce((s,x)=>s+x[k],0));
+
+/* ---- Ausgaben: Liste ---- */
+let auF='alle';
+const aOhneBeleg=a=>!(a.beleg&&a.beleg.f)&&!a.eigen;
+const aOffenOD=a=>!!(a.beleg&&a.beleg.f&&a.beleg.up!==a.beleg.f)||!!(a.weg&&a.weg.length);
+function renderAus(){
+ const ys=jahre();if(!ys.includes(AW.y))AW.y=ys[0];
+ $('#auY').innerHTML=ys.map(y=>`<option${y===AW.y?' selected':''}>${y}</option>`).join('');
+ $('#auF').innerHTML=[['alle','Alle'],['ohne','Ohne Beleg'],['offen','Noch nicht bezahlt']].map(([k,l])=>`<button data-f="${k}" class="${auF===k?'on':''}">${l}</button>`).join('');
+ const q=($('#auQ').value||'').toLowerCase();
+ const list=[...D.ausgaben.values()].filter(a=>String(aDatum(a)||a.datum||'').startsWith(AW.y)
+   &&(auF==='alle'||(auF==='ohne'&&aOhneBeleg(a))||(auF==='offen'&&!aPaid(a)))
+   &&(!q||[a.lieferant,a.text,a.belegnr,katDef(a.kat)[1],d2(numIn(a.brutto))].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||(b.ts||0)-(a.ts||0));
+ const sum=list.reduce((s,a)=>{const c=aCalc(a);s.b+=c.brutto;s.v+=c.vst;return s},{b:0,v:0});
+ $('#auList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Lieferant / Beschreibung</th><th>Kategorie</th><th class="r">Brutto</th>${CFG.klein?'':'<th class="r">Vorsteuer</th>'}<th>Beleg</th><th>Bezahlt</th></tr></thead><tbody>${list.map(a=>{const c=aCalc(a);
+  return`<tr class="click" data-au="${esc(a.id)}"><td>${de(a.datum)}</td><td><b>${esc(a.lieferant||'—')}</b>${a.text?'<br><span style="font-size:13px">'+esc(a.text)+'</span>':''}</td><td>${esc(katDef(a.kat)[1])}</td><td class="r">${eur(c.brutto)}</td>${CFG.klein?'':`<td class="r">${c.vst?eur(c.vst):'–'}</td>`}<td>${aBelegTag(a)}</td><td>${aPaid(a)?de(a.bezahltAm)+' · '+esc(ZAHLART[a.zahlart]||''):'<span class="tag offen">offen</span>'}${a.exp?'<br><span style="font-size:13px">an Steuerberater '+de(a.exp.d)+'</span>':''}</td></tr>`}).join('')}</tbody></table>
+  <div class="sec" style="justify-content:flex-end"><span class="status">${list.length} ${list.length===1?'Ausgabe':'Ausgaben'} · ${eur(r2(sum.b))}${CFG.klein?'':' · Vorsteuer '+eur(r2(sum.v))}</span></div>`
+  :`<div class="empty">${D.ausgaben.size?'Keine Treffer.':'Noch keine Ausgaben. Fotografiere den ersten Beleg über „Beleg fotografieren“ oder lege eine Ausgabe von Hand an.'}</div>`;
+ auInfo()}
+function aBelegTag(a){if(a.beleg&&a.beleg.f)return ablageMoeglich()&&aOffenOD(a)?'<span class="tag entwurf" title="noch nicht in OneDrive">⇡ wartet</span>':`<span class="tag bezahlt">${a.eigen?'Eigenbeleg':a.beleg.typ==='pdf'?'PDF':'Foto'}${ablageMoeglich()&&a.beleg.od?' in OneDrive':''}</span>`;
+ return a.eigen?'<span class="tag">Eigenbeleg</span>':'<span class="tag ueber">fehlt</span>'}
+function auInfo(){const el=$('#auInfo');if(!el)return;const n=ablageMoeglich()?[...D.ausgaben.values()].filter(aOffenOD).length:0,o=[...D.ausgaben.values()].filter(aOhneBeleg).length;
+ const t=[datInfo.aus?'Ablage der Belege in OneDrive gerade nicht möglich: '+datInfo.aus.slice(0,160)+' – die Belege bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
+   :n?n+(n>1?' Belege warten':' Beleg wartet')+' auf das Ablegen in OneDrive. Das passiert beim Abgleich von selbst, sobald Internet da ist.':'',
+  o?o+(o>1?' Ausgaben haben':' Ausgabe hat')+' noch keinen Beleg. Ohne Beleg erkennt das Finanzamt die Ausgabe meist nicht an – fotografiere ihn nach oder lege einen Eigenbeleg an.':''].filter(Boolean).join(' ');
+ el.hidden=!t;el.textContent=t}
+$('#auF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;auF=b.dataset.f;renderAus()};
+$('#auQ').oninput=()=>renderAus();
+$('#auY').onchange=e=>{AW.y=e.target.value;renderAus()};
+$('#auList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-au]');if(tr)aDialog(tr.dataset.au)});
+
+/* ---- Ausgaben: Dialog ---- */
+let AU=null,auNeu=false,auURL=null,auAlt=null;
+function aLeer(){return{id:uid(),datum:today(),lieferant:'',text:'',kat:'material',brutto:'',satz:'19',zahlart:'bank',bezahltAm:today(),belegnr:'',eigen:false,beleg:null,ts:Date.now()}}
+function aDialog(id,blob){const a=id&&D.ausgaben.get(id);auNeu=!a;AU=a?clone(a):aLeer();auAlt=a?clone(a):null;
+ $('#auT').textContent=auNeu?'Neue Ausgabe':'Ausgabe';
+ $('#au_kat').innerHTML=KATS.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('');
+ $('#auLief').innerHTML=[...new Set([...D.ausgaben.values()].map(x=>x.lieferant).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).map(x=>`<option value="${esc(x)}">`).join('');
+ $$('#audlg [data-au]').forEach(el=>{const k=el.dataset.au;if(el.type==='checkbox')el.checked=!!AU[k];else el.value=AU[k]??''});
+ $('#au_zahl').value=aPaid(AU)?AU.zahlart:'offen';
+ $('#auDel').hidden=auNeu;$('#auSatzBox').hidden=!!CFG.klein;
+ auStand();auBeleg();$('#audlg').style.display='flex';
+ if(blob)aBelegNeu(blob);else if(auNeu)setTimeout(()=>$('#au_brutto').focus(),30)}
+function auStand(){const a=AU;if(!a)return;const c=aCalc(a),k=katDef(a.kat);
+ $('#auSatzBox').hidden=!!CFG.klein||!k[4];
+ $('#auRech').textContent=c.brutto?(c.vst?'netto '+eur(c.netto)+' · Vorsteuer '+eur(c.vst):CFG.klein?'Kleinunternehmer: kein Vorsteuerabzug':'ohne Vorsteuer'):'';
+ $('#auBezBox').hidden=$('#au_zahl').value==='offen';
+ $('#auNr').textContent=a.exp?'an Steuerberater übergeben am '+de(a.exp.d):'';
+ $('#auExp').hidden=!a.exp}
+async function auBeleg(){const a=AU,b=a&&a.beleg,el=$('#auBel');if(!el)return;
+ if(auURL){URL.revokeObjectURL(auURL);auURL=null}
+ $('#auBelDel').hidden=!(b&&b.f);$('#auEigenBox').hidden=!!(b&&b.f&&!b.gen);
+ if(!b||!b.f){el.innerHTML=`<div class="aubel leer">${a&&a.eigen?'Eigenbeleg – das Programm erstellt beim Speichern ein PDF dazu.':'Noch kein Beleg. Fotografiere die Quittung oder wähle eine Datei (Foto oder PDF).'}</div>`;return}
+ el.innerHTML='<div class="aubel leer">Beleg wird geladen …</div>';
+ const blob=await aBelegBlob(a);if(AU!==a)return;
+ if(!blob){el.innerHTML='<div class="aubel leer">Der Beleg liegt auf einem anderen Gerät und ist noch nicht in OneDrive.</div>';return}
+ auURL=URL.createObjectURL(blob);
+ el.innerHTML=b.typ==='pdf'?`<div class="aubel leer"><a href="${auURL}" target="_blank" rel="noopener">${b.gen?'Eigenbeleg':'PDF-Beleg'} öffnen</a></div>`:`<a class="aubel" href="${auURL}" target="_blank" rel="noopener"><img src="${auURL}" alt="Beleg"></a>`}
+async function aBelegBlob(a){const b=a.beleg;if(!b||!b.f)return null;let x=null;try{x=await FS.get(b.f)}catch(e){}
+ if(!x&&b.od&&cloudTransport())try{x=await getBin(b.od);if(x)await FS.put(b.f,x).catch(()=>{})}catch(e){}
+ return x}
+async function aBelegNeu(file){const a=AU;if(!a)return;$('#auRech').textContent='Beleg wird verarbeitet …';
+ try{let blob,typ,w,h;
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')){if(file.size>20*1048576)throw new Error('Die PDF-Datei ist größer als 20 MB.');blob=file;typ='pdf'}
+  else{({b:blob,w,h}=await fotoKlein(file));typ='jpg'}
+  const id=uid()+'.'+typ;await FS.put(id,blob);if(AU!==a){FS.del(id);return}
+  const alt=a.beleg;if(alt&&alt.f&&alt.f!==id&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===alt.f))FS.del(alt.f).catch(()=>{});   // ungespeicherter Zwischenstand
+  a.beleg={f:id,typ,w,h,od:alt&&alt.od&&alt.typ===typ?alt.od:null};   // gleiche Dateiart: dieselbe Datei in OneDrive überschreiben
+  if(alt&&alt.od&&alt.typ!==typ)a.weg=[...(a.weg||[]),alt.od];
+  a.eigen=false;$('#au_eigen').checked=false;auBeleg();auStand();
+  if(!FS.dauerhaft())toast('Hinweis: In dieser Ansicht bleiben Belege nur bis zum Schließen erhalten.')}
+ catch(e){console.error(e);toast('Beleg konnte nicht übernommen werden: '+((e&&e.message)||e));auStand()}}
+$('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!AU)return;
+ if(k){AU[k]=el.type==='checkbox'?el.checked:el.value;
+  if(k==='lieferant'&&auNeu){const v=el.value.trim().toLowerCase(),alt=v&&[...D.ausgaben.values()].filter(x=>(x.lieferant||'').trim().toLowerCase()===v).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+   if(alt){AU.kat=alt.kat;AU.satz=alt.satz;AU.zahlart=alt.zahlart==='offen'?'bank':alt.zahlart;$('#au_kat').value=AU.kat;$('#au_satz').value=AU.satz;if($('#au_zahl').value!=='offen')$('#au_zahl').value=AU.zahlart}}   // wie beim letzten Mal
+  if(k==='eigen')auBeleg();
+  if(k==='datum'&&auNeu&&$('#au_zahl').value!=='offen'){AU.bezahltAm=el.value;$('#au_bez').value=el.value}}
+ if(el.id==='au_zahl'){if(el.value!=='offen'){AU.zahlart=el.value;if(!AU.bezahltAm){AU.bezahltAm=AU.datum||today();$('#au_bez').value=AU.bezahltAm}}}
+ auStand()});
+$('#auCamB').onclick=()=>$('#auCam').click();$('#auPickB').onclick=()=>$('#auPick').click();
+['#auCam','#auPick'].forEach(s=>$(s).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)aBelegNeu(f)}));
+$('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];
+ if(!(auAlt&&auAlt.beleg&&auAlt.beleg.f===b.f))FS.del(b.f).catch(()=>{});a.beleg=null;auBeleg();auStand()};
+function auZu(){$('#audlg').style.display='none';if(auURL){URL.revokeObjectURL(auURL);auURL=null}
+ if(AU&&AU.beleg&&AU.beleg.f&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===AU.beleg.f)&&!D.ausgaben.has(AU.id))FS.del(AU.beleg.f).catch(()=>{});AU=null}
+$('#auCancel').onclick=()=>{const a=AU;if(a&&auAlt&&a.beleg&&a.beleg.f&&a.beleg.f!==(auAlt.beleg&&auAlt.beleg.f))FS.del(a.beleg.f).catch(()=>{});auZu()};
+$('#auSave').onclick=async()=>{const a=AU;if(!a)return;
+ a.lieferant=(a.lieferant||'').trim();a.text=(a.text||'').trim();
+ if(!a.datum)return toast('Bitte das Belegdatum eintragen.');
+ if(!numIn(a.brutto))return toast('Bitte den Betrag (brutto, wie auf dem Beleg) eintragen.');
+ if(!a.lieferant)return toast('Bitte eintragen, bei wem gekauft wurde.');
+ const z=$('#au_zahl').value;if(z==='offen'){a.zahlart='offen';a.bezahltAm=''}else{a.zahlart=z;a.bezahltAm=a.bezahltAm||a.datum}
+ if(a.eigen&&!(a.beleg&&a.beleg.f&&!a.beleg.gen)&&!a.text)return toast('Für einen Eigenbeleg bitte kurz beschreiben, wofür das Geld ausgegeben wurde.');
+ if(a.eigen&&(!a.beleg||a.beleg.gen)){try{const blob=eigenbelegPdf(a),alt=a.beleg,id=uid()+'.pdf';await FS.put(id,blob);
+   if(alt&&alt.f&&alt.f!==id)FS.del(alt.f).catch(()=>{});a.beleg={f:id,typ:'pdf',gen:true,od:alt&&alt.od||null}}
+  catch(e){return toast('Eigenbeleg konnte nicht erstellt werden: '+((e&&e.message)||e))}}
+ if(!a.eigen&&a.beleg&&a.beleg.gen){if(a.beleg.od)a.weg=[...(a.weg||[]),a.beleg.od];FS.del(a.beleg.f).catch(()=>{});a.beleg=null}
+ a.ts=Date.now();const alt=auAlt;
+ if(alt&&alt.beleg&&alt.beleg.f&&(!a.beleg||a.beleg.f!==alt.beleg.f))FS.del(alt.beleg.f).catch(()=>{});   // ersetzt oder entfernt
+ auAlt=clone(a);put('ausgaben',a,0);toast('Ausgabe gespeichert.'+(aOhneBeleg(a)?' Es fehlt noch der Beleg.':''));AU=null;auAlt=null;$('#audlg').style.display='none';
+ if(auURL){URL.revokeObjectURL(auURL);auURL=null}refresh();syncSoon(1500)};
+$('#auDel').onclick=()=>{const a=AU;if(!a)return;const cur=D.ausgaben.get(a.id)||a;
+ if(cur.exp)return ask('Ausgabe löschen','Diese Ausgabe wurde am '+de(cur.exp.d)+' schon an den Steuerberater übergeben und kann deshalb nicht mehr gelöscht werden. Wenn sie falsch ist, ändere sie und gib dem Steuerberater Bescheid.',[['OK',null,1]]);
+ ask('Ausgabe löschen',(cur.lieferant||'Ausgabe')+' vom '+de(cur.datum)+' über '+eur(aCalc(cur).brutto)+' wird auf allen Geräten gelöscht.'+(cur.beleg&&cur.beleg.od?' Der Beleg in OneDrive bleibt erhalten.':''),
+  [['Abbrechen'],['Löschen',()=>{if(cur.beleg&&cur.beleg.f)FS.del(cur.beleg.f).catch(()=>{});if(a.beleg&&a.beleg.f&&a.beleg.f!==(cur.beleg&&cur.beleg.f))FS.del(a.beleg.f).catch(()=>{});
+   remove('ausgaben',a.id);AU=null;auAlt=null;$('#audlg').style.display='none';refresh()},1]])};
+// Schnell: Beleg fotografieren → neue Ausgabe mit Foto
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aneu]');if(!b)return;e.preventDefault();
+ if(b.dataset.aneu==='foto'){$('#auNeuCam').click();return}if(view!=='ausgaben')go('ausgaben');aDialog(null)});
+$('#auNeuCam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(view!=='ausgaben')go('ausgaben');aDialog(null,f)});
+
+/* ---- Eigenbeleg als PDF ---- */
+function eigenbelegPdf(a){const {jsPDF}=window.jspdf;if(!jsPDF)throw new Error('PDF-Bibliothek nicht geladen');const doc=new jsPDF({unit:'mm',format:'a4'}),c=aCalc(a);
+ const L=25;let y=30;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Eigenbeleg',L,y);y+=8;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(String(CFG.firma||'')+(CFG.plzort?' · '+CFG.strasse+', '+CFG.plzort:''),L,y);y+=14;
+ const row=(k,v)=>{doc.setFont('helvetica','bold');doc.text(k,L,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(String(v||'–'),110);doc.text(t,L+50,y);y+=6*t.length+3};
+ row('Datum der Ausgabe',de(a.datum));row('Empfänger / Ort',a.lieferant);row('Zweck',a.text);row('Kategorie',katDef(a.kat)[1]);
+ row('Betrag',eur(c.brutto)+(c.vst?' (darin '+dez(c.satz)+' % USt '+eur(c.vst)+')':''));row('Bezahlt',aPaid(a)?de(a.bezahltAm)+', '+(ZAHLART[a.zahlart]||''):'noch offen');
+ row('Grund für Eigenbeleg','Ein Originalbeleg war nicht zu erhalten oder ist verloren gegangen.');
+ y+=24;doc.line(L,y,L+70,y);doc.line(L+90,y,L+160,y);y+=5;doc.setFontSize(9);doc.text('Ort, Datum',L,y);doc.text('Unterschrift ('+(CFG.inhaber||'Inhaber')+')',L+90,y);
+ return doc.output('blob')}
+
+/* ---- Belege nach OneDrive ---- */
+const bBasis=()=>String(CFG.bordner||DEF.bordner).trim();
+const aBelegName=(a,typ)=>dName(a.datum+'_'+(ascii(a.lieferant).slice(0,40)||'Beleg')+'_'+d2(aCalc(a).brutto).replace(',','-')+'EUR')+'.'+(typ||'jpg');
+async function bOrdner(a){const base=bBasis(),sub=a.datum.slice(0,4)+'/'+(a.eigen?'Eigenbelege':'Eingang');
+ if(!S.bb||S.bb.p!==base){S.bb={p:base,id:await pfadId(base)};S.bo={}}
+ let id=(S.bo||{})[sub];if(id)return id;let par='/me/drive/items/'+S.bb.id;
+ for(const n of sub.split('/')){id=(await folderAt(par,n)).id;par='/me/drive/items/'+id}return merk('bo',sub,id)}
+async function aHoch(id){const cur=()=>D.ausgaben.get(id);let a=cur(),ch=false;if(!a)return false;
+ for(const od of[...(a.weg||[])]){const r=await gr('DELETE','/me/drive/items/'+encodeURIComponent(od));if(!(r.s===204||r.s===200||r.s===404))throw grErr(r);
+  a=cur();if(!a)return ch;a.weg=(a.weg||[]).filter(x=>x!==od);if(!a.weg.length)delete a.weg;await put('ausgaben',a,0);ch=true}
+ const b=a.beleg;if(!b||!b.f||b.up===b.f)return ch;
+ const m=(S.dat||{})[b.f];if(m){b.od=m.od;b.on=m.on;b.up=b.f;await put('ausgaben',a,0);return true}
+ let blob=null;try{blob=await FS.get(b.f)}catch(e){}if(!blob)return ch;   // liegt auf einem anderen Gerät
+ let r=null,neu=false;
+ for(let i=0;i<2&&!r;i++)try{
+  if(b.od){const x=await putBin({item:b.od},aBelegName(a,b.typ),blob);if(x.s===200||x.s===201){r=x;break}if(x.s!==404)throw grErr(x);b.od=null}
+  const x=await putBin({dir:await bOrdner(a)},aBelegName(a,b.typ),blob);
+  if(x.s===200||x.s===201){r=x;neu=true;break}if(x.s===404&&i===0){S.bb=null;continue}throw grErr(x)}
+ catch(e){if(e&&e.again&&i===0){S.bb=null;continue}throw e}
+ const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
+ a=cur();if(!a||!a.beleg||a.beleg.f!==b.f){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(j.id)).catch(()=>{});return ch}   // inzwischen ersetzt oder gelöscht
+ merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a.beleg.od=j.id;a.beleg.on=j.name||'';a.beleg.up=b.f;await put('ausgaben',a,0);return true}
+async function belegeRun(){let ch=false,fehler='';
+ for(const a of[...D.ausgaben.values()].sort((x,y)=>(y.ts||0)-(x.ts||0))){if(!aOffenOD(a))continue;
+  try{if(await aHoch(a.id))ch=true}
+  catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Beleg nach OneDrive',e)}}
+ return{ch,fehler}}
+
+/* ---- Auswertung ---- */
+function renderAusw(){
+ const ys=jahre();if(!ys.includes(AW.y))AW.y=ys[0];
+ $('#awY').innerHTML=ys.map(y=>`<option${y===AW.y?' selected':''}>${y}</option>`).join('');
+ $('#awZ').innerHTML=[['J','Gesamtjahr'],['Q1','1. Quartal'],['Q2','2. Quartal'],['Q3','3. Quartal'],['Q4','4. Quartal'],...MONATE.map((m,i)=>['M'+pad(i+1,2),m])].map(([k,l])=>`<option value="${k}"${AW.z===k?' selected':''}>${l}</option>`).join('');
+ const r=zrRange(AW.y,AW.z),E=einnahmen(r),A=ausgabenIn(r),kl=!!CFG.klein;
+ const en=summe(E,'netto'),ust=summe(E,'ust'),an=summe(A,'netto'),vst=summe(A,'vst'),erg=r2(en-an),zl=r2(ust-vst);
+ $('#awTitle').textContent='Auswertung '+zrName(AW.y,AW.z);
+ $('#awKpis').innerHTML=[
+  ['Einnahmen',eur(en),(kl?'':'netto · brutto '+eur(summe(E,'brutto')))+' · '+E.length+' Zahlung'+(E.length===1?'':'en'),''],
+  ['Ausgaben',eur(an),(kl?'':'netto · brutto '+eur(summe(A,'brutto')))+' · '+A.length+' Beleg'+(A.length===1?'':'e'),''],
+  ['Überschuss',eur(erg),'Einnahmen minus Ausgaben'+(kl?'':' (netto)'),erg<0?'alarm':''],
+  ...(kl?[]:[['Umsatzsteuer an das Finanzamt',eur(zl),'USt '+eur(ust)+' minus Vorsteuer '+eur(vst),''] ])
+ ].map(([a,b,c,cl])=>`<div class="${cl}"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+ // nach Monaten
+ const ms=[];for(let m=+r[0].slice(5,7);m<=+r[1].slice(5,7);m++)ms.push(pad(m,2));
+ const zeile=(l,e,a)=>{const en=summe(e,'netto'),u=summe(e,'ust'),an=summe(a,'netto'),v=summe(a,'vst');return`<tr><td>${l}</td><td class="r">${eur(en)}</td>${kl?'':`<td class="r">${eur(u)}</td>`}<td class="r">${eur(an)}</td>${kl?'':`<td class="r">${eur(v)}</td><td class="r">${eur(r2(u-v))}</td>`}<td class="r"><b>${eur(r2(en-an))}</b></td></tr>`};
+ $('#awMon').innerHTML=`<table class="stack"><thead><tr><th>Monat</th><th class="r">Einnahmen${kl?'':' netto'}</th>${kl?'':'<th class="r">USt</th>'}<th class="r">Ausgaben${kl?'':' netto'}</th>${kl?'':'<th class="r">Vorsteuer</th><th class="r">USt-Zahllast</th>'}<th class="r">Überschuss</th></tr></thead><tbody>
+  ${ms.map(m=>zeile(MONATE[+m-1],E.filter(x=>x.datum.slice(5,7)===m),A.filter(x=>x.datum.slice(5,7)===m))).join('')}${ms.length>1?zeile('<b>Summe</b>',E,A):''}</tbody></table>`;
+ // Ausgaben nach Kategorien
+ const kat=KATS.map(k=>{const l=A.filter(x=>katDef(x.a.kat)[0]===k[0]);return{k,n:l.length,netto:summe(l,'netto'),vst:summe(l,'vst')}}).filter(x=>x.n).sort((a,b)=>b.netto-a.netto);
+ $('#awKat').innerHTML=kat.length?`<table class="stack"><thead><tr><th>Kategorie</th><th>Konto</th><th class="r">Belege</th><th class="r">Netto</th>${kl?'':'<th class="r">Vorsteuer</th>'}<th class="r">Anteil</th></tr></thead><tbody>${kat.map(x=>`<tr><td>${esc(x.k[1])}</td><td>${esc(konto(x.k[0]))}</td><td class="r">${x.n}</td><td class="r">${eur(x.netto)}</td>${kl?'':`<td class="r">${eur(x.vst)}</td>`}<td class="r">${an?dez(Math.round(x.netto/an*1000)/10)+' %':'–'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Keine bezahlten Ausgaben in diesem Zeitraum.</div>';
+ // Offenes und Hinweise
+ const reO=[...D.rechnungen.values()].filter(o=>o.status==='offen'),auO=[...D.ausgaben.values()].filter(a=>!aPaid(a));
+ const ohne=A.filter(x=>aOhneBeleg(x.a));
+ $('#awOff').innerHTML=`<ul class="awl"><li><span>Offene Rechnungen (noch nicht bezahlt, zählen erst bei Zahlung)</span><b>${reO.length} · ${eur(r2(reO.reduce((s,o)=>s+calc(o).brutto,0)))}</b></li>
+  <li><span>Ausgaben, die noch nicht bezahlt sind</span><b>${auO.length} · ${eur(r2(auO.reduce((s,a)=>s+aCalc(a).brutto,0)))}</b></li>
+  <li class="${ohne.length?'alarm':''}"><span>Ausgaben in diesem Zeitraum ohne Beleg</span><b>${ohne.length}</b></li></ul>`;
+ // Export
+ const fehlt=[!String(CFG.datevB||'').trim()&&'Beraternummer',!String(CFG.datevM||'').trim()&&'Mandantennummer'].filter(Boolean);
+ $('#exNote').innerHTML=`Für <b>${esc(zrName(AW.y,AW.z))}</b>: ${E.length} Zahlungseingänge und ${A.length} Ausgaben. Die ZIP-Datei enthält den Buchungsstapel im DATEV-Format (Kontenrahmen SKR ${skr()}), Listen der Einnahmen und Ausgaben, die PDFs deiner Rechnungen und alle Belege.`
+  +(fehlt.length?`<br><span class="warn">Es fehlen noch ${fehlt.join(' und ')} für DATEV – die bekommst du vom Steuerberater. Eintragen unter <a href="#einstellungen" data-scroll="cardBuch">Einstellungen → Buchhaltung</a>.</span>`:'')
+  +(ohne.length?`<br><span class="warn">${ohne.length} ${ohne.length>1?'Ausgaben haben':'Ausgabe hat'} noch keinen Beleg.</span>`:'');
+ $('#exOd').hidden=!ablageMoeglich()}
+$('#awY').onchange=e=>{AW.y=e.target.value;renderAusw()};$('#awZ').onchange=e=>{AW.z=e.target.value;renderAusw()};
+
+/* ---- DATEV-Buchungsstapel (EXTF, Format 700) ---- */
+function win1252(s){const o=[];
+ for(const ch of s){const c=ch.codePointAt(0);o.push(P_WIN[ch]??(c<256?c:63))}return Uint8Array.from(o)}
+const dq=s=>'"'+String(s??'').replace(/"/g,"'").replace(/[\r\n;]+/g,' ').trim()+'"';
+const dBetrag=n=>d2(Math.abs(n));
+const dDatum=iso=>iso.slice(8,10)+iso.slice(5,7);
+const dBeleg=s=>ascii(String(s||'')).replace(/[^A-Za-z0-9$&%*+\-/]/g,'').slice(0,36);
+function datevZeilen(r){const rows=[],ts=new Date(),st=x=>pad(x,2);
+ const stamp=ts.getFullYear()+st(ts.getMonth()+1)+st(ts.getDate())+st(ts.getHours())+st(ts.getMinutes())+st(ts.getSeconds())+pad(ts.getMilliseconds(),3);
+ const y=r[0].slice(0,4),bis=r[1]>today()&&r[0]<=today()?today():r[1],bisOk=bis.slice(0,4)===y?bis:r[1];
+ const B=String(CFG.datevB||'').replace(/\D/g,''),M=String(CFG.datevM||'').replace(/\D/g,'');
+ rows.push(['"EXTF"',700,21,'"Buchungsstapel"',13,stamp,'','"RE"','""','""',B,M,y+'0101',4,r[0].replace(/-/g,''),bisOk.replace(/-/g,''),dq(('Siebenmorgen Buero '+zrName(y,AW.z)).slice(0,30)),'""',1,0,0,'"EUR"','','""','','',dq(skr()),'','','""','""'].join(';'));
+ rows.push(['Umsatz (ohne Soll/Haben-Kz)','Soll/Haben-Kennzeichen','WKZ Umsatz','Kurs','Basis-Umsatz','WKZ Basis-Umsatz','Konto','Gegenkonto (ohne BU-Schlüssel)','BU-Schlüssel','Belegdatum','Belegfeld 1','Belegfeld 2','Skonto','Buchungstext'].join(';'));
+ const n=[];
+ for(const x of einnahmen(r)){if(!x.brutto)continue;const k=kunde(x.o);
+  n.push([dBetrag(x.brutto),dq(x.brutto>=0?'S':'H'),dq('EUR'),'','','',konto('bank'),konto(x.kto),dq(''),dDatum(x.datum),dq(dBeleg(x.o.nr)),dq(''),'',dq(('Zahlung '+x.o.nr+' '+kName(k)).slice(0,60))].join(';'))}
+ for(const x of ausgabenIn(r)){if(!x.brutto)continue;const a=x.a,kat=katDef(a.kat),bu=CFG.klein||!kat[4]?'':x.satz===19?'9':x.satz===7?'8':'';
+  n.push([dBetrag(x.brutto),dq(x.brutto>=0?'H':'S'),dq('EUR'),'','','',konto(ZAHLART[a.zahlart]?a.zahlart:'bank'),konto(kat[0]),dq(bu),dDatum(x.datum),dq(dBeleg(a.belegnr||('A'+a.datum.replace(/-/g,'').slice(2)+'-'+String(a.id).slice(-4)))),dq(''),'',dq(((a.lieferant||'')+(a.text?' '+a.text:'')).slice(0,60))].join(';'))}
+ return rows.concat(n)}
+const datevName=r=>'EXTF_Buchungsstapel_'+r[0].replace(/-/g,'')+'_'+r[1].replace(/-/g,'')+'.csv';
+const datevBlob=r=>new Blob([win1252(datevZeilen(r).join('\r\n')+'\r\n')],{type:'text/csv'});
+const csvText=rows=>'\ufeff'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+
+/* ---- ZIP (ohne Kompression – Fotos und PDFs sind schon gepackt) ---- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function zipBlob(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date();
+ const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ for(const f of files){const name=enc.encode(f.name),data=new Uint8Array(await new Blob([f.data]).arrayBuffer()),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+  h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+  c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);
+  c.setUint32(42,off,true);cen.push(c.buffer,name);off+=30+name.length+data.length}
+ const size=cen.reduce((s,x)=>s+(x.byteLength??x.length),0),e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+
+/* ---- Export ---- */
+let exBusy=false;
+async function exportZip(){if(exBusy)return;exBusy=true;const btn=$('#exZip');btn.disabled=true;const alt=btn.textContent;btn.textContent='Wird erstellt …';
+ try{await flushAll();const y=AW.y,z=AW.z,r=zrRange(y,z),tag=y+(z==='J'?'':'_'+z),files=[],used=new Set(),fehlen=[];
+  const uniq=n=>{let m=n,i=2;while(used.has(m.toLowerCase())){m=n.replace(/(\.[a-z0-9]+)?$/i,'_'+i+'$1');i++}used.add(m.toLowerCase());return m};
+  files.push({name:uniq(datevName(r)),data:datevBlob(r)});
+  const E=einnahmen(r),A=ausgabenIn(r),kl=!!CFG.klein;
+  files.push({name:uniq('Einnahmen_'+tag+'.csv'),data:new Blob([csvText([['Bezahlt am','Rechnung-Nr.','Rechnungsdatum','Kunde','Netto','USt-Satz','USt','Brutto','Konto','Gegenkonto']].concat(E.map(x=>[de(x.datum),x.o.nr,de(x.o.datum),kName(kunde(x.o)),d2(x.netto),dez(x.satz),d2(x.ust),d2(x.brutto),konto('bank'),konto(x.kto)])))])});
+  const bel=new Map();
+  for(const x of A){const a=x.a;if(!a.beleg||!a.beleg.f){if(!a.eigen)fehlen.push(a);continue}
+   const b=await aBelegBlob(a);if(!b){fehlen.push(a);continue}bel.set(a.id,uniq('Belege/'+aBelegName(a,a.beleg.typ)));files.push({name:bel.get(a.id),data:b})}
+  files.push({name:uniq('Ausgaben_'+tag+'.csv'),data:new Blob([csvText([['Bezahlt am','Belegdatum','Lieferant','Beschreibung','Belegnummer','Kategorie','Konto','Gegenkonto','Netto','USt-Satz','Vorsteuer','Brutto','Bezahlt','Beleg-Datei']].concat(A.map(x=>[de(x.datum),de(x.a.datum),x.a.lieferant,x.a.text,x.a.belegnr,katDef(x.a.kat)[1],konto(katDef(x.a.kat)[0]),konto(ZAHLART[x.a.zahlart]?x.a.zahlart:'bank'),d2(x.netto),dez(x.satz),d2(x.vst),d2(x.brutto),ZAHLART[x.a.zahlart]||'',bel.get(x.a.id)||(x.a.eigen?'':'FEHLT')])))])});
+  const sum=[['Zeitraum',zrName(y,z)],['Versteuerung','Ist-Versteuerung (nach Zahlungseingang)'],['Kontenrahmen','SKR '+skr()],[],['Einnahmen netto',d2(summe(E,'netto'))],...(kl?[]:[['Umsatzsteuer',d2(summe(E,'ust'))]]),['Einnahmen brutto',d2(summe(E,'brutto'))],
+   ['Ausgaben netto',d2(summe(A,'netto'))],...(kl?[]:[['Vorsteuer',d2(summe(A,'vst'))]]),['Ausgaben brutto',d2(summe(A,'brutto'))],['Überschuss (netto)',d2(r2(summe(E,'netto')-summe(A,'netto')))],...(kl?[]:[['USt-Zahllast',d2(r2(summe(E,'ust')-summe(A,'vst')))]]),
+   [],['Kategorie','Konto','Netto','Vorsteuer'],...KATS.map(k=>{const l=A.filter(x=>katDef(x.a.kat)[0]===k[0]);return l.length?[k[1],konto(k[0]),d2(summe(l,'netto')),d2(summe(l,'vst'))]:null}).filter(Boolean)];
+  files.push({name:uniq('Auswertung_'+tag+'.csv'),data:new Blob([csvText(sum)])});
+  const RE=[...D.rechnungen.values()].filter(o=>o.nr&&o.status!=='entwurf'&&(inR(o.datum,r)||inR(o.bezahltAm,r))).sort((a,b)=>a.nr.localeCompare(b.nr));
+  for(const o of RE)try{files.push({name:uniq('Rechnungen/'+pdfName(o,undefined,false)),data:buildPdf(o,undefined,false).output('blob')})}catch(e){console.warn(e);fehlen.push({rechnung:o.nr})}
+  if(fehlen.length)files.push({name:uniq('Fehlende_Belege.txt'),data:new Blob(['\ufeffFolgende Belege fehlen in diesem Export:\r\n\r\n'+fehlen.map(a=>a.rechnung?'Rechnung '+a.rechnung+' (PDF konnte nicht erstellt werden)':de(a.bezahltAm)+'  '+(a.lieferant||'')+'  '+eur(aCalc(a).brutto)+'  '+(a.beleg&&a.beleg.f?'(Beleg liegt auf einem anderen Gerät)':'(kein Beleg erfasst)')).join('\r\n')+'\r\n'])});
+  const name='Steuerberater_'+tag+'.zip',zip=await zipBlob(files);
+  let wo='';
+  if(ablageMoeglich()&&cloudTransport())try{const id=await (async()=>{const base=bBasis();if(!S.bb||S.bb.p!==base){S.bb={p:base,id:await pfadId(base)};S.bo={}}
+     let par='/me/drive/items/'+S.bb.id,i=null;for(const n of[y,'Steuerberater']){i=(await folderAt(par,n)).id;par='/me/drive/items/'+i}return i})();
+    const x=await putBin({dir:id},name,zip);if(x.s===200||x.s===201)wo=' und in OneDrive unter „'+bBasis().split('/').pop()+' › '+y+' › Steuerberater“ abgelegt';else throw grErr(x)}
+   catch(e){console.warn(e);wo=' (in OneDrive konnte sie gerade nicht abgelegt werden: '+String((e&&(e.error||e.message))||e).slice(0,120)+')'}
+  const d=today();for(const x of A){const a=D.ausgaben.get(x.a.id);if(a&&!a.exp){a.exp={d,zr:tag};put('ausgaben',a,0)}}
+  await saveFile(name,zip);
+  ask('Export für den Steuerberater','Die Datei „'+name+'“ ist erstellt'+wo+'. Sie enthält '+E.length+' Zahlungseingänge, '+A.length+' Ausgaben und '+RE.length+' Rechnungs-PDFs.'+(fehlen.length?' Achtung: '+fehlen.length+(fehlen.length>1?' Belege fehlen':' Beleg fehlt')+' – siehe „Fehlende_Belege.txt“ in der ZIP-Datei.':'')+' Schicke die Datei deinem Steuerberater, z. B. per E-Mail oder als OneDrive-Link.',[['OK',null,1]]);
+  refresh()}
+ catch(e){console.error(e);toast('Export nicht möglich: '+((e&&(e.error||e.message))||e))}
+ finally{exBusy=false;btn.disabled=false;btn.textContent=alt}}
+$('#exZip').onclick=exportZip;
+$('#exDatev').onclick=()=>{const r=zrRange(AW.y,AW.z);flushAll();saveFile(datevName(r),datevBlob(r))};
+
+/* ---- Einstellungen: Konten ---- */
+function renderKonten(){const el=$('#ktoList');if(!el)return;const o=CFG.konten||{};
+ el.innerHTML=[...KONTEN.map(k=>[k[0],k[1]]),...KATS.map(k=>[k[0],'Ausgaben: '+k[1]])].map(([k,l])=>{const d=(KATS.find(x=>x[0]===k)||KONTEN.find(x=>x[0]===k))[skr()==='04'?3:2];
+  return`<div><label for="kto_${k}">${esc(l)}</label><input id="kto_${k}" data-kto="${k}" inputmode="numeric" placeholder="${d}" value="${esc(o[k]||'')}"></div>`}).join('')}
+$('#v-einstellungen').addEventListener('input',e=>{const el=e.target;if(el.dataset.kto){const v=el.value.trim();CFG.konten={...(CFG.konten||{})};if(v)CFG.konten[el.dataset.kto]=v;else delete CFG.konten[el.dataset.kto];saveCfg()}
+ if(el.id==='s_skr')renderKonten()});
+
 const startHot=d=>{restore=d||null};
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}
 route();connect();

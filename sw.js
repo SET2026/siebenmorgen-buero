@@ -1,4 +1,4 @@
-const C="smb-v1.5.1";
+const C="smb-v1.5.2";
 const SHELL=['./','manifest.json','lib/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js','lib/qrcode.js','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

@@ -240,7 +240,7 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
 .aubel.mini{max-width:140px;margin:0}.aubel.mini img{max-height:100px}
 .frdok{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 tr.storno td{text-decoration:line-through;opacity:.6}
-.subsec{padding:0 14px 14px}.subsec h3{font-size:16px;margin:14px 0 8px;color:var(--head)}
+.subsec{padding:0 14px 14px}.ebfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ebfotos>div{border:1px solid var(--line,#ccd);border-radius:8px;padding:6px;font-size:13px;display:flex;flex-direction:column;gap:4px}.ebfotos img{max-width:100%;max-height:90px;object-fit:contain}#ebSig img{max-height:40px;vertical-align:middle;background:#fff}.subsec h3{font-size:16px;margin:14px 0 8px;color:var(--head)}
 #v-inventar .sec select,#v-fahrten .tools select{width:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -621,6 +621,33 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <div><label for="fz_reifen">Reifenwechsel</label><input type="date" id="fz_reifen" data-fz="reifen"></div>
     <div><label for="fz_vers">Versicherung läuft ab / Kündigungsfrist</label><input type="date" id="fz_vers" data-fz="vers"></div>
   </div><div class="note" style="border:0;padding:6px 0 0">Die Termine erscheinen unter „Dokumente und Fristen“ und – wenn eingeschaltet – in deinem Outlook-Kalender.</div></div>
+  <div class="subsec" id="ivEbBox" hidden><h3>Einlagebeleg (Privatvermögen → Betriebsvermögen)</h3><div class="note" id="ebNote" style="border:0;padding:0 0 8px"></div>
+   <div id="ebFelder"><div class="in" style="padding:0">
+    <div><label for="eb_nutz">Betriebliche Nutzung in %</label><input id="eb_nutz" data-eb="nutz" inputmode="numeric" placeholder="100"></div>
+    <div><label for="eb_zustand">Zustand</label><select id="eb_zustand" data-eb="zustand"></select></div>
+    <div class="w"><label for="eb_zubehoer">Zubehör / Lieferumfang</label><input id="eb_zubehoer" data-eb="zubehoer" autocomplete="off"></div>
+    <div><label for="eb_kaufpreis">Ursprünglicher Kaufpreis brutto in €</label><input id="eb_kaufpreis" data-eb="kaufpreis" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="eb_haendler">Händler / Herkunft (Kauf, Geschenk, Erbe …)</label><input id="eb_haendler" data-eb="haendler" autocomplete="off"></div>
+    <div><label for="eb_kaufbeleg">Kaufbeleg vorhanden?</label><select id="eb_kaufbeleg" data-eb="kaufbeleg"><option value="">–</option><option value="ja">ja</option><option value="nein">nein</option></select></div>
+    <div><label for="eb_nd">Nutzungsdauer lt. AfA-Tabelle (Jahre)</label><input id="eb_nd" data-eb="nd" inputmode="numeric" autocomplete="off"></div>
+    <div class="w"><span class="status" id="ebAk"></span></div>
+   </div>
+   <h3 style="font-size:15px">Teilwert: Was würde ein Käufer heute zahlen? (2–3 Vergleichsangebote)</h3><div id="ebVgl"></div>
+   <div class="in" style="padding:0">
+    <div class="w"><span class="status" id="ebTw"></span></div>
+    <div class="w"><label for="eb_begr">Begründung bei Abweichung (Zustand, Zubehör, Akkus …)</label><input id="eb_begr" data-eb="begr" autocomplete="off"></div>
+    <div class="w"><span class="status" id="ebWert"></span> <button type="button" class="btn s" id="ebWertOk" hidden>Als Einlagewert übernehmen</button></div>
+    <div><label for="eb_rnd">Restnutzungsdauer bei AfA (Jahre)</label><input id="eb_rnd" data-eb="rnd" inputmode="numeric" autocomplete="off"></div>
+    <div><label>Weitere Anlagen</label><label class="chk"><input type="checkbox" data-ebc="kaufbelegAnl"> Kaufbeleg</label> <label class="chk"><input type="checkbox" data-ebc="kalib"> Kalibrierschein</label></div>
+    <div class="w"><label for="eb_bem">Bemerkungen zum Beleg</label><input id="eb_bem" data-eb="bem" autocomplete="off"></div>
+   </div>
+   <h3 style="font-size:15px">Fotos des Gegenstands</h3><div class="ebfotos" id="ebFotos"></div>
+   <h3 style="font-size:15px">Bestätigung</h3><div class="in" style="padding:0">
+    <div><label for="eb_ort">Ort</label><input id="eb_ort" data-eb="ort" autocomplete="off"></div>
+    <div><label>Unterschrift</label><div class="frdok"><span id="ebSig"></span><button type="button" class="btn s" id="ebSigBtn">Unterschreiben</button></div></div>
+   </div></div>
+   <div class="frdok" style="margin-top:10px"><button type="button" class="btn p s" id="ebPdf">Einlagebeleg erstellen (PDF)</button><span id="ebPdfLink"></span><span class="status" id="ebSt"></span><button type="button" class="btn s d" id="ebStorno" hidden>Beleg stornieren</button></div>
+  </div>
   <div class="subsec"><h3>Prüfungen und Kalibrierungen</h3><div id="ivPr"></div>
     <div id="ivPrNeu" hidden class="in" style="padding:8px 0 0">
       <div><label for="pr_datum">Datum</label><input type="date" id="pr_datum"></div>
@@ -874,7 +901,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5.1";
+const APP_VER="v1.5.2";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1197,7 +1224,7 @@ const nrKey=(kind,datum)=>kind==='K'||isSET(kind)?kind:kind+'-'+(datum||today())
 const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):isSET(kind)?key+'-'+pad(n,kind==='SET-FZ'?2:3):kind==='EG'?key+'-'+pad(n,3):key+'-'+pad(n,4);
 // Eigenbelege EG-JJJJ-NNN (wie in der Inventarliste): ein Nummernkreis für Ausgaben (Feld eg) und Einlagen im Inventar (Feld belegnr)
 function egMax(key){let m=0;const f=v=>{v=String(v||'');if(v.startsWith(key+'-')){const n=parseInt(v.slice(key.length+1),10);if(n>m)m=n}};
- for(const a of D.ausgaben.values()){f(a.eg);f(a.belegnr)}for(const o of D.inventar.values())f(o.belegnr);return m}
+ for(const a of D.ausgaben.values()){f(a.eg);f(a.belegnr)}for(const o of D.inventar.values()){f(o.belegnr);for(const st of(o.eb&&o.eb.storno)||[])f(st.nr)}return m}
 const nrFloor=(kind,key)=>kind==='EG'?Math.max(1,egMax(key)+1):kind==='K'?Math.max(10001,usedMax('kunden','K')+1):isSET(kind)?Math.max(1,usedMax('inventar',key+'-')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
 async function takeNr(kind,datum){const key=nrKey(kind,datum);
  if(cloudTransport()){
@@ -2212,7 +2239,7 @@ $('#fmDel').onclick=()=>{const f=FE;if(!f)return;const sc=fDef(f.code),n=ablageM
   [['Abbrechen'],['Löschen',()=>{for(const x of fDateien(f)){FS.del(x.f).catch(()=>{});fURL.delete(x.f)}remove('formulare',f.id);go('vorort')},1]])};
 
 /* ---- Unterschrift im Vollbild (wie in den Tablet-Formularen) ---- */
-const sigOv=$('#sigOv'),sigCv=$('#sigCan'),sigCx=sigCv.getContext('2d');let sigId=null,sigSt=[],sigCur=null,sigLW=0,sigY=0;
+const sigOv=$('#sigOv'),sigCv=$('#sigCan'),sigCx=sigCv.getContext('2d');let sigId=null,sigCb=null,sigSt=[],sigCur=null,sigLW=0,sigY=0;
 function sigSize(){const r=sigCv.getBoundingClientRect(),d=window.devicePixelRatio||1;sigCv.width=Math.round(r.width*d);sigCv.height=Math.round(r.height*d);sigCx.setTransform(d,0,0,d,0,0);sigDraw()}
 function sigDraw(){const r=sigCv.getBoundingClientRect();sigCx.clearRect(0,0,r.width,r.height);sigCx.lineCap='round';sigCx.lineJoin='round';sigCx.strokeStyle='#0B2340';sigCx.fillStyle='#0B2340';
  const lw=Math.max(2.5,Math.min(r.width,r.height)/130);sigCx.lineWidth=lw;
@@ -2227,13 +2254,13 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(!sigOv.classList.contains('o
 addEventListener('orientationchange',()=>setTimeout(()=>{if(sigOv.classList.contains('on')){sigOv.style.height=innerHeight+'px';sigLW=0;sigSize()}},350));
 sigOv.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
 sigOv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-function sigOpen(id){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+function sigOpen(id,titel,cb){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  sigY=scrollY;document.body.style.top=-sigY+'px';document.body.classList.add('lock');sigOv.style.height=innerHeight+'px';sigLW=0;
- let g=null;fWalk(FSC,it=>{if(it.t==='sigs')it.s.forEach(x=>{if(x.id===id)g=x})});
- sigId=id;sigSt=[];sigCur=null;$('#sigTitle').textContent=g?g.l:'Unterschrift';sigOv.classList.add('on');requestAnimationFrame(sigSize)}
-function sigClose(){sigOv.classList.remove('on');sigId=null;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,sigY)}
+ let g=null;if(!cb)fWalk(FSC,it=>{if(it.t==='sigs')it.s.forEach(x=>{if(x.id===id)g=x})});
+ sigId=id;sigCb=cb||null;sigSt=[];sigCur=null;$('#sigTitle').textContent=titel||(g?g.l:'Unterschrift');sigOv.classList.add('on');requestAnimationFrame(sigSize)}
+function sigClose(){sigOv.classList.remove('on');sigId=null;sigCb=null;document.body.classList.remove('lock');document.body.style.top='';window.scrollTo(0,sigY)}
 $('#sigCancel').onclick=sigClose;$('#sigClr').onclick=()=>{sigSt=[];sigDraw()};
-$('#sigOk').onclick=()=>{if(!sigSt.length||!FE||!sigId)return;
+$('#sigOk').onclick=()=>{if(!sigSt.length||!(sigCb||(FE&&sigId)))return;
  const r=sigCv.getBoundingClientRect(),W=Math.round(r.width*2),H=Math.round(r.height*2),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0B2340';x.fillStyle='#0B2340';const lw=Math.max(5,Math.min(W,H)/130);x.lineWidth=lw;let x0=W,y0=H,x1=0,y1=0;
  for(const st of sigSt){const p=st.map(q=>[q[0]*W,q[1]*H]);p.forEach(([a,b])=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)});
@@ -2241,7 +2268,7 @@ $('#sigOk').onclick=()=>{if(!sigSt.length||!FE||!sigId)return;
  const pad=lw*3;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W,x1+pad);y1=Math.min(H,y1+pad);
  const tw=Math.max(1,Math.round(x1-x0)),th=Math.max(1,Math.round(y1-y0)),sc=Math.min(1,600/tw);   // klein halten: steckt im Datensatz
  const o=document.createElement('canvas');o.width=Math.max(1,Math.round(tw*sc));o.height=Math.max(1,Math.round(th*sc));o.getContext('2d').drawImage(c,x0,y0,tw,th,0,0,o.width,o.height);
- FE.g[sigId]=o.toDataURL('image/png');sigClose();fRender();fSave()};
+ const u=o.toDataURL('image/png');if(sigCb){const f=sigCb;sigClose();f(u);return}FE.g[sigId]=u;sigClose();fRender();fSave()};
 
 /* ---- Stundennachweis: Stunden ausrechnen, Summen bilden, in eine Rechnung übernehmen ---- */
 const fStd=a=>/^(std|stunde|h\b)/i.test(String((a&&a.einheit)||'').trim());   // Artikel wird nach Stunden abgerechnet
@@ -2741,6 +2768,9 @@ async function egNachholen(){let ch=false;
   a.ts=Date.now();await put('ausgaben',a,0);ch=true}
  for(const o0 of[...D.inventar.values()])if(o0.egWart&&!o0.belegnr){const z=await egVergeben(o0.zugang);if(!z)break;
   const o=D.inventar.get(o0.id);if(!o||o.belegnr)continue;o.belegnr=z;delete o.egWart;o.ts=Date.now();await put('inventar',o,0);ch=true}
+ for(const o0 of[...D.inventar.values()])if(o0.eb&&o0.eb.pdfWart&&o0.belegnr&&o0.nr&&!o0.nrV){
+  const blob=await ebPdfBlob(o0);if(!blob)continue;const o=D.inventar.get(o0.id);if(!o||!o.eb||!o.eb.pdfWart)continue;
+  const id=uid()+'.pdf';await FS.put(id,blob);o.eb.pdf={f:id,typ:'pdf'};delete o.eb.pdfWart;o.ts=Date.now();await put('inventar',o,0);ch=true}
  return ch}
 async function belegeRun(){let ch=false,fehler='';
  try{if(await egNachholen())ch=true}catch(e){if(e&&e.net)throw e;console.warn('EG-Nummern',e)}
@@ -2840,6 +2870,9 @@ async function exportZip(){if(exBusy)return;exBusy=true;const btn=$('#exZip');bt
    ['Ausgaben netto',d2(summe(A,'netto'))],...(kl?[]:[['Vorsteuer',d2(summe(A,'vst'))]]),['Ausgaben brutto',d2(summe(A,'brutto'))],['Überschuss (netto)',d2(r2(summe(E,'netto')-summe(A,'netto')))],...(kl?[]:[['USt-Zahllast',d2(r2(summe(E,'ust')-summe(A,'vst')))]]),
    [],['Kategorie','Konto','Netto','Vorsteuer'],...KATS.map(k=>{const l=A.filter(x=>katDef(x.a.kat)[0]===k[0]);return l.length?[k[1],konto(k[0]),d2(summe(l,'netto')),d2(summe(l,'vst'))]:null}).filter(Boolean)];
   files.push({name:uniq('Auswertung_'+tag+'.csv'),data:new Blob([csvText(sum)])});
+  const EL=[...D.inventar.values()].filter(o=>o.herkunft===EINLAGE&&o.belegnr&&inR(o.zugang,r)).sort((a,b)=>a.belegnr.localeCompare(b.belegnr)),eln=new Map();
+  for(const o of EL)if(o.eb&&o.eb.pdf&&o.eb.pdf.f){const b=await anhBlob(o.eb.pdf);if(b){eln.set(o.id,uniq('Einlagen/'+ebName(o)));files.push({name:eln.get(o.id),data:b})}}
+  if(EL.length)files.push({name:uniq('Einlagen_'+tag+'.csv'),data:new Blob([csvText([['Eigenbeleg-Nr.','Datum der Einlage','Inventar-ID','Bezeichnung','Hersteller / Typ','Seriennummer','Einlagewert','Grundlage','Behandlung','Betriebl. Nutzung %','Beleg-Datei']].concat(EL.map(o=>{const c=ebCalc(o);return[o.belegnr,de(o.zugang),o.nr,o.bez,o.typ,o.sn,d2(numIn(o.wert)),o.eb&&o.eb.fest?(c.grund==='fak'?'fortgeführte AK':'Teilwert'):'',o.behandlung||'',(o.eb&&o.eb.nutz)||'',eln.get(o.id)||'(nicht im Programm erstellt)']})))])});
   const RE=[...D.rechnungen.values()].filter(o=>o.nr&&o.status!=='entwurf'&&(inR(o.datum,r)||inR(o.bezahltAm,r))).sort((a,b)=>a.nr.localeCompare(b.nr));
   for(const o of RE)try{files.push({name:uniq('Rechnungen/'+pdfName(o,undefined,false)),data:buildPdf(o,undefined,false).output('blob')})}catch(e){console.warn(e);fehlen.push({rechnung:o.nr})}
   if(fehlen.length)files.push({name:uniq('Fehlende_Belege.txt'),data:new Blob(['\ufeffFolgende Belege fehlen in diesem Export:\r\n\r\n'+fehlen.map(a=>a.rechnung?'Rechnung '+a.rechnung+' (PDF konnte nicht erstellt werden)':de(a.bezahltAm)+'  '+(a.lieferant||'')+'  '+eur(aCalc(a).brutto)+'  '+(a.beleg&&a.beleg.f?'(Beleg liegt auf einem anderen Gerät)':'(kein Beleg erfasst)')).join('\r\n')+'\r\n'])});
@@ -2851,7 +2884,7 @@ async function exportZip(){if(exBusy)return;exBusy=true;const btn=$('#exZip');bt
    catch(e){console.warn(e);wo=' (in OneDrive konnte sie gerade nicht abgelegt werden: '+String((e&&(e.error||e.message))||e).slice(0,120)+')'}
   const d=today();for(const x of A){const a=D.ausgaben.get(x.a.id);if(a&&!a.exp){a.exp={d,zr:tag};put('ausgaben',a,0)}}
   await saveFile(name,zip);
-  ask('Export für den Steuerberater','Die Datei „'+name+'“ ist erstellt'+wo+'. Sie enthält '+E.length+' Zahlungseingänge, '+A.length+' Ausgaben und '+RE.length+' Rechnungs-PDFs.'+(fehlen.length?' Achtung: '+fehlen.length+(fehlen.length>1?' Belege fehlen':' Beleg fehlt')+' – siehe „Fehlende_Belege.txt“ in der ZIP-Datei.':'')+' Schicke die Datei deinem Steuerberater, z. B. per E-Mail oder als OneDrive-Link.',[['OK',null,1]]);
+  ask('Export für den Steuerberater','Die Datei „'+name+'“ ist erstellt'+wo+'. Sie enthält '+E.length+' Zahlungseingänge, '+A.length+' Ausgaben'+(EL.length?', '+EL.length+' Einlage'+(EL.length>1?'n':''):'')+' und '+RE.length+' Rechnungs-PDFs.'+(fehlen.length?' Achtung: '+fehlen.length+(fehlen.length>1?' Belege fehlen':' Beleg fehlt')+' – siehe „Fehlende_Belege.txt“ in der ZIP-Datei.':'')+' Schicke die Datei deinem Steuerberater, z. B. per E-Mail oder als OneDrive-Link.',[['OK',null,1]]);
   refresh()}
  catch(e){console.error(e);toast('Export nicht möglich: '+((e&&(e.error||e.message))||e))}
  finally{exBusy=false;btn.disabled=false;btn.textContent=alt}}
@@ -2898,12 +2931,17 @@ const frTag=x=>{const s=frStand(x),t=tageBis(x.datum);return`<span class="tag ${
 const FR_ORDNER=a=>{const x=FR_ART.find(y=>y[0]===a);return x?x[1]:''};
 function anhAlle(col,o){const a=[];if(!o)return a;
  if(col==='inventar'){if(o.foto&&o.foto.f)a.push({x:o.foto,rel:'04_Inventar',name:(o.nr||'Geraet')+'_Foto.'+(o.foto.typ||'jpg')});
-  for(const p of o.pruef||[])if(p.dok&&p.dok.f)a.push({x:p.dok,rel:'04_Inventar',name:dName((o.nr||'Geraet')+'_'+ascii(p.art||'Pruefung')+'_'+String(p.datum||today()).slice(0,4))+'.'+(p.dok.typ||'pdf')})}
+  for(const p of o.pruef||[])if(p.dok&&p.dok.f)a.push({x:p.dok,rel:'04_Inventar',name:dName((o.nr||'Geraet')+'_'+ascii(p.art||'Pruefung')+'_'+String(p.datum||today()).slice(0,4))+'.'+(p.dok.typ||'pdf')});
+  const eb=o.eb,eg=o.belegnr||o.nr||'Einlage';
+  if(eb){(eb.fotos||[]).forEach((x,i)=>{if(x&&x.f)a.push({x,rel:'04_Inventar',name:dName(eg+'_Foto'+(i+1))+'.'+(x.typ||'jpg')})});
+   (eb.vgl||[]).forEach((v,i)=>{if(v&&v.bild&&v.bild.f)a.push({x:v.bild,rel:'04_Inventar',name:dName(eg+'_Angebot'+(i+1))+'.'+(v.bild.typ||'jpg')})});
+   if(eb.pdf&&eb.pdf.f)a.push({x:eb.pdf,bj:String(o.zugang||today()).slice(0,4),name:ebName(o)});
+   for(const st of eb.storno||[])if(st.pdf&&st.pdf.f)a.push({x:st.pdf,bj:String(st.zugang||o.zugang||today()).slice(0,4),name:dName(st.nr+'_'+(st.zugang||o.zugang)+'_Einlage_'+(o.nr||''))+'.pdf'})}}
  if(col==='fristen')for(const d of o.dok||[])if(d&&d.f){const g=o.bezug&&D.inventar.get(o.bezug);
   a.push({x:d,rel:FR_ORDNER(o.art),name:dName((g&&g.nr?g.nr+'_':'')+ascii(o.titel||o.art||'Dokument').slice(0,50)+'_'+(d.d||o.datum||today()))+'.'+(d.typ||'pdf')})}
  return a}
 const anhOffen=(col,o)=>anhAlle(col,o).filter(y=>y.x.up!==y.x.f).length+((o&&o.weg)||[]).length;
-const anhBereit=(col,o)=>col!=='inventar'||(o.nr&&!o.nrV);   // Gerätedateien tragen die Nummer im Namen
+const anhBereit=(col,o)=>col!=='inventar'||(o.nr&&!o.nrV&&!o.egWart);   // Gerätedateien tragen die Nummer im Namen
 async function anhBlob(x){if(!x||!x.f)return null;let b=null;try{b=await FS.get(x.f)}catch(e){}
  if(!b&&x.od&&cloudTransport())try{b=await getBin(x.od);if(b)await FS.put(x.f,b).catch(()=>{})}catch(e){}return b}
 async function anhOrdner(rel){const base=fBasis();if(!S.fb||S.fb.p!==base){S.fb={p:base,id:await pfadId(base)};S.fo={}}
@@ -2919,9 +2957,9 @@ async function anhDoc(col,id){const cur=()=>D[col].get(id);let o=cur(),ch=false;
   let r=null,neu=false;
   for(let i=0;i<2&&!r;i++)try{
    if(j.x.od){const x=await putBin({item:j.x.od},j.name,blob);if(x.s===200||x.s===201){r=x;break}if(x.s!==404)throw grErr(x);j.x.od=null}
-   const x=await putBin({dir:await anhOrdner(j.rel)},j.name,blob);if(x.s===200||x.s===201){r=x;neu=true;break}
-   if(x.s===404&&i===0){S.fb=null;continue}throw grErr(x)}
-  catch(e){if(e&&e.again&&i===0){S.fb=null;continue}throw e}
+   const x=await putBin({dir:j.bj?await bOrdner({datum:j.bj+'-01-01',eigen:true}):await anhOrdner(j.rel)},j.name,blob);if(x.s===200||x.s===201){r=x;neu=true;break}
+   if(x.s===404&&i===0){S.fb=null;S.bb=null;continue}throw grErr(x)}
+  catch(e){if(e&&e.again&&i===0){S.fb=null;S.bb=null;continue}throw e}
   const k=r.j();if(!k.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
   o=cur();const e=o&&anhAlle(col,o).find(y=>y.x.f===fid);
   if(!e){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(k.id)).catch(()=>{});if(!o)return ch;continue}
@@ -2982,7 +3020,7 @@ function invDialog(id,katVor){const o=id&&D.inventar.get(id);ivNeu=!o;
  // Fahrzeug: Fristen aus „Dokumente und Fristen“
  ivFz={};for(const [k] of FZ_FR){const f=[...D.fristen.values()].find(x=>x.bezug===IV.id&&x.fzk===k&&!x.erledigt);ivFz[k]=f?f.datum:''}
  $$('#invdlg [data-fz]').forEach(el=>el.value=el.dataset.fz in ivFz?ivFz[el.dataset.fz]:((IV.fz||{})[el.dataset.fz]??''));
- $('#ivPrNeu').hidden=true;ivStand();ivFoto();ivPruef();$('#invdlg').style.display='flex';if(ivNeu)setTimeout(()=>$('#iv_bez').focus(),30)}
+ $('#ivPrNeu').hidden=true;ivStand();ivFoto();ivPruef();ebRender();$('#invdlg').style.display='flex';if(ivNeu)setTimeout(()=>$('#iv_bez').focus(),30)}
 function ivStand(){const o=IV;if(!o)return;$('#ivT').textContent=ivNeu?'Neues Gerät':(o.nr||'Gerät')+' · '+(o.bez||'');
  $('#ivNr').textContent=o.nr?o.nr+(o.nrV?' (vorläufig)':''):'Nummer wird beim Speichern vergeben ('+'SET-'+o.kat+'-…)';
  $('#ivVor').textContent=behVorschlag(o.wert)?'Vorschlag: '+behVorschlag(o.wert)+' (mit dem Steuerberater abstimmen)':'';
@@ -2994,7 +3032,7 @@ function ivPruef(){const o=IV,l=[...(o.pruef||[])].sort((a,b)=>String(b.datum).l
  $('#ivPr').innerHTML=l.length?`<table class="stack"><thead><tr><th>Datum</th><th>Art</th><th>Ergebnis</th><th>Notiz</th><th>Dokument</th></tr></thead><tbody>${l.map(p=>`<tr><td>${de(p.datum)}</td><td>${esc(p.art)}</td><td>${p.ergebnis==='bestanden'?'<span class="tag bezahlt">bestanden</span>':'<span class="tag ueber">'+esc(p.ergebnis)+'</span>'}</td><td>${esc(p.notiz||'')}</td><td><span data-prdok="${esc(p.id)}"></span> ${anhTag(p.dok)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Prüfung eingetragen.</div>';
  for(const p of l)if(p.dok&&p.dok.f)anhZeigen($(`[data-prdok="${p.id}"]`),p.dok,true)}
 $('#invdlg').addEventListener('input',e=>{const el=e.target;if(!IV)return;
- if(el.dataset.iv){IV[el.dataset.iv]=el.value;if(el.dataset.iv==='kat'&&!IV.nr){IV.intervall=String(kat(el.value)[2]||'');$('#iv_intervall').value=IV.intervall}ivStand()}
+ if(el.dataset.iv){IV[el.dataset.iv]=el.value;if(el.dataset.iv==='kat'&&!IV.nr){IV.intervall=String(kat(el.value)[2]||'');$('#iv_intervall').value=IV.intervall}ivStand();if(el.dataset.iv==='herkunft')ebRender();else ebZeigen()}
  if(el.dataset.fz){if(el.dataset.fz in ivFz)ivFz[el.dataset.fz]=el.value;else IV.fz={...(IV.fz||{}),[el.dataset.fz]:el.value}}});
 $('#ivFotoCam').onclick=()=>dateiWaehlen(true,x=>{if(!IV)return;const alt=IV.foto;if(alt&&alt.f&&!(ivAlt&&ivAlt.foto&&ivAlt.foto.f===alt.f))FS.del(alt.f).catch(()=>{});
  IV.foto={...x,od:alt&&alt.od&&x.typ===alt.typ?alt.od:null};if(alt&&alt.od&&x.typ!==alt.typ)IV.weg=[...(IV.weg||[]),alt.od];ivFoto()});
@@ -3011,19 +3049,174 @@ $('#prOk').onclick=()=>{if(!IV)return;const d=$('#pr_datum').value;if(!d)return 
 $('#prAb').onclick=()=>{if(prDok)FS.del(prDok.f).catch(()=>{});prDok=null;$('#ivPrNeu').hidden=true};
 function ivVerwerfen(){const o=IV,alt=ivAlt,keep=new Set(alt?anhAlle('inventar',alt).map(y=>y.x.f):[]);if(o)for(const y of anhAlle('inventar',o))if(!keep.has(y.x.f))FS.del(y.x.f).catch(()=>{})}
 $('#ivCancel').onclick=()=>{ivVerwerfen();IV=null;$('#invdlg').style.display='none'};
-$('#ivSave').onclick=async()=>{const o=IV;if(!o)return;o.bez=(o.bez||'').trim();if(!o.bez)return toast('Bitte eine Bezeichnung eintragen, z. B. „Installationstester“.');
+$('#ivSave').onclick=()=>ivSpeichern(false);
+async function ivSpeichern(beleg){const o=IV;if(!o)return;o.bez=(o.bez||'').trim();if(!o.bez)return toast('Bitte eine Bezeichnung eintragen, z. B. „Installationstester“.');
  const b=$('#ivSave');b.disabled=true;
  try{if(!o.nr){const r=await takeNr('SET-'+o.kat);if(!o.nr){o.nr=r.nr;if(r.vorl)o.nrV=o.id}}
-  if(o.herkunft==='Einlage Privatvermögen'&&!String(o.belegnr||'').trim()){const z=await egVergeben(o.zugang);if(z){o.belegnr=z;delete o.egWart}else o.egWart=1}else delete o.egWart;
+  if(o.herkunft===EINLAGE&&!String(o.belegnr||'').trim()){const z=await egVergeben(o.zugang);if(z){o.belegnr=z;delete o.egWart}else o.egWart=1}else delete o.egWart;
+  if(beleg&&o.eb&&!o.eb.fest){o.eb.fest=today();delete o.eb.pdfWart;let blob=null;
+   if(o.belegnr&&!o.nrV)try{blob=await ebPdfBlob(o)}catch(e){console.warn('Einlagebeleg',e)}
+   if(blob){const id=uid()+'.pdf';await FS.put(id,blob);o.eb.pdf={f:id,typ:'pdf'}}else o.eb.pdfWart=1}
   if(o.kat==='FZ')fzFristen(o);
   const keep=new Set(anhAlle('inventar',o).map(y=>y.x.f));if(ivAlt)for(const y of anhAlle('inventar',ivAlt))if(!keep.has(y.x.f))FS.del(y.x.f).catch(()=>{});
-  o.ts=Date.now();put('inventar',o,0);toast((ivNeu?'Gerät angelegt: ':'Gespeichert: ')+o.nr+(o.herkunft==='Einlage Privatvermögen'&&o.belegnr&&(!ivAlt||ivAlt.belegnr!==o.belegnr)?' · Eigenbeleg '+o.belegnr:'')+(o.egWart?' · EG-Nummer folgt mit Internet':'')+(o.nrV?' (Nummer vorläufig, bis wieder Internet da ist)':'')+(ivNeu?' – Nummer aufs Gerät kleben.':''));
+  o.ts=Date.now();put('inventar',o,0);if(beleg)toast('Einlagebeleg '+(o.belegnr||'')+' erstellt'+(o.eb.pdf?' – das PDF kommt beim Abgleich nach OneDrive.':' – das PDF folgt, sobald wieder Internet da ist.')+(ivNeu?' Gerätenummer '+o.nr+' aufs Gerät kleben.':''));else toast((ivNeu?'Gerät angelegt: ':'Gespeichert: ')+o.nr+(o.herkunft===EINLAGE&&o.belegnr&&(!ivAlt||ivAlt.belegnr!==o.belegnr)?' · Eigenbeleg '+o.belegnr:'')+(o.egWart?' · EG-Nummer folgt mit Internet':'')+(o.nrV?' (Nummer vorläufig, bis wieder Internet da ist)':'')+(ivNeu?' – Nummer aufs Gerät kleben.':''));
   IV=null;$('#invdlg').style.display='none';refresh();syncSoon(1500)}
- catch(e){toast('Nummer konnte nicht vergeben werden: '+((e&&(e.error||e.message))||e))}finally{b.disabled=false}};
+ catch(e){toast('Nummer konnte nicht vergeben werden: '+((e&&(e.error||e.message))||e))}finally{b.disabled=false}}
 // Fahrzeug-Termine als Fristen mit Bezug auf das Fahrzeug
 function fzFristen(o){for(const [k,l,m] of FZ_FR){const d=ivFz[k]||'',f=[...D.fristen.values()].find(x=>x.bezug===o.id&&x.fzk===k&&!x.erledigt);
  if(f){if(f.datum!==d){if(d){f.datum=d;f.ts=Date.now();put('fristen',f,0)}else{f.erledigt=today();f.ts=Date.now();put('fristen',f,0)}}}
  else if(d)put('fristen',{id:uid(),titel:l+' '+(o.fz&&o.fz.kennz||o.bez||''),art:'Fahrzeug',datum:d,wdh:m,vorlauf:k==='reifen'?14:30,bezug:o.id,fzk:k,notiz:'',dok:[],ts:Date.now()},0)}}
+/* ---- Einlagebeleg (wie die Vorlage „Einlagebeleg_Privatvermoegen_Betriebsvermoegen.pdf“) ---- */
+// inventar.eb: Angaben, Fotos (4) und Vergleichsangebote (3) mit Screenshot, Unterschrift (Bild im Datensatz), PDF.
+// Nach dem Erstellen (eb.fest) unveränderbar; ein falscher Beleg wird storniert (eb.storno) und bekommt eine neue EG-Nr.
+const EINLAGE='Einlage Privatvermögen',EB_ZU=['neuwertig','gut','gebraucht','stark gebraucht','defekt / reparaturbedürftig'],
+ EB_FOTO=['Foto 1: Gesamtansicht','Foto 2: Typenschild / Seriennummer','Foto 3: Zubehör / Lieferumfang','Foto 4: Zustand / Gebrauchsspuren'];
+const ebName=o=>dName(o.belegnr+'_'+o.zugang+'_Einlage_'+o.nr)+'.pdf';
+const ebNeu=()=>({nutz:'100',zustand:'gut',zubehoer:'',kaufpreis:'',haendler:'',kaufbeleg:'',nd:'',begr:'',rnd:'',bem:'',ort:String(CFG.plzort||'').replace(/^\d+\s*/,''),vgl:[{},{},{}],fotos:[null,null,null,null]});
+function ebCalc(o){const eb=o.eb||{},kp=numIn(eb.kaufpreis),kd=o.kaufdatum||'',zd=o.zugang||'',nd=+String(eb.nd||'').replace(',','.')||0;
+ const drei=!!(kd&&zd&&zd<(+kd.slice(0,4)+3)+kd.slice(4));
+ const mon=kd&&zd?Math.max(0,(+zd.slice(0,4)-+kd.slice(0,4))*12+(+zd.slice(5,7)-+kd.slice(5,7))):0;
+ const afa=drei&&kp&&nd?r2(Math.min(kp,kp*mon/(nd*12))):null,fak=afa!=null?r2(kp-afa):null;
+ const pr=(eb.vgl||[]).map(v=>numIn(v&&v.p)).filter(x=>x>0),tw=pr.length?r2(pr.reduce((a,b)=>a+b,0)/pr.length):null;
+ const vor=fak!=null&&tw!=null?Math.min(fak,tw):tw!=null?tw:fak;
+ const w=numIn(o.wert),grund=fak!=null&&w&&Math.abs(w-fak)<0.005&&(tw==null||fak<=tw)?'fak':'tw';
+ return{kp,drei,mon,nd,afa,fak,tw,n:pr.length,vor,grund,zuHoch:fak!=null&&w>fak+0.005}}
+const ebAktiv=()=>IV&&IV.herkunft===EINLAGE;
+const ebAltBeleg=o=>!!(o.belegnr&&!(o.eb&&(o.eb.fest||o.eb.pdf))&&ivAlt&&ivAlt.belegnr===o.belegnr);   // z. B. EG-2026-001 aus der Excel-Liste
+function ebRender(){const box=$('#ivEbBox');if(!ebAktiv()){box.hidden=true;ivSperre(false);return}box.hidden=false;
+ const o=IV;if(!o.eb)o.eb=ebNeu();const eb=o.eb;eb.vgl=[0,1,2].map(i=>(eb.vgl||[])[i]||{});eb.fotos=[0,1,2,3].map(i=>(eb.fotos||[])[i]||null);
+ const fest=!!eb.fest,alt=ebAltBeleg(o);
+ $('#eb_zustand').innerHTML=EB_ZU.map(x=>`<option>${esc(x)}</option>`).join('');
+ $$('#ivEbBox [data-eb]').forEach(el=>{el.value=eb[el.dataset.eb]??'';el.disabled=fest});
+ $$('#ivEbBox [data-ebc]').forEach(el=>{el.checked=!!eb[el.dataset.ebc];el.disabled=fest});
+ $('#ebVgl').innerHTML=`<table class="stack"><thead><tr><th>Nr.</th><th>Quelle (Plattform, Link, Händler)</th><th>Datum</th><th>Zustand</th><th>Preis in €</th><th>Screenshot</th></tr></thead><tbody>${eb.vgl.map((v,i)=>`<tr><td>${i+1}</td>
+  <td><input data-ebv="${i}.q" value="${esc(v.q||'')}" autocomplete="off"${fest?' disabled':''}></td><td><input type="date" data-ebv="${i}.d" value="${esc(v.d||'')}"${fest?' disabled':''}></td>
+  <td><input data-ebv="${i}.z" value="${esc(v.z||'')}" autocomplete="off"${fest?' disabled':''}></td><td><input data-ebv="${i}.p" value="${esc(v.p||'')}" inputmode="decimal" autocomplete="off"${fest?' disabled':''}></td>
+  <td><span data-ebvb="${i}"></span>${fest?'':` <button type="button" class="btn s" data-ebvadd="${i}">${v.bild&&v.bild.f?'Ersetzen':'Hinzufügen'}</button>${v.bild&&v.bild.f?` <button type="button" class="btn s d" data-ebvdel="${i}">Entfernen</button>`:''}`}</td></tr>`).join('')}</tbody></table>`;
+ eb.vgl.forEach((v,i)=>{if(v.bild&&v.bild.f)anhZeigen($(`[data-ebvb="${i}"]`),v.bild,true)});
+ $('#ebFotos').innerHTML=EB_FOTO.map((l,i)=>{const x=eb.fotos[i];return`<div><b>${esc(l)}</b><span data-ebfb="${i}">${x&&x.f?'':'<span class="aubel leer">kein Foto</span>'}</span>${fest?'':`<span><button type="button" class="btn s" data-ebfadd="${i}" data-cam="1">Foto</button> <button type="button" class="btn s" data-ebfadd="${i}">Datei</button>${x&&x.f?` <button type="button" class="btn s d" data-ebfdel="${i}">Entfernen</button>`:''}</span>`}</div>`}).join('');
+ eb.fotos.forEach((x,i)=>{if(x&&x.f)anhZeigen($(`[data-ebfb="${i}"]`),x,true)});
+ $('#ebSig').innerHTML=sigOk(eb.sig)?`<img src="${eb.sig}" alt="Unterschrift">`:'<span class="aubel leer">noch nicht unterschrieben</span>';
+ $('#ebSigBtn').hidden=fest;
+ $('#ebFelder').hidden=alt;$('#ebPdf').hidden=fest||alt;
+ $('#ebStorno').hidden=!(fest||alt);$('#ebStorno').textContent=alt?'Neuen Beleg im Programm erstellen':'Beleg stornieren';
+ $('#ebNote').innerHTML=alt?`Für diese Einlage gibt es schon den Eigenbeleg <b>${esc(o.belegnr)}</b> (z. B. aus der Excel-Liste). Hier ist nichts weiter nötig. Nur wenn der Beleg falsch ist: neuen Beleg erstellen – die alte Nummer wird dann als storniert vermerkt.`
+  :fest?`Einlagebeleg <b>${esc(o.belegnr||'(Nummer folgt)')}</b> erstellt am ${de(eb.fest)}. Er lässt sich nicht mehr ändern; ist er falsch, stornieren und neu erstellen.`
+  :'Angaben wie in deiner Vorlage ausfüllen, dann „Einlagebeleg erstellen“. Das Programm vergibt die EG-Nummer, erstellt das PDF und legt es in OneDrive unter „'+esc(bBasis().split('/').pop())+' › Jahr › Eigenbelege“ ab. Pflicht: Bezeichnung, Kategorie, Datum der Einlage und Einlagewert.';
+ $('#ebSt').innerHTML=eb.pdf&&eb.pdf.f?anhTag(eb.pdf):eb.pdfWart?'<span class="tag entwurf">PDF folgt, sobald die Nummern feststehen</span>':'';
+ if(eb.pdf&&eb.pdf.f)anhZeigen($('#ebPdfLink'),eb.pdf);else $('#ebPdfLink').innerHTML='';
+ ivSperre(fest);ebZeigen()}
+function ivSperre(an){['iv_kat','iv_bez','iv_typ','iv_sn','iv_herkunft','iv_kaufdatum','iv_zugang','iv_belegnr','iv_wert'].forEach(i=>{const el=$('#'+i);if(i==='iv_kat')el.disabled=an||!!(IV&&IV.nr);else el.disabled=an})}
+function ebZeigen(){if(!ebAktiv()||!IV.eb)return;const c=ebCalc(IV);
+ $('#ebAk').textContent=c.drei?(c.afa!=null?'Gekauft in den letzten 3 Jahren vor der Einlage: Kaufpreis '+eur(c.kp)+' abzgl. fiktive AfA '+eur(c.afa)+' ('+c.mon+' Monate bei '+c.nd+' Jahren) = fortgeführte AK '+eur(c.fak)+' (Obergrenze).':'Gekauft in den letzten 3 Jahren vor der Einlage: Kaufpreis und Nutzungsdauer eintragen, dann rechnet das Programm die Obergrenze aus.')
+  :IV.kaufdatum?'Gekauft vor mehr als 3 Jahren: es gilt der Teilwert.':'Kaufdatum (oben) eintragen, damit die 3-Jahres-Regel geprüft wird.';
+ $('#ebTw').textContent=c.tw!=null?'Durchschnitt der Vergleichspreise ('+c.n+'): '+eur(c.tw):'Noch keine Vergleichspreise.';
+ $('#ebWert').textContent=c.vor!=null?'Vorschlag Einlagewert: '+eur(c.vor)+(c.fak!=null&&c.tw!=null?(c.fak<c.tw?' (fortgeführte AK, niedriger als der Teilwert)':' (Teilwert)'):'')+(c.zuHoch?' · Achtung: der eingetragene Wert liegt über der Obergrenze.':''):'';
+ $('#ebWertOk').hidden=!!IV.eb.fest||c.vor==null||Math.abs(numIn(IV.wert)-c.vor)<0.005}
+async function ebDatei(slot,x){const eb=IV&&IV.eb;if(!eb)return;const [art,i]=slot,alt=art==='f'?eb.fotos[i]:(eb.vgl[i]||{}).bild;
+ const altGes=ivAlt&&ivAlt.eb&&(art==='f'?(ivAlt.eb.fotos||[])[i]:((ivAlt.eb.vgl||[])[i]||{}).bild);
+ if(alt&&alt.f&&!(altGes&&altGes.f===alt.f))FS.del(alt.f).catch(()=>{});
+ let neu=null;if(x){neu={...x,od:alt&&alt.od&&x.typ===alt.typ?alt.od:null};if(alt&&alt.od&&x.typ!==alt.typ)IV.weg=[...(IV.weg||[]),alt.od]}else if(alt&&alt.od)IV.weg=[...(IV.weg||[]),alt.od];
+ if(art==='f')eb.fotos[i]=neu;else eb.vgl[i]={...eb.vgl[i],bild:neu};ebRender()}
+$('#ivEbBox').addEventListener('click',e=>{if(!IV||!IV.eb||IV.eb.fest)return;let b;
+ if(b=e.target.closest('[data-ebfadd]')){const i=+b.dataset.ebfadd;dateiWaehlen(!!b.dataset.cam,x=>{if(x.typ==='pdf')return toast('Bitte ein Foto wählen.'),FS.del(x.f).catch(()=>{});ebDatei(['f',i],x)})}
+ else if(b=e.target.closest('[data-ebfdel]'))ebDatei(['f',+b.dataset.ebfdel],null);
+ else if(b=e.target.closest('[data-ebvadd]')){const i=+b.dataset.ebvadd;dateiWaehlen(false,x=>ebDatei(['v',i],x))}
+ else if(b=e.target.closest('[data-ebvdel]'))ebDatei(['v',+b.dataset.ebvdel],null)});
+$('#ivEbBox').addEventListener('input',e=>{const el=e.target,eb=IV&&IV.eb;if(!eb||eb.fest)return;
+ if(el.dataset.eb)eb[el.dataset.eb]=el.value;else if(el.dataset.ebc)eb[el.dataset.ebc]=el.checked;
+ else if(el.dataset.ebv){const [i,k]=el.dataset.ebv.split('.');eb.vgl[+i]={...eb.vgl[+i],[k]:el.value}}ebZeigen()});
+$('#ebWertOk').onclick=()=>{const c=ebCalc(IV);if(c.vor==null)return;IV.wert=d2(c.vor);$('#iv_wert').value=IV.wert;ivStand();ebZeigen()};
+$('#ebSigBtn').onclick=()=>sigOpen('eb','Unterschrift '+(CFG.inhaber||'Inhaber/in'),u=>{if(IV&&IV.eb&&!IV.eb.fest){IV.eb.sig=u;ebRender()}});
+$('#ebPdf').onclick=()=>{const o=IV;if(!o||!o.eb)return;
+ const f=[!String(o.bez||'').trim()&&'Bezeichnung',!o.kat&&'Kategorie',!o.zugang&&'Datum der Einlage',!numIn(o.wert)&&'Einlagewert'].filter(Boolean);
+ if(f.length)return ask('Einlagebeleg erstellen','Es fehlt noch: '+f.join(', ')+'.',[['OK',null,1]]);
+ const c=ebCalc(o),w=[];if(c.zuHoch)w.push('Der Einlagewert liegt über den fortgeführten Anschaffungskosten (3-Jahres-Regel).');
+ if(!c.n)w.push('Es ist kein Vergleichsangebot eingetragen.');if(!sigOk(o.eb.sig))w.push('Der Beleg ist nicht unterschrieben – bitte ausdrucken und von Hand unterschreiben.');
+ ask('Einlagebeleg erstellen','Das Programm vergibt die Eigenbeleg-Nummer und erstellt das PDF. Danach lässt sich der Beleg nicht mehr ändern, nur stornieren.'+(w.length?' Hinweis: '+w.join(' '):''),[['Abbrechen'],['Beleg erstellen',()=>ivSpeichern(true),1]])};
+$('#ebStorno').onclick=()=>{const o=IV;if(!o||!o.eb)return;const alt=ebAltBeleg(o);
+ ask(alt?'Neuen Einlagebeleg erstellen':'Einlagebeleg stornieren',(o.belegnr?'Der Beleg '+o.belegnr+' wird als storniert vermerkt'+(alt?'':' (das PDF bleibt in OneDrive)')+'. ':'')+'Danach kannst du die Angaben ändern und einen neuen Beleg mit neuer EG-Nummer erstellen. Nummern werden nie neu vergeben.',
+  [['Abbrechen'],[alt?'Neu erstellen':'Stornieren',()=>{const eb=o.eb;
+   if(o.belegnr){eb.storno=[...(eb.storno||[]),{nr:o.belegnr,zugang:o.zugang,d:today(),pdf:eb.pdf||null,extern:alt||undefined}];o.bem=((o.bem||'')+(o.bem?'\n':'')+'Eigenbeleg '+o.belegnr+' storniert am '+de(today())).trim();$('#iv_bem').value=o.bem}
+   eb.pdf=null;delete eb.fest;delete eb.pdfWart;delete eb.sig;o.belegnr='';$('#iv_belegnr').value='';ebRender();toast('Storniert. Angaben prüfen und den Beleg neu erstellen.')},1]])};
+
+async function ebBild(x){if(!x||!x.f)return{};const b=await anhBlob(x);if(!b)return null;if(x.typ==='pdf')return{pdf:1};
+ const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});return{u}}
+// PDF erzeugen; null, wenn ein Foto noch auf einem anderen Gerät liegt
+async function ebPdfBlob(o){const eb=o.eb||{},fotos=[],vgl=[];
+ for(const x of eb.fotos||[]){const b=await ebBild(x);if(!b)return null;fotos.push(b)}
+ for(const v of eb.vgl||[]){const b=await ebBild(v&&v.bild);if(!b)return null;vgl.push(b)}
+ return ebPdf(o,fotos,vgl).output('blob')}
+function ebPdf(o,fotos,vgl){const {jsPDF}=window.jspdf;if(!jsPDF)throw new Error('PDF-Bibliothek nicht geladen');
+ const doc=new jsPDF({unit:'mm',format:'a4'}),eb=o.eb||{},c=ebCalc(o),L=15,R=195,W=R-L,NAVY=[11,35,64],GR=[110,120,135];let y=0,seite=1;const zf=n=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+ const font=(sz,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz)};
+ const fuss=()=>{font(7.5);doc.setTextColor(...GR);doc.text([CFG.firma,CFG.inhaber,CFG.strasse,CFG.plzort].filter(Boolean).join(' · '),L,287);doc.text('Einlagebeleg · Seite '+seite+' von 3',R,287,{align:'right'});doc.setTextColor(0)};
+ const kopf=(t,u)=>{y=18;font(13.5,1);doc.setTextColor(...NAVY);doc.text(t,L,y);doc.setTextColor(0);y+=5;font(8);doc.setTextColor(...GR);doc.text(u,L,y);doc.setTextColor(0);y+=6};
+ const sec=t=>{y+=1.5;doc.setFillColor(...NAVY);doc.rect(L,y,W,5.5,'F');font(8.5,1);doc.setTextColor(255);doc.text(t,L+2,y+3.9);doc.setTextColor(0);y+=7.5};
+ const felder=fs=>{const tot=fs.reduce((s,f)=>s+(f[2]||1),0);let x=L,h=10;
+  const ls=fs.map(f=>{font(9.5);return doc.splitTextToSize(String(f[1]??'')||' ',W*(f[2]||1)/tot-3)});h=Math.max(9.2,5.4+4.2*Math.max(...ls.map(l=>l.length)));
+  fs.forEach((f,i)=>{const w=W*(f[2]||1)/tot;font(7);doc.setTextColor(...GR);doc.text(f[0],x+1,y+2.5);doc.setTextColor(0);font(9.5);doc.text(ls[i],x+1,y+6.2);
+   doc.setDrawColor(...GR);doc.setLineWidth(0.2);doc.line(x+1,y+h-1,x+w-2,y+h-1);x+=w});y+=h};
+ const opts=(lab,list,sel)=>{font(7);doc.setTextColor(...GR);doc.text(lab,L+1,y+2.5);doc.setTextColor(0);let x=L+1,yy=y+4;font(8.5);
+  for(const [k,t] of list){const tw=doc.getTextWidth(t)+8;if(x+tw>R){x=L+1;yy+=5}doc.setDrawColor(0);doc.rect(x,yy,3,3);if(k===sel||(Array.isArray(sel)&&sel.includes(k))){doc.line(x,yy,x+3,yy+3);doc.line(x+3,yy,x,yy+3)}doc.text(t,x+4.5,yy+2.6);x+=tw}
+  y=yy+6};
+ // Seite 1
+ kopf('Einlagebeleg: Privatvermögen » Betriebsvermögen','Übernahme eines Wirtschaftsguts in das Betriebsvermögen (§ 4 Abs. 1 S. 8, § 6 Abs. 1 Nr. 5 EStG) · ein Blatt je Gegenstand');
+ doc.setDrawColor(...NAVY);doc.setLineWidth(0.5);doc.rect(R-46,8,46,12);font(7);doc.setTextColor(...GR);doc.text('Eigenbeleg-Nr. (EG-JJJJ-NNN)',R-44,11.5);doc.setTextColor(0);font(12,1);doc.text(o.belegnr||'',R-44,17.5);
+ sec('1  BETRIEB UND EINLAGE');
+ felder([['Inhaber/in (Einlegende/r)',CFG.inhaber],['Betrieb',CFG.firma],['Steuernummer',CFG.stnr||'']]);
+ felder([['Datum der Einlage',de(o.zugang)],['Inventar-ID (SET-KK-NNN)',o.nr],['Betriebl. Nutzung in %',eb.nutz?eb.nutz+' %':''],['Einsatzort (Werkstatt, Fahrzeug, Büro …)',o.standort,1.4]]);
+ sec('2  GEGENSTAND');
+ felder([['Bezeichnung',o.bez,1.3],['Hersteller / Modell',o.typ]]);
+ felder([['Seriennummer',o.sn],['Zubehör / Lieferumfang',eb.zubehoer,1.4],['Letzte Kalibrierung (Messgeräte)',o.kat==='MG'&&o.letzte?de(o.letzte):'']]);
+ opts('Kategorie',[['MG','MG Messgerät'],['WZ','WZ Werkzeug'],['LE','LE Leiter'],['IT','IT'],['FZ','FZ Fahrzeug'],['BG','BG Sonstiges']],o.kat);
+ opts('Zustand',EB_ZU.map(z=>[z,z]),eb.zustand);
+ sec('3  URSPRÜNGLICHE ANSCHAFFUNG');
+ felder([['Anschaffungsdatum',o.kaufdatum?de(o.kaufdatum):''],['Kaufpreis brutto in €',c.kp?zf(c.kp):''],['Händler / Herkunft (Kauf, Geschenk, Erbe …)',eb.haendler,1.6]]);
+ const y0=y;opts('Kaufbeleg vorhanden?',[['ja','ja'],['nein','nein']],eb.kaufbeleg);const y1=y;y=y0;
+ {font(7);doc.setTextColor(...GR);doc.text('Anschaffung in den letzten 3 Jahren vor Einlage?',L+70,y+2.5);doc.setTextColor(0);font(8.5);
+  [['ja',c.drei],['nein',!c.drei&&!!o.kaufdatum]].forEach(([t,b],i)=>{const x=L+70+i*16;doc.rect(x,y+4,3,3);if(b){doc.line(x,y+4,x+3,y+7);doc.line(x+3,y+4,x,y+7)}doc.text(t,x+4.5,y+6.6)})}y=Math.max(y1,y+10);
+ font(7.5);doc.setTextColor(...GR);doc.text('Nur wenn „ja“: fortgeführte Anschaffungskosten = Kaufpreis abzgl. AfA für die Zeit von der Anschaffung bis zur Einlage',L+1,y+1);doc.setTextColor(0);y+=3;
+ felder([['Kaufpreis in €',c.drei&&c.kp?zf(c.kp):''],['abzgl. fiktive AfA bis Einlage in €',c.afa!=null?zf(c.afa)+(c.mon?' ('+c.mon+' Mon.)':''):''],['Nutzungsdauer lt. AfA-Tabelle (Jahre)',c.drei&&c.nd?String(c.nd):''],['= fortgeführte AK in €',c.fak!=null?zf(c.fak):'']]);
+ sec('4  TEILWERT: WAS WÜRDE EIN KÄUFER HEUTE ZAHLEN?');
+ {const cols=[['Nr.',10],['Quelle (Plattform, Link, Händler)',80],['Datum',25],['Zustand',35],['Preis in €',30]];let x=L;font(7);doc.setTextColor(...GR);cols.forEach(([t,w])=>{doc.text(t,x+1,y+2.5);x+=w});doc.setTextColor(0);y+=4;
+  (eb.vgl||[{},{},{}]).slice(0,3).forEach((v,i)=>{let x=L;font(9);const q=doc.splitTextToSize(String(v.q||''),78).slice(0,2),h=Math.max(6,q.length*4+2);
+   [String(i+1),q,v.d?de(v.d):'',String(v.z||''),numIn(v.p)?zf(numIn(v.p)):''].forEach((t,k)=>{doc.text(t,x+1,y+4,k===4?{}:{});x+=cols[k][1]});doc.setDrawColor(...GR);doc.line(L,y+h,R,y+h);y+=h});y+=1}
+ felder([['Durchschnitt Vergleichspreise in €',c.tw!=null?zf(c.tw):''],['Begründung bei Abweichung (Zustand, Zubehör, Akkus …)',eb.begr,2.4]]);
+ sec('5  EINLAGEWERT UND BEHANDLUNG IN DER BUCHHALTUNG');
+ {const yy=y;felder([['Einlagewert in €',numIn(o.wert)?zf(numIn(o.wert)):''],['',' ',2.4]]);const ye=y;y=yy;doc.setFillColor(255);doc.rect(L+W/3.4+1,y,W-W/3.4-1,9.5,'F');
+  const x0=L+W/3.4+2;font(7);doc.setTextColor(...GR);doc.text('Grundlage des Einlagewerts',x0,y+2.5);doc.setTextColor(0);font(8.5);
+  [['Teilwert (Abschnitt 4)',c.grund==='tw'],['fortgeführte AK (Abschnitt 3, wenn niedriger)',c.grund==='fak']].reduce((x,[t,b])=>{doc.rect(x,y+4,3,3);if(b){doc.line(x,y+4,x+3,y+7);doc.line(x+3,y+4,x,y+7)}doc.text(t,x+4.5,y+6.6);return x+doc.getTextWidth(t)+10},x0);y=ye}
+ const beh=o.behandlung||'';opts('Behandlung',[['g','GWG sofort (bis 800 €)'],['s','Sammelposten (250,01–1.000 €, 5 Jahre)'],['a','AfA über Restnutzungsdauer: '+(eb.rnd?eb.rnd+' ':'___ ')+'Jahre']],/GWG|Sofort/.test(beh)?'g':beh==='Sammelposten'?'s':beh==='AfA'?'a':'');
+ opts('Anlagen',[['f','Fotos (Seite 2)'],['k','Kaufbeleg'],['v','Screenshots Angebote (Seite 2)'],['c','Kalibrierschein']],[fotos.some(x=>x.u)&&'f',eb.kaufbelegAnl&&'k',vgl.some(x=>x.u||x.pdf)&&'v',eb.kalib&&'c'].filter(Boolean));
+ felder([['Bemerkungen',eb.bem]]);
+ sec('6  BESTÄTIGUNG');font(8.5);
+ doc.text(doc.splitTextToSize('Ich bestätige, dass der Gegenstand ab dem oben genannten Datum dauerhaft dem Betrieb dient und die Angaben vollständig und wahrheitsgemäß sind. Vergleichsangebote und Fotos sind diesem Beleg beigefügt.',W-2),L+1,y+1);y+=8;
+ {const yb=y+12;if(sigOk(eb.sig))try{const p=doc.getImageProperties(eb.sig);let h=12,w=h*p.width/p.height;if(w>60){w=60;h=w*p.height/p.width}doc.addImage(eb.sig,'PNG',L+W*0.55,yb-h-0.5,w,h)}catch(e){}
+  font(9.5);doc.text(eb.ort||'',L+1,yb-2);doc.text(eb.fest?de(eb.fest):'',L+W*0.3,yb-2);doc.setDrawColor(...GR);[[0,0.27],[0.3,0.52],[0.55,1]].forEach(([a,b])=>doc.line(L+W*a+1,yb,L+W*b-2,yb));
+  font(7);doc.setTextColor(...GR);doc.text('Ort',L+1,yb+3);doc.text('Datum',L+W*0.3+1,yb+3);doc.text('Unterschrift Inhaber/in',L+W*0.55+1,yb+3);doc.setTextColor(0)}
+ fuss();
+ // Seite 2
+ doc.addPage();seite=2;kopf('Fotos und Vergleichsangebote','Anlage zum Einlagebeleg');felder([['Beleg-Nr.',o.belegnr],['Gegenstand (aus Seite 1)',[o.nr,o.bez,o.typ].filter(Boolean).join(' · '),3]]);
+ const bild=(b,x,yy,w,h,t)=>{doc.setDrawColor(...GR);doc.rect(x,yy,w,h);font(7.5);doc.setTextColor(...GR);doc.text(t,x+1.5,yy+3.5);doc.setTextColor(0);
+  if(b&&b.u)try{const p=doc.getImageProperties(b.u);const s=Math.min((w-4)/p.width,(h-8)/p.height),iw=p.width*s,ih=p.height*s;doc.addImage(b.u,'JPEG',x+(w-iw)/2,yy+5+(h-6-ih)/2,iw,ih)}catch(e){}
+  else if(b&&b.pdf){font(8.5);doc.text(doc.splitTextToSize('als PDF-Datei abgelegt (gleiche Beleg-Nr.)',w-6),x+3,yy+h/2)}
+  else{font(8);doc.setTextColor(...GR);doc.text('–',x+w/2,yy+h/2,{align:'center'});doc.setTextColor(0)}};
+ sec('A  FOTOS DES GEGENSTANDS');{const w=(W-4)/2,h=62;[0,1,2,3].forEach(i=>bild(fotos[i],L+(i%2)*(w+4),y+Math.floor(i/2)*(h+4),w,h,EB_FOTO[i]));y+=2*h+10}
+ sec('B  SCREENSHOTS DER VERGLEICHSANGEBOTE (ZU ABSCHNITT 4)');{const w=(W-8)/3,h=70;[0,1,2].forEach(i=>bild(vgl[i],L+i*(w+4),y,w,h,'Angebot '+(i+1)+((eb.vgl||[])[i]&&eb.vgl[i].q?': '+String(eb.vgl[i].q).slice(0,28):'')));y+=h+4}
+ fuss();
+ // Seite 3
+ doc.addPage();seite=3;kopf('Ausfüllhinweise','Kurz erklärt: Wie du den Einlagebeleg richtig ausfüllst und was steuerlich gilt');
+ const abs=(t,txt)=>{font(10,1);doc.setTextColor(...NAVY);doc.text(t,L,y+3);doc.setTextColor(0);y+=5.5;font(8.5);for(const p of[].concat(txt)){const l=doc.splitTextToSize(p,W);doc.text(l,L,y+3);y+=l.length*3.9+1.5}y+=2};
+ abs('Wozu dient der Beleg?','Wenn du privat gekaufte Gegenstände (Werkzeug, Messgeräte, Laptop, Handy, Leitern …) dauerhaft im Betrieb nutzt, legst du sie in das Betriebsvermögen ein. Ohne Rechnung an den Betrieb brauchst du einen Eigenbeleg: Dieses Blatt ist der Buchungsbeleg. Gebucht wird z. B. „Betriebs- und Geschäftsausstattung / GWG an Privateinlage“. Ein Blatt pro Gegenstand; Kleinteile gleicher Art (z. B. ein Satz Schraubendreher) dürfen als ein Posten erfasst werden.');
+ abs('Abschnitt 4 – Teilwert ermitteln','Grundsätzlich wird mit dem Teilwert eingelegt, also dem Preis, den du heute für genau diesen gebrauchten Gegenstand zahlen müsstest. Belege ihn mit 2–3 Vergleichsangeboten (z. B. Kleinanzeigen, eBay mit Filter „verkaufte Artikel“, Gebrauchthändler) und füge die Screenshots (mit sichtbarem Datum) auf Seite 2 ein. Ohne Vergleichsangebote: Neupreis abzüglich eines nachvollziehbaren Abschlags für Alter und Zustand. Lieber realistisch als hoch ansetzen – überhöhte Werte sind bei Betriebsprüfungen ein klassischer Streitpunkt.');
+ abs('Abschnitt 3 – Die 3-Jahres-Regel','Hast du den Gegenstand innerhalb der letzten 3 Jahre vor der Einlage gekauft, darfst du höchstens die fortgeführten Anschaffungskosten ansetzen: Kaufpreis minus die Abschreibung, die bis zur Einlage angefallen wäre (lineare AfA nach amtlicher AfA-Tabelle, monatsgenau). Liegt der Teilwert darunter, gilt der niedrigere Teilwert. Beispiel: Installationstester für 1.500 € im Jan. 2025 gekauft, Nutzungsdauer 5 Jahre, Einlage Jan. 2026 » 1.500 € - 300 € = 1.200 € Obergrenze; Teilwert laut Vergleichsangeboten 1.100 € » Einlagewert 1.100 €.');
+ abs('Abschnitt 5 – Behandlung in der Buchhaltung (Stand 2026)',['• Einlagewert bis 800 €: Sofortabzug als geringwertiges Wirtschaftsgut (GWG). Ab 250 € in das Anlagen-/GWG-Verzeichnis aufnehmen.','• 250,01 € bis 1.000 €: alternativ Sammelposten, Auflösung über 5 Jahre. Das Wahlrecht gilt einheitlich für alle Zugänge eines Wirtschaftsjahres.','• Über 1.000 €: Abschreibung über die Restnutzungsdauer. Computer-Hardware und Software dürfen nach BMF-Schreiben mit einer Nutzungsdauer von 1 Jahr angesetzt werden – mit dem Steuerberater abstimmen.','• Umsatzsteuer: Aus einer Einlage gibt es keinen Vorsteuerabzug. Der Einlagewert wird ohne Umsatzsteuer-Aufteilung angesetzt.']);
+ abs('Betriebliche Nutzung (Abschnitt 1)','Über 50 % betriebliche Nutzung: notwendiges Betriebsvermögen. 10–50 %: Zuordnung zum Betrieb möglich (gewillkürtes Betriebsvermögen), unter 10 %: bleibt Privatvermögen. Bei Laptop und Handy mit privater Mitnutzung den Anteil realistisch schätzen. Fahrzeuge sind ein Sonderfall (1-%-Regel oder Fahrtenbuch) – hier vor der Einlage den Steuerberater fragen.');
+ abs('Mess- und Prüfgeräte','Für Installationstester, Gerätetester (DGUV V3) und Isolationsmessgeräte das letzte Kalibrierdatum eintragen und den Kalibrierschein beilegen. Das hilft bei der Wertermittlung und ist gleichzeitig dein Nachweis gegenüber Kunden, dass deine Messungen belastbar sind.');
+ abs('Ablage','Das Programm vergibt die Eigenbeleg-Nummer (EG-JJJJ-NNN) und legt das PDF als z. B. EG-2026-002_2026-12-22_Einlage_SET-MG-001.pdf unter Buchhaltung › Jahr › Eigenbelege ab, Fotos und Screenshots mit gleicher Beleg-Nr. im Ordner Inventar. Beleg mit Anlagen digital und unveränderbar aufbewahren, mindestens 8 Jahre; wer sicher gehen will, behält 10 Jahre. Ein falscher Beleg wird storniert und mit neuer EG-Nr. neu erstellt.');
+ abs('Hinweis','Diese Vorlage ersetzt keine Steuerberatung. Bei Fahrzeugen, hohen Einzelwerten oder Unsicherheit bei der Bewertung die Einlagen vor dem ersten Jahresabschluss gesammelt mit dem Steuerberater durchgehen.');
+ fuss();return doc}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ineu]');if(!b)return;e.preventDefault();if(view!=='inventar')go('inventar');invDialog(null,b.dataset.ineu||'WZ')});
 
 /* ================= Dokumente und Fristen ================= */

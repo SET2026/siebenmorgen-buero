@@ -512,6 +512,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <div><label for="z_K">Nächste Kunden-Nr.</label><input id="z_K" data-z="K" inputmode="numeric"></div>
       <div><label for="z_AN">Nächste Angebots-Nr. <span class="yr"></span></label><input id="z_AN" data-z="AN" inputmode="numeric"></div>
       <div><label for="z_RE">Nächste Rechnungs-Nr. <span class="yr"></span></label><input id="z_RE" data-z="RE" inputmode="numeric"></div>
+      <div><label for="z_EG">Nächste Eigenbeleg-Nr. (EG) <span class="yr"></span></label><input id="z_EG" data-z="EG" inputmode="numeric"></div>
     </div>
     <div class="note">Nummern werden nur hochgezählt, nie zurück. Vergebene Nummern bleiben gesperrt, auch bei stornierten Rechnungen.</div></div>
   <div class="card"><div class="sec"><h2>Standardtexte</h2></div><div class="in" id="setTexte"></div></div>
@@ -604,7 +605,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <div><label for="iv_herkunft">Herkunft</label><select id="iv_herkunft" data-iv="herkunft"></select></div>
     <div><label for="iv_kaufdatum">Kaufdatum (ursprünglich)</label><input type="date" id="iv_kaufdatum" data-iv="kaufdatum"></div>
     <div><label for="iv_zugang">Zugang / Einlage am</label><input type="date" id="iv_zugang" data-iv="zugang"></div>
-    <div><label for="iv_belegnr">Beleg-Nr. (EG / ER)</label><input id="iv_belegnr" data-iv="belegnr" autocomplete="off"></div>
+    <div><label for="iv_belegnr">Beleg-Nr. (EG / ER)</label><input id="iv_belegnr" data-iv="belegnr" autocomplete="off" placeholder="bei Einlage: wird vergeben"></div>
     <div><label for="iv_wert">Wert in € (Einlagewert / Anschaffung netto)</label><input id="iv_wert" data-iv="wert" inputmode="decimal" autocomplete="off"></div>
     <div><label for="iv_behandlung">Behandlung in der Buchhaltung</label><select id="iv_behandlung" data-iv="behandlung"></select><span class="status" id="ivVor"></span></div>
     <div><label for="iv_intervall">Prüfintervall in Monaten (leer = keine Pflicht)</label><input id="iv_intervall" data-iv="intervall" inputmode="numeric"></div>
@@ -873,7 +874,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5";
+const APP_VER="v1.5.1";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1193,15 +1194,18 @@ function usedMax(col,key){let m=0;for(const x of D[col].values()){const n=String
 const NRK={K:'kunden',AN:'angebote',RE:'rechnungen'},VF={kunden:'knr',angebote:'nr',inventar:'nr'};
 const isSET=k=>/^SET-[A-Z]{2}$/.test(k);   // Inventar: SET-KK-NNN (Fahrzeuge SET-FZ-NN), ohne Jahr
 const nrKey=(kind,datum)=>kind==='K'||isSET(kind)?kind:kind+'-'+(datum||today()).slice(0,4);
-const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):isSET(kind)?key+'-'+pad(n,kind==='SET-FZ'?2:3):key+'-'+pad(n,4);
-const nrFloor=(kind,key)=>kind==='K'?Math.max(10001,usedMax('kunden','K')+1):isSET(kind)?Math.max(1,usedMax('inventar',key+'-')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
+const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):isSET(kind)?key+'-'+pad(n,kind==='SET-FZ'?2:3):kind==='EG'?key+'-'+pad(n,3):key+'-'+pad(n,4);
+// Eigenbelege EG-JJJJ-NNN (wie in der Inventarliste): ein Nummernkreis für Ausgaben (Feld eg) und Einlagen im Inventar (Feld belegnr)
+function egMax(key){let m=0;const f=v=>{v=String(v||'');if(v.startsWith(key+'-')){const n=parseInt(v.slice(key.length+1),10);if(n>m)m=n}};
+ for(const a of D.ausgaben.values()){f(a.eg);f(a.belegnr)}for(const o of D.inventar.values())f(o.belegnr);return m}
+const nrFloor=(kind,key)=>kind==='EG'?Math.max(1,egMax(key)+1):kind==='K'?Math.max(10001,usedMax('kunden','K')+1):isSET(kind)?Math.max(1,usedMax('inventar',key+'-')+1):Math.max(1,usedMax(NRK[kind],key+'-')+1);
 async function takeNr(kind,datum){const key=nrKey(kind,datum);
  if(cloudTransport()){
   try{const n=await exklusiv(async()=>{await syncRun(false,true);return casNr(key,nrFloor(kind,key),false)});return{nr:nrFmt(kind,key,n),vorl:false}}
-  catch(e){if(kind==='RE')throw e;console.warn('Nummer ohne Verbindung vergeben',e)}}
- else if(kind==='RE'&&(IS_WEB||S.root))throw{error:'nicht angemeldet',login:true};   // Abgleich war hier schon eingerichtet: keine Nummer an OneDrive vorbei
+  catch(e){if(kind==='RE'||kind==='EG')throw e;console.warn('Nummer ohne Verbindung vergeben',e)}}
+ else if((kind==='RE'||kind==='EG')&&(IS_WEB||S.root))throw{error:'nicht angemeldet',login:true};   // Abgleich war hier schon eingerichtet: keine Nummer an OneDrive vorbei
  const n=Math.max(+ZAE[key]||0,nrFloor(kind,key));ZAE[key]=n+1;saveZae();
- return{nr:nrFmt(kind,key,n),vorl:kind!=='RE'&&mode==='lokal'&&!!(IS_WEB||(DS&&DS.drive))}}   // vorläufig nur, wo später ein Abgleich kommt
+ return{nr:nrFmt(kind,key,n),vorl:kind!=='RE'&&kind!=='EG'&&mode==='lokal'&&!!(IS_WEB||(DS&&DS.drive))}}   // vorläufig nur, wo später ein Abgleich kommt
 async function zGet(){const e=S.idx['config/zaehler'];
  const lies=f=>{let o={};try{o=JSON.parse(f.t)||{}}catch(x){}return o};
  if(e&&e.i&&!e.d){const f=await getFile(e.i);if(f)return{i:e.i,e:f.e,o:lies(f)}}
@@ -1609,15 +1613,19 @@ function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
  if(!o.lvon)return toast('Bitte das Leistungsdatum eintragen.');
  if(o.r13b&&!kunde(o).ustid)toast('Hinweis: Für § 13b sollte die USt-IdNr. des Kunden hinterlegt sein.');
  const c=calc(o);
- ask('Rechnung festschreiben',`${o.art||'Rechnung'} über ${eur(c.brutto)} an ${kName(kunde(o))}. Sie erhält jetzt die nächste fortlaufende Nummer und ist danach nicht mehr änderbar. Korrekturen gehen nur per Storno.`,
-  [['Abbrechen'],['Festschreiben & PDF',async()=>{
-   if(o.status!=='entwurf')return;let r;toast('Rechnungsnummer wird vergeben …');
+ // Entwurf mit älterem Datum (z. B. im Dezember angelegt, im Januar festgeschrieben): Rechnungsdatum = Ausstellungstag vorschlagen
+ const alt=!!(o.datum&&o.datum<today()),jw=alt&&o.datum.slice(0,4)!==today().slice(0,4);
+ const fest=heute=>async()=>{
+   if(o.status!=='entwurf')return;if(heute){o.datum=today();if(o.lvon&&o.lvon>o.datum)o.lvon=o.datum}let r;toast('Rechnungsnummer wird vergeben …');
    try{r=await takeNr('RE',o.datum)}catch(e){return nrFehler(e)}
    if(o.status!=='entwurf')return;
    o.nr=r.nr;o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.locked=Date.now();o.ts=Date.now();o.sum=c.brutto;
    await put('rechnungen',o,0);
    if(o.angebotId){const an=D.angebote.get(o.angebotId);if(an&&an.status==='offen'){an.status='angenommen';put('angebote',an,0)}}
-   fillEditor();pdfOut(o);toast('Rechnung '+o.nr+' festgeschrieben.')},1]]);
+   fillEditor();pdfOut(o);toast('Rechnung '+o.nr+' festgeschrieben.')};
+ ask('Rechnung festschreiben',`${o.art||'Rechnung'} über ${eur(c.brutto)} an ${kName(kunde(o))}. Sie erhält jetzt die nächste fortlaufende Nummer und ist danach nicht mehr änderbar. Korrekturen gehen nur per Storno.`
+  ,alt?[['Abbrechen'],['Datum '+de(o.datum)+' lassen',fest(false)],['Mit Datum von heute',fest(true),1]]:[['Abbrechen'],['Festschreiben & PDF',fest(false),1]],
+  alt?`<p class="warn" id="reDatHinweis" style="margin:0 0 16px"><b>Rechnungsdatum ist der ${de(o.datum)}.</b> ${jw?'Das ist noch im Vorjahr – die Rechnung bekäme eine Nummer von '+o.datum.slice(0,4)+'. ':''}Üblich ist der Tag, an dem die Rechnung ausgestellt wird (heute, ${de(today())}). Das Leistungsdatum bleibt.</p>`:'');
 }
 function markPaid(o){
  ask('Zahlungseingang',`Rechnung ${o.nr} über ${eur(calc(o).brutto)}`,[['Abbrechen'],['Als bezahlt speichern',()=>{o.status='bezahlt';o.bezahltAm=$('#payDate').value||today();put('rechnungen',o,0);if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+'.')},1]],
@@ -1892,6 +1900,7 @@ function renderSet(){
  $('#z_K').value=Math.max(+ZAE.K||10001,usedMax('kunden','K')+1);
  $('#z_AN').value=Math.max(+ZAE['AN-'+y]||1,usedMax('angebote','AN-'+y+'-')+1);
  $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
+ $('#z_EG').value=Math.max(+ZAE['EG-'+y]||1,egMax('EG-'+y)+1);
  $('#kordnerBox').hidden=$('#kordnerNote').hidden=!ablageMoeglich();
  $('#bordnerBox').hidden=$('#bordnerNote').hidden=!ablageMoeglich();renderKonten();
  $('#fordnerBox').hidden=$('#fordnerNote').hidden=!ablageMoeglich();
@@ -1939,7 +1948,7 @@ $('#v-einstellungen').addEventListener('input',e=>{
  if(el.dataset.s){CFG[el.dataset.s]=el.type==='checkbox'?el.checked:el.value;saveCfg()}
 });
 $('#v-einstellungen').addEventListener('change',e=>{const el=e.target;if(!el.dataset.z)return;const y=today().slice(0,4),z=el.dataset.z,v=parseInt(el.value,10);
- const key=z==='K'?'K':z+'-'+y,min=z==='K'?usedMax('kunden','K')+1:usedMax(z==='AN'?'angebote':'rechnungen',key+'-')+1;
+ const key=z==='K'?'K':z+'-'+y,min=z==='K'?usedMax('kunden','K')+1:z==='EG'?egMax(key)+1:usedMax(z==='AN'?'angebote':'rechnungen',key+'-')+1;
  if(!(v>=min)){toast('Nummern unter '+min+' sind schon vergeben.');renderSet();return}
  if(z!=='K'&&v<(+ZAE[key]||1)){toast('Nummernkreise können nur hochgezählt werden.');renderSet();return}
  ZAE[key]=v;saveZae();toast('Nächste Nummer gespeichert.')});
@@ -2671,13 +2680,14 @@ $('#auSave').onclick=async()=>{const a=AU;if(!a)return;
  if(!a.lieferant)return toast('Bitte eintragen, bei wem gekauft wurde.');
  const z=$('#au_zahl').value;if(z==='offen'){a.zahlart='offen';a.bezahltAm=''}else{a.zahlart=z;a.bezahltAm=a.bezahltAm||a.datum}
  if(a.eigen&&!(a.beleg&&a.beleg.f&&!a.beleg.gen)&&!a.text)return toast('Für einen Eigenbeleg bitte kurz beschreiben, wofür das Geld ausgegeben wurde.');
+ if(a.eigen&&!a.eg){const z=await egVergeben(a.datum);if(z){a.eg=z;delete a.egWart;if(!a.belegnr)a.belegnr=z}else a.egWart=1}
  if(a.eigen&&(!a.beleg||a.beleg.gen)){try{const blob=eigenbelegPdf(a),alt=a.beleg,id=uid()+'.pdf';await FS.put(id,blob);
    if(alt&&alt.f&&alt.f!==id)FS.del(alt.f).catch(()=>{});a.beleg={f:id,typ:'pdf',gen:true,od:alt&&alt.od||null}}
   catch(e){return toast('Eigenbeleg konnte nicht erstellt werden: '+((e&&e.message)||e))}}
  if(!a.eigen&&a.beleg&&a.beleg.gen){if(a.beleg.od)a.weg=[...(a.weg||[]),a.beleg.od];FS.del(a.beleg.f).catch(()=>{});a.beleg=null}
  a.ts=Date.now();const alt=auAlt;
  if(alt&&alt.beleg&&alt.beleg.f&&(!a.beleg||a.beleg.f!==alt.beleg.f))FS.del(alt.beleg.f).catch(()=>{});   // ersetzt oder entfernt
- auAlt=clone(a);put('ausgaben',a,0);toast('Ausgabe gespeichert.'+(aOhneBeleg(a)?' Es fehlt noch der Beleg.':''));AU=null;auAlt=null;$('#audlg').style.display='none';
+ auAlt=clone(a);put('ausgaben',a,0);toast((a.eigen&&a.eg?'Eigenbeleg '+a.eg+' gespeichert.':'Ausgabe gespeichert.')+(a.eigen&&a.egWart?' Die EG-Nummer wird vergeben, sobald wieder Internet da ist.':'')+(aOhneBeleg(a)?' Es fehlt noch der Beleg.':''));AU=null;auAlt=null;$('#audlg').style.display='none';
  if(auURL){URL.revokeObjectURL(auURL);auURL=null}refresh();syncSoon(1500)};
 $('#auDel').onclick=()=>{const a=AU;if(!a)return;const cur=D.ausgaben.get(a.id)||a;
  if(cur.exp)return ask('Ausgabe löschen','Diese Ausgabe wurde am '+de(cur.exp.d)+' schon an den Steuerberater übergeben und kann deshalb nicht mehr gelöscht werden. Wenn sie falsch ist, ändere sie und gib dem Steuerberater Bescheid.',[['OK',null,1]]);
@@ -2691,7 +2701,7 @@ $('#auNeuCam').addEventListener('change',e=>{const f=e.target.files&&e.target.fi
 
 /* ---- Eigenbeleg als PDF ---- */
 function eigenbelegPdf(a){const {jsPDF}=window.jspdf;if(!jsPDF)throw new Error('PDF-Bibliothek nicht geladen');const doc=new jsPDF({unit:'mm',format:'a4'}),c=aCalc(a);
- const L=25;let y=30;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Eigenbeleg',L,y);y+=8;
+ const L=25;let y=30;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Eigenbeleg'+(a.eg?' '+a.eg:''),L,y);y+=8;
  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(String(CFG.firma||'')+(CFG.plzort?' · '+CFG.strasse+', '+CFG.plzort:''),L,y);y+=14;
  const row=(k,v)=>{doc.setFont('helvetica','bold');doc.text(k,L,y);doc.setFont('helvetica','normal');const t=doc.splitTextToSize(String(v||'–'),110);doc.text(t,L+50,y);y+=6*t.length+3};
  row('Datum der Ausgabe',de(a.datum));row('Empfänger / Ort',a.lieferant);row('Zweck',a.text);row('Kategorie',katDef(a.kat)[1]);
@@ -2702,7 +2712,7 @@ function eigenbelegPdf(a){const {jsPDF}=window.jspdf;if(!jsPDF)throw new Error('
 
 /* ---- Belege nach OneDrive ---- */
 const bBasis=()=>String(CFG.bordner||DEF.bordner).trim();
-const aBelegName=(a,typ)=>dName(a.datum+'_'+(ascii(a.lieferant).slice(0,40)||'Beleg')+'_'+d2(aCalc(a).brutto).replace(',','-')+'EUR')+'.'+(typ||'jpg');
+const aBelegName=(a,typ)=>dName((a.eigen&&a.eg?a.eg+'_':'')+a.datum+'_'+(ascii(a.lieferant).slice(0,40)||'Beleg')+'_'+d2(aCalc(a).brutto).replace(',','-')+'EUR')+'.'+(typ||'jpg');
 async function bOrdner(a){const base=bBasis(),sub=a.datum.slice(0,4)+'/'+(a.eigen?'Eigenbelege':'Eingang');
  if(!S.bb||S.bb.p!==base){S.bb={p:base,id:await pfadId(base)};S.bo={}}
  let id=(S.bo||{})[sub];if(id)return id;let par='/me/drive/items/'+S.bb.id;
@@ -2722,7 +2732,18 @@ async function aHoch(id){const cur=()=>D.ausgaben.get(id);let a=cur(),ch=false;i
  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
  a=cur();if(!a||!a.beleg||a.beleg.f!==b.f){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(j.id)).catch(()=>{});return ch}   // inzwischen ersetzt oder gelöscht
  merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a.beleg.od=j.id;a.beleg.on=j.name||'';a.beleg.up=b.f;await put('ausgaben',a,0);return true}
+// EG-Nummer holen; null, wenn gerade keine sichere Vergabe möglich ist (dann beim nächsten Abgleich)
+async function egVergeben(datum){try{return(await takeNr('EG',datum||today())).nr}catch(e){console.warn('EG-Nummer später',e);return null}}
+async function egNachholen(){let ch=false;
+ for(const a0 of[...D.ausgaben.values()])if(a0.eigen&&!a0.eg&&a0.egWart&&!a0.exp){const z=await egVergeben(a0.datum);if(!z)break;
+  const a=D.ausgaben.get(a0.id);if(!a||a.eg)continue;a.eg=z;delete a.egWart;if(!a.belegnr)a.belegnr=z;
+  if(a.beleg&&a.beleg.gen){const alt=a.beleg,id=uid()+'.pdf';await FS.put(id,eigenbelegPdf(a));if(alt.f)FS.del(alt.f).catch(()=>{});a.beleg={f:id,typ:'pdf',gen:true,od:alt.od||null}}
+  a.ts=Date.now();await put('ausgaben',a,0);ch=true}
+ for(const o0 of[...D.inventar.values()])if(o0.egWart&&!o0.belegnr){const z=await egVergeben(o0.zugang);if(!z)break;
+  const o=D.inventar.get(o0.id);if(!o||o.belegnr)continue;o.belegnr=z;delete o.egWart;o.ts=Date.now();await put('inventar',o,0);ch=true}
+ return ch}
 async function belegeRun(){let ch=false,fehler='';
+ try{if(await egNachholen())ch=true}catch(e){if(e&&e.net)throw e;console.warn('EG-Nummern',e)}
  for(const a of[...D.ausgaben.values()].sort((x,y)=>(y.ts||0)-(x.ts||0))){if(!aOffenOD(a))continue;
   try{if(await aHoch(a.id))ch=true}
   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Beleg nach OneDrive',e)}}
@@ -2993,9 +3014,10 @@ $('#ivCancel').onclick=()=>{ivVerwerfen();IV=null;$('#invdlg').style.display='no
 $('#ivSave').onclick=async()=>{const o=IV;if(!o)return;o.bez=(o.bez||'').trim();if(!o.bez)return toast('Bitte eine Bezeichnung eintragen, z. B. „Installationstester“.');
  const b=$('#ivSave');b.disabled=true;
  try{if(!o.nr){const r=await takeNr('SET-'+o.kat);if(!o.nr){o.nr=r.nr;if(r.vorl)o.nrV=o.id}}
+  if(o.herkunft==='Einlage Privatvermögen'&&!String(o.belegnr||'').trim()){const z=await egVergeben(o.zugang);if(z){o.belegnr=z;delete o.egWart}else o.egWart=1}else delete o.egWart;
   if(o.kat==='FZ')fzFristen(o);
   const keep=new Set(anhAlle('inventar',o).map(y=>y.x.f));if(ivAlt)for(const y of anhAlle('inventar',ivAlt))if(!keep.has(y.x.f))FS.del(y.x.f).catch(()=>{});
-  o.ts=Date.now();put('inventar',o,0);toast((ivNeu?'Gerät angelegt: ':'Gespeichert: ')+o.nr+(o.nrV?' (Nummer vorläufig, bis wieder Internet da ist)':'')+(ivNeu?' – Nummer aufs Gerät kleben.':''));
+  o.ts=Date.now();put('inventar',o,0);toast((ivNeu?'Gerät angelegt: ':'Gespeichert: ')+o.nr+(o.herkunft==='Einlage Privatvermögen'&&o.belegnr&&(!ivAlt||ivAlt.belegnr!==o.belegnr)?' · Eigenbeleg '+o.belegnr:'')+(o.egWart?' · EG-Nummer folgt mit Internet':'')+(o.nrV?' (Nummer vorläufig, bis wieder Internet da ist)':'')+(ivNeu?' – Nummer aufs Gerät kleben.':''));
   IV=null;$('#invdlg').style.display='none';refresh();syncSoon(1500)}
  catch(e){toast('Nummer konnte nicht vergeben werden: '+((e&&(e.error||e.message))||e))}finally{b.disabled=false}};
 // Fahrzeug-Termine als Fristen mit Bezug auf das Fahrzeug

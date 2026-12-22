@@ -901,7 +901,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5.3";
+const APP_VER="v1.5.4";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -2522,21 +2522,24 @@ async function kOrdnerId(k,liste){const base=String(CFG.kordner||DEF.kordner).tr
  const re=new RegExp('^'+String(k.knr).toLowerCase().replace(/[^a-z0-9]/g,'')+'(?:[ _-]|$)','i');
  const l=liste?await liste():await listChildren(S.kb.id),hit=l.find(x=>x.folder&&re.test(x.name||''));
  return merk('ko',k.knr,hit?hit.id:(await folderAt('/me/drive/items/'+S.kb.id,kOrdner(k))).id)}
-const docAblage=(col,o)=>!!(o&&o.nr&&!o.nrV&&o.status&&o.status!=='entwurf'&&!(S.abl||{})[col+'/'+o.id]);
+const docAblage=(col,o)=>!!(o&&o.nr&&!o.nrV&&o.status&&o.status!=='entwurf'&&!((S.abl||{})[col+'/'+o.id]&&(col!=='rechnungen'||(S.abl||{})['b:'+col+'/'+o.id])));
 async function kundenRun(){let ch=false,fehler='',l=null;const liste=async()=>l||(l=await listChildren(S.kb.id));
  const sicher=async fn=>{try{return await fn()}catch(e){if(e&&e.again){S.kb=null;S.ko={};l=null;return await fn()}throw e}};
  for(const k of[...D.kunden.values()]){if(!k.knr||k.nrV||(S.ko||{})[k.knr])continue;
   try{await sicher(()=>kOrdnerId(k,liste))}catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Kundenordner',e)}}
  if(!window.jspdf)return{ch,fehler};
- for(const [col,kind] of[['angebote','AN'],['rechnungen','RE']])for(const o0 of[...D[col].values()]){if(!docAblage(col,o0))continue;
-  const k=D.kunden.get(o0.kundeId)||o0.kunde||{};if(!k.knr||k.nrV)continue;
-  try{const name=pdfName(o0,undefined,false);
-   const r=await sicher(async()=>{const dir=await kOrdnerId(k,liste),g=await gr('GET','/me/drive/items/'+encodeURIComponent(dir)+':/'+encodeURIComponent(name));
-    if(g.s===200)return g;if(g.s!==404)throw grErr(g);
-    const x=await putBin({dir},name,buildPdf(o0,undefined,false).output('blob'));if(x.s===404){S.ko={};throw{again:true}}if(x.s!==200&&x.s!==201)throw grErr(x);return x});
-   const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
-   merk('abl',col+'/'+o0.id,j.id)}
-  catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('PDF in den Kundenordner',e)}}
+ // Ziele: Kundenordner (Angebote und Rechnungen) und <bordner>/<Jahr>/Ausgang (nur Rechnungen, nach Rechnungsdatum)
+ const ablegen=async(key,o,name,ordner,neu)=>{if((S.abl||{})[key])return;
+  const r=await ordner(async dir=>{const g=await gr('GET','/me/drive/items/'+encodeURIComponent(dir)+':/'+encodeURIComponent(name));
+   if(g.s===200)return g;if(g.s!==404)throw grErr(g);
+   const x=await putBin({dir},name,buildPdf(o,undefined,false).output('blob'));if(x.s===404)throw{again:true,neu:1};if(x.s!==200&&x.s!==201)throw grErr(x);return x});
+  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};merk('abl',key,j.id)};
+ for(const [col,kind] of[['angebote','AN'],['rechnungen','RE']])for(const o of[...D[col].values()]){if(!docAblage(col,o)||!o.datum)continue;
+  const k=D.kunden.get(o.kundeId)||o.kunde||{},name=pdfName(o,undefined,false);
+  if(k.knr&&!k.nrV)try{await ablegen(col+'/'+o.id,o,name,fn=>sicher(async()=>{try{return await fn(await kOrdnerId(k,liste))}catch(e){if(e&&e.neu)S.ko={};throw e}}))}
+   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('PDF in den Kundenordner',e)}
+  if(kind==='RE')try{await ablegen('b:'+col+'/'+o.id,o,name,async fn=>{const a={datum:o.datum,ausgang:1};try{return await fn(await bOrdner(a))}catch(e){if(!(e&&e.again))throw e;S.bb=null;return await fn(await bOrdner(a))}})}
+   catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Rechnung nach Buchhaltung/Ausgang',e)}}
  return{ch,fehler}}
 function datJobs(f,k){const sc=fDef(f.code),out=[];if(!sc)return out;
  for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f&&p.up!==p.f){
@@ -2765,7 +2768,7 @@ function eigenbelegPdf(a){const {jsPDF}=window.jspdf;if(!jsPDF)throw new Error('
 /* ---- Belege nach OneDrive ---- */
 const bBasis=()=>String(CFG.bordner||DEF.bordner).trim();
 const aBelegName=(a,typ)=>dName((a.eigen&&a.eg?a.eg+'_':'')+a.datum+'_'+(ascii(a.lieferant).slice(0,40)||'Beleg')+'_'+d2(aCalc(a).brutto).replace(',','-')+'EUR')+'.'+(typ||'jpg');
-async function bOrdner(a){const base=bBasis(),sub=a.datum.slice(0,4)+'/'+(a.eigen?'Eigenbelege':'Eingang');
+async function bOrdner(a){const base=bBasis(),sub=a.datum.slice(0,4)+'/'+(a.ausgang?'Ausgang':a.eigen?'Eigenbelege':'Eingang');
  if(!S.bb||S.bb.p!==base){S.bb={p:base,id:await pfadId(base)};S.bo={}}
  let id=(S.bo||{})[sub];if(id)return id;let par='/me/drive/items/'+S.bb.id;
  for(const n of sub.split('/')){id=(await folderAt(par,n)).id;par='/me/drive/items/'+id}return merk('bo',sub,id)}

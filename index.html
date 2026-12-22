@@ -521,7 +521,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <div class="w" id="kordnerBox"><label for="s_kordner">Ordner in OneDrive, in dem die Kundenordner liegen</label><input id="s_kordner" data-s="kordner" autocomplete="off"></div>
       <div><label for="s_vName">Bearbeiter in den Formularen</label><input id="s_vName" data-s="vName" autocomplete="off" placeholder="leer = Inhaber"></div>
     </div>
-    <div class="note" id="kordnerNote">Fotos und PDFs der Formulare legt das Programm in diesem Ordner ab: je Kunde ein Ordner (z. B. „K10001_Name“, ein vorhandener wird an der Kundennummer erkannt), darin je Termin ein Ordner „Datum_Anlass“ und für die Fotos der Unterordner „Fotos“.</div></div>
+    <div class="note" id="kordnerNote">Für jeden Kunden legt das Programm in diesem Ordner einen Kundenordner an (z. B. „K10001_Name“, ein vorhandener wird an der Kundennummer erkannt). Darin liegen die PDFs der Angebote und Rechnungen, dazu je Termin ein Ordner „Datum_Anlass“ und für die Fotos der Unterordner „Fotos“.</div></div>
   <div class="card" id="cardFirma"><div class="sec"><h2>Firmenintern</h2></div>
     <div class="in">
       <div class="w" id="fordnerBox"><label for="s_fordner">Ordner in OneDrive für Firmenunterlagen</label><input id="s_fordner" data-s="fordner" autocomplete="off"></div>
@@ -901,7 +901,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5.2";
+const APP_VER="v1.5.3";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1245,7 +1245,7 @@ async function casNr(key,n,beanspruchen){
   const cur=await zGet(),rz=cur?cur.o:{},next=+rz[key]||0;
   if(beanspruchen&&next>n)return false;
   const nr=beanspruchen?n:Math.max(n,next),loc=L['config/zaehler']||{};
-  const z=zMerge(loc,rz);delete z._p;z[key]=Math.max(+z[key]||0,nr+1);z._m=Math.max(Date.now(),(+rz._m||0)+1,(+loc._m||0)+1);
+  const z=beanspruchen?zMerge({},rz):zMerge(loc,rz);delete z._p;z[key]=Math.max(+z[key]||0,nr+1);z._m=Math.max(Date.now(),(+rz._m||0)+1,(+loc._m||0)+1);
   const body=JSON.stringify({_p:'config/zaehler',...z}),H={'Content-Type':'application/json'};
   const r=cur?await gr('PUT','/me/drive/items/'+cur.i+'/content',body,{...H,'If-Match':cur.e||'*'})
    :await gr('PUT','/me/drive/items/'+S.f.config+':/zaehler.json:/content?@microsoft.graph.conflictBehavior=fail',body,H);
@@ -2514,6 +2514,30 @@ async function datOrdner(f,k,foto){
  const vk=kid+'/'+vOrdner(f),vid=(S.vo||{})[vk]||merk('vo',vk,(await folderAt('/me/drive/items/'+kid,vOrdner(f))).id);
  if(!foto)return vid;
  return(S.vo||{})[vk+'/Fotos']||merk('vo',vk+'/Fotos',(await folderAt('/me/drive/items/'+vid,'Fotos')).id)}
+// Kundenordner für jeden Kunden mit endgültiger Nummer; PDFs von Angeboten und Rechnungen (jede Fassung einmal; abgelegt merkt sich
+// jedes Gerät in S.abl, vorhandene Dateien werden am Namen erkannt – die Dokumente selbst bleiben unverändert)
+async function kOrdnerId(k,liste){const base=String(CFG.kordner||DEF.kordner).trim();
+ if(!S.kb||S.kb.p!==base){const id=await pfadId(base);S.kb={p:base,id};S.ko={};S.vo={}}
+ let kid=(S.ko||{})[k.knr];if(kid)return kid;
+ const re=new RegExp('^'+String(k.knr).toLowerCase().replace(/[^a-z0-9]/g,'')+'(?:[ _-]|$)','i');
+ const l=liste?await liste():await listChildren(S.kb.id),hit=l.find(x=>x.folder&&re.test(x.name||''));
+ return merk('ko',k.knr,hit?hit.id:(await folderAt('/me/drive/items/'+S.kb.id,kOrdner(k))).id)}
+const docAblage=(col,o)=>!!(o&&o.nr&&!o.nrV&&o.status&&o.status!=='entwurf'&&!(S.abl||{})[col+'/'+o.id]);
+async function kundenRun(){let ch=false,fehler='',l=null;const liste=async()=>l||(l=await listChildren(S.kb.id));
+ const sicher=async fn=>{try{return await fn()}catch(e){if(e&&e.again){S.kb=null;S.ko={};l=null;return await fn()}throw e}};
+ for(const k of[...D.kunden.values()]){if(!k.knr||k.nrV||(S.ko||{})[k.knr])continue;
+  try{await sicher(()=>kOrdnerId(k,liste))}catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Kundenordner',e)}}
+ if(!window.jspdf)return{ch,fehler};
+ for(const [col,kind] of[['angebote','AN'],['rechnungen','RE']])for(const o0 of[...D[col].values()]){if(!docAblage(col,o0))continue;
+  const k=D.kunden.get(o0.kundeId)||o0.kunde||{};if(!k.knr||k.nrV)continue;
+  try{const name=pdfName(o0,undefined,false);
+   const r=await sicher(async()=>{const dir=await kOrdnerId(k,liste),g=await gr('GET','/me/drive/items/'+encodeURIComponent(dir)+':/'+encodeURIComponent(name));
+    if(g.s===200)return g;if(g.s!==404)throw grErr(g);
+    const x=await putBin({dir},name,buildPdf(o0,undefined,false).output('blob'));if(x.s===404){S.ko={};throw{again:true}}if(x.s!==200&&x.s!==201)throw grErr(x);return x});
+   const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
+   merk('abl',col+'/'+o0.id,j.id)}
+  catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('PDF in den Kundenordner',e)}}
+ return{ch,fehler}}
 function datJobs(f,k){const sc=fDef(f.code),out=[];if(!sc)return out;
  for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f&&p.up!==p.f){
   const m=/^(Foto|Beleg)\s+(\d+)$/.exec(p.l||''),lab=m?m[1]+'-'+pad(m[2],2):(p.l||'Foto');
@@ -2539,7 +2563,7 @@ async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=fa
   merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
  return ch}
 async function dateienRun(){
- if(datBusy||!cloudTransport()||!(D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='';
+ if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='';
  try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
@@ -2547,6 +2571,7 @@ async function dateienRun(){
    const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV)continue;   // erst mit endgültiger Kundennummer
    try{if(await datForm(f0.id,k))ch=true}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
+  if(ablageMoeglich()){const kz=await kundenRun();if(kz.ch)ch=true;if(kz.fehler)fehler=fehler||kz.fehler}
   const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler;
   const fz=await firmaRun();if(fz.ch)ch=true;datInfo.firma=fz.fehler;fehlerF=fz.fehler}
  catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}

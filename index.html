@@ -238,6 +238,12 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 @media(max-width:760px){.mr{grid-template-columns:minmax(0,1fr)}.mr .cols{grid-auto-flow:row}}
 @media(max-width:640px){.fgrid,.photos,.sigs{grid-template-columns:minmax(0,1fr)!important}.fdg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){body.v-formular #toast{bottom:calc(130px + env(safe-area-inset-bottom))}}
+.scov{display:none;position:fixed;inset:0;z-index:40;background:#0B1F33;color:#fff;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.scov.on{display:flex}
+.sctop{padding:10px 16px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}.sctop span{font-size:15px;color:#D5E3F0}
+.scbild{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.scbild>canvas:first-child{position:absolute}.scbild svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scE{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;touch-action:none;cursor:move}.scE::after{content:'';position:absolute;inset:12px;border-radius:50%;border:3px solid #fff;background:#0070BA;box-shadow:0 1px 5px rgba(0,0,0,.5)}.scE:focus-visible{outline:3px solid #fff;border-radius:50%}
+#scLupe{position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;pointer-events:none}#scLupe.lure{left:auto;right:8px}#scLupe[hidden]{display:none}
+.scfuss{padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}.scfuss>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scfuss .chk{color:#fff;margin:0}.scfuss .btn:not(.p){background:none;border-color:#7F9BB5;color:#fff}.scfuss>div:last-child{margin-inline-start:auto}
 .aubel{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:320px;margin-bottom:8px;background:var(--field)}
 .aubel img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff}
 .aubel.leer{padding:12px;font-size:14px;max-width:none}
@@ -423,7 +429,8 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <details class="note" id="uvEin"><summary style="cursor:pointer">Einstellungen und was nicht enthalten ist</summary>
       <div class="in" style="padding:10px 0"><div><label for="uv_art" id="uvArtJ">Abgabe</label><select id="uv_art"><option value="">bitte wählen</option><option value="M">monatlich</option><option value="Q">vierteljährlich</option><option value="N">keine Voranmeldung nötig</option></select></div>
       <div><label for="uv_vst">Vorsteuer zählt nach</label><select id="uv_vst"><option value="beleg">Belegdatum (Regelfall)</option><option value="zahlung">Zahlung (wenn der Steuerberater so bucht)</option></select></div>
-      <div class="w"><label class="chk"><input type="checkbox" id="uv_df"> Dauerfristverlängerung (ein Monat mehr Zeit, muss beim Finanzamt beantragt sein)</label></div></div>
+      <div class="w"><label class="chk"><input type="checkbox" id="uv_df"> Dauerfristverlängerung (ein Monat mehr Zeit, muss beim Finanzamt beantragt sein)</label></div>
+      <div class="w"><label class="chk"><input type="checkbox" id="uv_erste"> <span id="uvErsteT"></span></label></div></div>
       <p>Wie oft du abgibst, bestimmt das Finanzamt. Umsätze zählen, wenn das Geld da ist. Vorsteuer zählt nur mit richtiger Rechnung.</p>
       <p style="margin-bottom:0">Nicht enthalten: Rechnungen aus dem Ausland, bei denen du die Steuer schuldest (§ 13b, oft bei Software und Werbung), Einkäufe aus der EU ohne Umsatzsteuer, Einfuhren und die Sondervorauszahlung bei monatlicher Abgabe mit Dauerfristverlängerung (Kennzahl 39 im Dezember). Das trägst du oder dein Steuerberater selbst ein.</p></details></div>
   <div class="card" id="cardExport"><div class="sec"><h2>Export für den Steuerberater</h2></div>
@@ -816,7 +823,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   <div class="sec"><h2 id="auT">Ausgabe</h2><span class="status" id="auNr"></span></div>
   <div class="in">
     <div class="w note" id="auMail" hidden></div>
-    <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div>
+    <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s" id="auSchn" hidden>Zuschneiden</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div>
       <label class="chk" id="auEigenBox"><input type="checkbox" id="au_eigen" data-au="eigen"> Kein Beleg vorhanden – Eigenbeleg erstellen</label></div>
     <div><label for="au_datum">Belegdatum</label><input type="date" id="au_datum" data-au="datum"></div>
     <div><label for="au_brutto">Betrag brutto in €</label><input id="au_brutto" data-au="brutto" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
@@ -834,6 +841,10 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   <div class="foot"><button class="btn d" id="auDel">Löschen</button><span style="flex:1"></span><button class="btn" id="auCancel">Abbrechen</button><button class="btn p" id="auSave">Speichern</button></div>
 </div></div>
 <input type="file" id="auCam" accept="image/*" capture="environment" hidden><input type="file" id="auPick" accept="image/*,application/pdf" hidden><input type="file" id="auNeuCam" accept="image/*" capture="environment" hidden>
+
+<div class="scov" id="scOv" role="dialog" aria-modal="true" aria-labelledby="scT"><div class="sctop"><b id="scT">Beleg zuschneiden</b><span id="scTxt" role="status"></span></div>
+ <div class="scbild" id="scBild"><canvas id="scCan"></canvas><svg id="scSvg" aria-hidden="true"></svg><button type="button" class="scE" aria-label="Ecke oben links"></button><button type="button" class="scE" aria-label="Ecke oben rechts"></button><button type="button" class="scE" aria-label="Ecke unten rechts"></button><button type="button" class="scE" aria-label="Ecke unten links"></button><canvas id="scLupe" width="240" height="240" hidden></canvas></div>
+ <div class="scfuss"><div><button type="button" class="btn s" id="scAuto">Rand suchen</button><button type="button" class="btn s" id="scGanz">Ganzes Foto</button><button type="button" class="btn s" id="scDreh">Drehen</button><label class="chk"><input type="checkbox" id="scHellB" checked> Schatten aufhellen</label></div><div><button type="button" class="btn" id="scAbbr">Abbrechen</button><button type="button" class="btn p" id="scOk">Übernehmen</button></div></div></div>
 
 <div class="dlg wide" id="kdlg"><div>
   <div class="sec"><h2 id="kdT">Kunde</h2><span class="status" id="kdNr"></span></div>
@@ -1024,7 +1035,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.11.0";
+const APP_VER="v1.11.1";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -2887,7 +2898,7 @@ $('#auList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-au]
 /* ---- Ausgaben: Dialog ---- */
 let AU=null,auNeu=false,auURL=null,auAlt=null;
 function aLeer(){return{id:uid(),datum:today(),lieferant:'',text:'',kat:'material',brutto:'',satz:'19',zahlart:'bank',bezahltAm:today(),belegnr:'',eigen:false,beleg:null,ts:Date.now()}}
-function aDialog(id,blob,vor){const a=id&&D.ausgaben.get(id);auNeu=!a;AU=a?clone(a):{...aLeer(),...(vor||{})};auAlt=a?clone(a):null;
+function aDialog(id,blob,vor){const a=id&&D.ausgaben.get(id);auNeu=!a;auOrig=null;AU=a?clone(a):{...aLeer(),...(vor||{})};auAlt=a?clone(a):null;
  $('#auT').textContent=auNeu?'Neue Ausgabe':'Ausgabe';
  $('#au_kat').innerHTML=KATS.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('');
  $('#auLief').innerHTML=[...new Set([...D.ausgaben.values()].map(x=>x.lieferant).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).map(x=>`<option value="${esc(x)}">`).join('');
@@ -2906,7 +2917,7 @@ function auStand(){const a=AU;if(!a)return;const c=aCalc(a),k=katDef(a.kat);
  $('#auExp').hidden=!a.exp}
 async function auBeleg(){const a=AU,b=a&&a.beleg,el=$('#auBel');if(!el)return;
  if(auURL){URL.revokeObjectURL(auURL);auURL=null}
- $('#auBelDel').hidden=!(b&&b.f);$('#auEigenBox').hidden=!!(b&&b.f&&!b.gen);
+ $('#auBelDel').hidden=!(b&&b.f);$('#auSchn').hidden=!(b&&b.f&&b.typ==='jpg');$('#auEigenBox').hidden=!!(b&&b.f&&!b.gen);
  if(!b||!b.f){el.innerHTML=`<div class="aubel leer">${a&&a.eigen?'Eigenbeleg – das Programm erstellt beim Speichern ein PDF dazu.':'Noch kein Beleg. Fotografiere die Quittung oder wähle eine Datei (Foto oder PDF).'}</div>`;return}
  el.innerHTML='<div class="aubel leer">Beleg wird geladen …</div>';
  const blob=await aBelegBlob(a);if(AU!==a)return;
@@ -2917,10 +2928,129 @@ async function auBeleg(){const a=AU,b=a&&a.beleg,el=$('#auBel');if(!el)return;
 async function aBelegBlob(a,k='beleg'){const b=a[k];if(!b||!b.f)return null;let x=null;try{x=await FS.get(b.f)}catch(e){}
  if(!x&&b.od&&cloudTransport())try{x=await getBin(b.od);if(x)await FS.put(b.f,x).catch(()=>{})}catch(e){}
  return x}
-async function aBelegNeu(file){const a=AU;if(!a)return;$('#auRech').textContent='Beleg wird verarbeitet …';
+/* ---- Beleg-Scan: Rand finden, Ecken von Hand nachziehen, entzerren, aufhellen. Läuft ganz auf dem Gerät. ----
+   Farbe bleibt erhalten (kein Schwarz-Weiß): Der Beleg soll bildlich dem Original entsprechen. */
+const scGrau=(d,n,papier)=>{const o=new Float32Array(n);for(let i=0,j=0;i<n;i++,j+=4){const r=d[j],g=d[j+1],b=d[j+2],l=.299*r+.587*g+.114*b;o[i]=papier?l-.8*(Math.max(r,g,b)-Math.min(r,g,b)):l}return o};
+function scWeich(a,w,h,r){let q=a;for(const quer of[1,0]){const o=new Float32Array(w*h),n=quer?w:h,m=quer?h:w,s=quer?1:w,t=quer?w:1;
+  for(let j=0;j<m;j++){let sum=0,c=0;const p=j*t;for(let i=0;i<Math.min(r,n);i++){sum+=q[p+i*s];c++}
+   for(let i=0;i<n;i++){if(i+r<n){sum+=q[p+(i+r)*s];c++}if(i-r-1>=0){sum-=q[p+(i-r-1)*s];c--}o[p+i*s]=sum/c}}q=o}return q}
+// Größte zusammenhängende Fläche, die in die Bildmitte reicht
+function scFleck(m,w,h){const n=w*h,seen=new Uint8Array(n),st=new Int32Array(n);let best=null;const x0=w*.25,x1=w*.75,y0=h*.25,y1=h*.75;
+ for(let s=0;s<n;s++){if(!m[s]||seen[s])continue;let k=0,a=0,mitte=0;st[k++]=s;seen[s]=1;const li=new Int32Array(h).fill(w),re=new Int32Array(h).fill(-1);
+  while(k){const p=st[--k],x=p%w,y=(p-x)/w;a++;if(x>x0&&x<x1&&y>y0&&y<y1)mitte++;if(x<li[y])li[y]=x;if(x>re[y])re[y]=x;
+   if(x>0&&m[p-1]&&!seen[p-1]){seen[p-1]=1;st[k++]=p-1}if(x<w-1&&m[p+1]&&!seen[p+1]){seen[p+1]=1;st[k++]=p+1}
+   if(y>0&&m[p-w]&&!seen[p-w]){seen[p-w]=1;st[k++]=p-w}if(y<h-1&&m[p+w]&&!seen[p+w]){seen[p+w]=1;st[k++]=p+w}}
+  if(mitte>n*.01&&(!best||a>best.a))best={a,li,re}}
+ if(!best)return null;const pts=[];for(let y=0;y<h;y++)if(best.re[y]>=0){pts.push([best.li[y],y],[best.re[y]+1,y],[best.li[y],y+1],[best.re[y]+1,y+1])}return{a:best.a,pts}}
+const scFlaeche=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2;
+function scHuelle(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const kr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),halb=l=>{const u=[];for(const q of l){while(u.length>1&&kr(u[u.length-2],u[u.length-1],q)<=0)u.pop();u.push(q)}u.pop();return u};
+ return[...halb(p),...halb(p.slice().reverse())]}
+function scSchnitt(a,b,c,d){const x1=b[0]-a[0],y1=b[1]-a[1],x2=d[0]-c[0],y2=d[1]-c[1],n=x1*y2-y1*x2;if(Math.abs(n)<1e-6)return null;const t=((c[0]-a[0])*y2-(c[1]-a[1])*x2)/n;return[a[0]+t*x1,a[1]+t*y1,t]}
+// Hülle auf vier Ecken bringen: immer die Kante weglassen, die am wenigsten Fläche hinzufügt
+function scViereck(h){h=h.slice();while(h.length>4){let b=null;const n=h.length;for(let i=0;i<n;i++){const p=h[(i+n-1)%n],a=h[i],c=h[(i+1)%n],d=h[(i+2)%n],s=scSchnitt(p,a,d,c);if(!s||s[2]<1)continue;
+    const f=Math.abs((a[0]-s[0])*(c[1]-s[1])-(a[1]-s[1])*(c[0]-s[0]))/2;if(!b||f<b.f)b={f,i,s:[s[0],s[1]]}}
+  if(!b)return null;const j=(b.i+1)%n;h[b.i]=b.s;h.splice(j,1)}
+ return h.length===4?h:null}
+// Ecken im Uhrzeigersinn, beginnend oben links
+function scOrdnen(q){const x=q.reduce((s,p)=>s+p[0],0)/4,y=q.reduce((s,p)=>s+p[1],0)/4,l=q.slice().sort((a,b)=>Math.atan2(a[1]-y,a[0]-x)-Math.atan2(b[1]-y,b[0]-x));let k=0;l.forEach((p,i)=>{if(p[0]+p[1]<l[k][0]+l[k][1])k=i});return[...l.slice(k),...l.slice(0,k)]}
+function scGueltig(q){let v=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4],x1=b[0]-a[0],y1=b[1]-a[1],x2=c[0]-b[0],y2=c[1]-b[1],k=x1*y2-y1*x2,l=Math.hypot(x1,y1)*Math.hypot(x2,y2);if(!l||Math.abs(k)/l<.25)return false;if(v&&Math.sign(k)!==v)return false;v=Math.sign(k)}return true}
+// Ein Beleg bleibt auch schräg fotografiert fast ein Rechteck: gegenüberliegende Seiten ähnlich lang, Winkel nahe 90 Grad
+function scForm(q){const s=q.map((a,i)=>[q[(i+1)%4][0]-a[0],q[(i+1)%4][1]-a[1]]),l=s.map(v=>Math.hypot(...v)),r=Math.min(l[0]/l[2],l[2]/l[0],l[1]/l[3],l[3]/l[1]),c=Math.max(...s.map((v,i)=>{const n=(i+1)%4;return Math.abs(v[0]*s[n][0]+v[1]*s[n][1])/l[i]/l[n]}));
+ return Math.max(.1,Math.min(1,.35+(r-.45)*1.7))*Math.max(.1,1-Math.max(0,c-.16)*1.8)}
+// Wie deutlich ist der Rand? Helligkeitssprung quer zu jeder Seite, dazu ein Abzug für Seiten am Bildrand
+function scRand(g,w,h,q,pa){const at=(x,y)=>g[Math.min(h-1,Math.max(0,Math.round(y)))*w+Math.min(w-1,Math.max(0,Math.round(x)))],s=[];
+ for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l;let sum=0,rand=0,ui=0,pi=0,un=0;const N=30;
+  for(let k=0;k<N;k++){const t=.05+.9*k/(N-1),x=a[0]+t*(b[0]-a[0]),y=a[1]+t*(b[1]-a[1]);if(x<4||y<4||x>w-5||y>h-5){rand++;continue}let m=0;for(let o=-2;o<=2;o++){const v=at(x+nx*(o-2.5),y+ny*(o-2.5))-at(x+nx*(o+2.5),y+ny*(o+2.5));m=Math.max(m,v,-v*.45)}sum+=Math.min(1,m/14);
+   for(const o of[4,7,10]){const X=x+nx*o,Y=y+ny*o;if(X<0||Y<0||X>=w||Y>=h)continue;const u=x-nx*o,v=y-ny*o;ui+=at(u,v)-at(X,Y);const c=pa[Math.min(h-1,Math.max(0,Math.round(v)))*w+Math.min(w-1,Math.max(0,Math.round(u)))]-pa[Math.round(Math.min(h-1,Y))*w+Math.round(Math.min(w-1,X))];pi+=c;un++}}   // Papier innen, Tisch außen: im Mittel verschieden hell oder farbig
+  const di=un?Math.max(Math.abs(ui),Math.abs(pi))/un:0;s.push((sum*Math.min(1,.12+di/13)+rand*.62)/N)}
+ return .5*s.reduce((a,b)=>a+b)/4+.5*Math.min(...s)}
+function scFinden(d,w,h){const n=w*h,papier=scWeich(scGrau(d,n,true),w,h,2),grau=scWeich(scGrau(d,n),w,h,1),kand=[];
+ const wert=q=>scRand(grau,w,h,q,papier)*scForm(q)*(.55+.45*Math.min(1,Math.sqrt(scFlaeche(q)/n)*1.5)),sort=Float32Array.from(papier).sort(),qt=p=>sort[Math.min(n-1,Math.floor(p*n))],lo=qt(.05),hi=qt(.97);
+ const oeffnen=(m,r)=>{const f=scWeich(Float32Array.from(m),w,h,r),e=new Uint8Array(n);for(let i=0;i<n;i++)e[i]=f[i]>.999?1:0;const g=scWeich(Float32Array.from(e),w,h,r);for(let i=0;i<n;i++)e[i]=g[i]>.001?1:0;return e};
+ const dazu=m=>{for(const r of[0,3]){const f=scFleck(r?oeffnen(m,r):m,w,h);if(!f||f.a<n*.05)continue;const hu=scHuelle(f.pts),q=hu.length>3&&scViereck(hu);if(!q)continue;const o=scOrdnen(q.map(p=>[Math.max(0,Math.min(w,p[0])),Math.max(0,Math.min(h,p[1]))]));if(!scGueltig(o))continue;
+   const F=scFlaeche(o);if(F<n*.06||F>n*.985)continue;const voll=scFlaeche(hu)/F,dicht=Math.min(1,f.a/scFlaeche(hu)/.8);const k=Math.min(1,voll*voll*1.08)*dicht;kand.push({q:o,k,p:wert(o)*k})}};
+ if(hi-lo>12)for(let i=1;i<12;i++){const T=lo+(hi-lo)*i/12,m=new Uint8Array(n);for(let k=0;k<n;k++)m[k]=papier[k]>T?1:0;dazu(m)}
+ const kante=new Float32Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;kante[p]=Math.hypot(grau[p+1]-grau[p-1],grau[p+w]-grau[p-w])}
+ for(const T of[5,9,15,24]){const wand=new Uint8Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(kante[p]>T)wand[p]=wand[p+1]=wand[p+w]=wand[p-1]=wand[p-w]=1}   // vom Bildrand her fluten, Rest ist der Beleg
+  const m=new Uint8Array(n).fill(1),st=[];const zu=p=>{if(m[p]&&!wand[p]){m[p]=0;st.push(p)}};for(let x=0;x<w;x++){zu(x);zu(n-1-x)}for(let y=0;y<h;y++){zu(y*w);zu(y*w+w-1)}
+  while(st.length){const p=st.pop(),x=p%w;if(x)zu(p-1);if(x<w-1)zu(p+1);if(p>=w)zu(p-w);if(p<n-w)zu(p+w)}dazu(m)}
+ kand.sort((a,b)=>b.p-a.p);let best=kand[0]||null;
+ // Seiten verschiedener Versuche mischen: Oft stimmt bei jedem nur ein Teil des Randes
+ const viele=kand.slice(0,24);for(const k0 of kand.slice(0,4)){let S=k0.q.map((a,i)=>[a,k0.q[(i+1)%4]]),q=k0.q,p=wert(q);
+  for(let r=0;r<2;r++)for(let i=0;i<4;i++)for(const x of viele){const T=S.slice();T[i]=[x.q[i],x.q[(i+1)%4]];const o=T.map((s,j)=>scSchnitt(T[(j+3)%4][0],T[(j+3)%4][1],s[0],s[1]));
+   if(o.some(z=>!z||z[0]<-3||z[1]<-3||z[0]>w+3||z[1]>h+3))continue;const e=o.map(z=>[Math.max(0,Math.min(w,z[0])),Math.max(0,Math.min(h,z[1]))]);if(!scGueltig(e)||scFlaeche(e)<n*.06||scFlaeche(e)>n*.985)continue;const v=wert(e);if(v>p+.01){p=v;q=e;S=T}}
+  const g=p*(q===k0.q?k0.k:Math.min(1,k0.k+.1));if(g>best.p)best={q,p:g}}
+ return best}
+// Seiten in höherer Auflösung nachmessen: Gerade durch die stärksten Helligkeitssprünge
+function scFein(d,w,h,q,r){const g=scWeich(scGrau(d,w*h),w,h,1),at=(x,y)=>{x=Math.min(w-1.01,Math.max(0,x));y=Math.min(h-1.01,Math.max(0,y));const i=x|0,j=y|0,u=x-i,v=y-j,p=j*w+i;return(g[p]*(1-u)+g[p+1]*u)*(1-v)+(g[p+w]*(1-u)+g[p+w+1]*u)*v},L=[];
+ for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l,nx=dy,ny=-dx;let P=[];
+  for(let k=0;k<60;k++){const s=l*(.04+.92*k/59),x=a[0]+dx*s,y=a[1]+dy*s;let m=5,bo=null;for(let o=-Math.round(r*2.4);o<=r;o++){const v=(at(x+nx*(o-2),y+ny*(o-2))-at(x+nx*(o+2),y+ny*(o+2)))*(1-.2*Math.abs(o)/r);if(v>m){m=v;bo=o}}if(bo!==null)P.push([s,bo])}   // innen heller als außen
+  let e=null;for(let z=0;z<4&&P.length>=15;z++){const n=P.length,ms=P.reduce((t,p)=>t+p[0],0)/n,mo=P.reduce((t,p)=>t+p[1],0)/n;let zz=0,nn=0;for(const p of P){zz+=(p[0]-ms)*(p[1]-mo);nn+=(p[0]-ms)**2}const st=zz/nn;e=[mo-st*ms,st];
+   const f=P.map(p=>Math.abs(p[1]-e[0]-e[1]*p[0])),t=Math.max(1.2,f.slice().sort((x,y)=>x-y)[n>>1]*2);P=P.filter((p,j)=>f[j]<=t)}
+  if(!e||P.length<15)e=[0,0];const pt=s=>[a[0]+dx*s+nx*(e[0]+e[1]*s),a[1]+dy*s+ny*(e[0]+e[1]*s)];L.push([pt(0),pt(l)])}
+ const o=L.map((s,i)=>{const v=L[(i+3)%4],p=scSchnitt(v[0],v[1],s[0],s[1]);return p&&Math.hypot(p[0]-q[i][0],p[1]-q[i][1])<r*4?[Math.max(0,Math.min(w,p[0])),Math.max(0,Math.min(h,p[1]))]:q[i]});
+ return scGueltig(o)?o:q}
+const scKlein=(c,max)=>{const s=Math.min(1,max/Math.max(c.width,c.height)),k=document.createElement('canvas');k.width=Math.max(1,Math.round(c.width*s));k.height=Math.max(1,Math.round(c.height*s));const x=k.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,k.width,k.height);return{d:x.getImageData(0,0,k.width,k.height).data,w:k.width,h:k.height,s:k.width/c.width}};
+// Ecken im großen Bild suchen → {q,sicher}
+function scSuche(c){const k=scKlein(c,360),f=k.w>40&&k.h>40?scFinden(k.d,k.w,k.h):null,ganz=[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];if(!f||f.p<.58)return{q:ganz,sicher:false,p:f?f.p:0};
+ const m=scKlein(c,1300),z=m.s/k.s,q=scFein(m.d,m.w,m.h,f.q.map(p=>[p[0]*z,p[1]*z]),Math.max(6,Math.round(z*4)));return{q:q.map(p=>[Math.min(c.width,p[0]/m.s),Math.min(c.height,p[1]/m.s)]),sicher:true,p:f.p}}
+// Abbildung Rechteck → Viereck (Zentralprojektion)
+function scMatrix(q,W,H){const [a,b,c,d]=q,sx=a[0]-b[0]+c[0]-d[0],sy=a[1]-b[1]+c[1]-d[1],x1=b[0]-c[0],x2=d[0]-c[0],y1=b[1]-c[1],y2=d[1]-c[1],n=x1*y2-x2*y1,g=(sx*y2-x2*sy)/n,h=(x1*sy-sx*y1)/n;
+ return[(b[0]-a[0]+g*b[0])/W,(d[0]-a[0]+h*d[0])/H,a[0],(b[1]-a[1]+g*b[1])/W,(d[1]-a[1]+h*d[1])/H,a[1],g/W,h/H]}
+// Einen Hauch nach innen, damit keine Tischkante mitkommt; Ecken am Bildrand bleiben
+function scEng(q,c){const x=q.reduce((s,p)=>s+p[0],0)/4,y=q.reduce((s,p)=>s+p[1],0)/4,k=Math.max(2,Math.max(c.width,c.height)*.0015);return q.map(p=>[p[0]<2||p[0]>c.width-2?p[0]:p[0]+Math.sign(x-p[0])*k,p[1]<2||p[1]>c.height-2?p[1]:p[1]+Math.sign(y-p[1])*k])}
+function scZuschnitt(c,q,hell){const L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let W=Math.max(L(q[0],q[1]),L(q[3],q[2])),H=Math.max(L(q[0],q[3]),L(q[1],q[2]));const s=Math.min(1,2600/Math.max(W,H),Math.sqrt(4e6/(W*H)));W=Math.max(8,Math.round(W*s));H=Math.max(8,Math.round(H*s));
+ const w=c.width,h=c.height,S=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d'),I=x.createImageData(W,H),D2=I.data,m=scMatrix(q,W,H);
+ for(let y=0,k=0;y<H;y++)for(let i=0;i<W;i++,k+=4){const u=i+.5,v=y+.5,n=m[6]*u+m[7]*v+1,X=Math.min(w-1.001,Math.max(0,(m[0]*u+m[1]*v+m[2])/n-.5)),Y=Math.min(h-1.001,Math.max(0,(m[3]*u+m[4]*v+m[5])/n-.5)),a=X|0,b=Y|0,f=X-a,g=Y-b,p=(b*w+a)*4,r=a<w-1?4:0,t=b<h-1?w*4:0;
+  for(let j=0;j<3;j++)D2[k+j]=(S[p+j]*(1-f)+S[p+r+j]*f)*(1-g)+(S[p+t+j]*(1-f)+S[p+t+r+j]*f)*g;D2[k+3]=255}
+ if(hell)scHell(D2,W,H);x.putImageData(I,0,0);return o}
+// Schatten ausgleichen: Papierhelligkeit je Feld schätzen und auf Weiß ziehen, Farben bleiben
+function scHell(d,W,H){const F=Math.max(16,Math.round(Math.max(W,H)/40)),bw=Math.ceil(W/F),bh=Math.ceil(H/F);let B=new Float32Array(bw*bh);const T=new Float32Array(bw*bh);
+ for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const l=[];let t=0;for(let j=y*F;j<Math.min(H,y*F+F);j+=2)for(let i=x*F;i<Math.min(W,x*F+F);i+=2){const p=(j*W+i)*4;t+=Math.max(d[p],d[p+1],d[p+2])-Math.min(d[p],d[p+1],d[p+2]);l.push(.299*d[p]+.587*d[p+1]+.114*d[p+2])}l.sort((a,b)=>a-b);B[y*bw+x]=l[Math.floor(l.length*.85)]||255;T[y*bw+x]=t/(l.length||1)}
+ const med=Float32Array.from(B).sort()[Math.floor(B.length*.7)],tm=Float32Array.from(T).sort()[T.length>>1];
+ // Farbige und schwarze Flächen (Logo, Balken) sind kein Schatten: Helligkeit vom Papier daneben übernehmen
+ const frei=new Uint8Array(B.length);for(let i=0;i<B.length;i++)frei[i]=B[i]<med*.5||T[i]>tm+35?1:0;
+ for(let z=0;z<60&&frei.some(v=>v);z++){const neu=[];for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const i=y*bw+x;if(!frei[i])continue;let s=0,n=0;for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<bw&&Y<bh&&!frei[Y*bw+X]){s+=B[Y*bw+X];n++}}if(n)neu.push([i,s/n])}if(!neu.length)break;for(const [i,v] of neu){B[i]=v;frei[i]=0}}
+ for(let i=0;i<B.length;i++)B[i]=Math.max(frei[i]?med:B[i],med*.5);
+ B=scWeich(scWeich(B,bw,bh,1),bw,bh,1);let r=0,g=0,b=0,n=0;for(let p=0;p<d.length;p+=64){const l=.299*d[p]+.587*d[p+1]+.114*d[p+2];if(l>med*.92){r+=d[p];g+=d[p+1];b+=d[p+2];n++}}
+ const m=(r+g+b)/3/(n||1)||1,ton=v=>n?Math.min(1.25,Math.max(.8,m/(v/n))):1,R=ton(r),G=ton(g),BL=ton(b);   // Farbstich der Lampe
+ for(let y=0,p=0;y<H;y++){const fy=Math.min(bh-1,Math.max(0,(y+.5)/F-.5)),j=Math.min(bh-1,fy|0),j2=Math.min(bh-1,j+1),v=fy-j;for(let x=0;x<W;x++,p+=4){const fx=Math.min(bw-1,Math.max(0,(x+.5)/F-.5)),i=fx|0,i2=Math.min(bw-1,i+1),u=fx-i,
+   k=Math.min(2.6,Math.max(1,248/((B[j*bw+i]*(1-u)+B[j*bw+i2]*u)*(1-v)+(B[j2*bw+i]*(1-u)+B[j2*bw+i2]*u)*v)));d[p]=d[p]*k*R;d[p+1]=d[p+1]*k*G;d[p+2]=d[p+2]*k*BL}}}
+/* Bedienung: Foto mit vier verschiebbaren Ecken. Liefert {b,w,h,q} oder null (abgebrochen). */
+let SC=null;
+async function scScan(file,q0){const u=URL.createObjectURL(file);let c;try{const im=await bildLaden(u),s=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height)}finally{URL.revokeObjectURL(u)}
+ return new Promise(ok=>{SC={c,q:null,ok,dreh:0};$('#scOv').classList.add('on');if(q0){for(let i=0;i<q0.dreh;i++)scDrehen();SC.q=q0.q.map(p=>p.slice());scText('Ecken bei Bedarf verschieben.')}else scAuto();scZeig();$('#scOk').focus()})}
+const scText=t=>{$('#scTxt').textContent=t};
+function scAuto(){const f=scSuche(SC.c);SC.q=f.q;scText(f.sicher?'Rand erkannt. Ecken bei Bedarf verschieben.':'Rand nicht sicher erkannt. Bitte die vier Ecken auf den Beleg ziehen.')}
+function scDrehen(){const c=SC.c,o=document.createElement('canvas');o.width=c.height;o.height=c.width;const x=o.getContext('2d',{willReadFrequently:true});x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);if(SC.q)SC.q=scOrdnen(SC.q.map(p=>[c.height-p[1],p[0]]));c.width=0;SC.c=o;SC.dreh=(SC.dreh+1)%4}
+function scZeig(){if(!SC)return;const st=$('#scBild'),v=$('#scCan'),r=st.getBoundingClientRect(),c=SC.c,s=Math.min((r.width-28)/c.width,(r.height-28)/c.height),w=c.width*s,h=c.height*s,dp=Math.min(2,devicePixelRatio||1);
+ if(SC.vc!==c||SC.vw!==w){v.width=Math.round(w*dp);v.height=Math.round(h*dp);v.style.width=w+'px';v.style.height=h+'px';v.getContext('2d').drawImage(c,0,0,v.width,v.height);SC.vc=c;SC.vw=w}
+ SC.s=s;SC.x=(r.width-w)/2;SC.y=(r.height-h)/2;v.style.left=SC.x+'px';v.style.top=SC.y+'px';
+ const P=SC.q.map(p=>[SC.x+p[0]*s,SC.y+p[1]*s]),l=P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');$('#scSvg').innerHTML=`<path fill="rgba(8,25,45,.6)" fill-rule="evenodd" d="M${SC.x} ${SC.y}h${w}v${h}h${-w}zM${l}z"/><path fill="none" stroke="#3FA9F5" stroke-width="2.5" d="M${l}z"/>`;
+ $$('#scBild .scE').forEach((e,i)=>{e.style.left=P[i][0]+'px';e.style.top=P[i][1]+'px'})}
+function scLupe(i){const l=$('#scLupe');l.hidden=i===null;if(i===null)return;const p=SC.q[i],x=l.getContext('2d'),z=Math.min(2.5,Math.max(1,3*SC.s)),b=l.width/z;x.fillStyle='#0B1F33';x.fillRect(0,0,l.width,l.height);x.drawImage(SC.c,p[0]-b/2,p[1]-b/2,b,b,0,0,l.width,l.height);
+ x.strokeStyle='#3FA9F5';x.lineWidth=3;x.beginPath();for(const n of[SC.q[(i+3)%4],SC.q[(i+1)%4]]){x.moveTo(l.width/2,l.height/2);x.lineTo(l.width/2+(n[0]-p[0])*z,l.height/2+(n[1]-p[1])*z)}x.stroke();l.classList.toggle('lure',SC.x+p[0]*SC.s<$('#scBild').clientWidth/2)}
+$$('#scBild .scE').forEach((el,i)=>{let g=null;const setz=(x,y)=>{SC.q[i]=[Math.max(0,Math.min(SC.c.width,x)),Math.max(0,Math.min(SC.c.height,y))];scZeig()};
+ el.addEventListener('pointerdown',e=>{if(!SC)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}g={id:e.pointerId,x:e.clientX,y:e.clientY,p:SC.q[i].slice()};scLupe(i)});
+ el.addEventListener('pointermove',e=>{if(!g||!SC||e.pointerId!==g.id)return;setz(g.p[0]+(e.clientX-g.x)/SC.s,g.p[1]+(e.clientY-g.y)/SC.s);scLupe(i)});
+ const aus=()=>{g=null;if(SC)scLupe(null)};el.addEventListener('pointerup',aus);el.addEventListener('pointercancel',aus);
+ el.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!SC)return;e.preventDefault();const s=(e.shiftKey?20:3)/SC.s;setz(SC.q[i][0]+d[0]*s,SC.q[i][1]+d[1]*s)})});
+function scZu(v){const s=SC;SC=null;$('#scOv').classList.remove('on');scLupe(null);if(s){$('#scCan').width=0;s.c.width=0;s.ok(v)}}
+$('#scAbbr').onclick=()=>scZu(null);
+$('#scGanz').onclick=()=>{const c=SC.c;SC.q=[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];scText('Das ganze Foto wird übernommen.');scZeig()};
+$('#scAuto').onclick=()=>{scAuto();scZeig()};$('#scDreh').onclick=()=>{scDrehen();scZeig()};
+$('#scOk').onclick=async()=>{const s=SC;if(!s||s.lauf)return;const q=scOrdnen(s.q);if(!scGueltig(q))return scText('Die Ecken liegen übereinander oder über Kreuz. Bitte auseinanderziehen.');s.lauf=1;scText('Beleg wird zugeschnitten …');await new Promise(r=>setTimeout(r,30));
+ try{const o=scZuschnitt(s.c,scEng(q,s.c),$('#scHellB').checked),b=await new Promise(r=>o.toBlob(r,'image/jpeg',.85));if(!b)throw new Error('Foto konnte nicht umgewandelt werden');scZu({b,w:o.width,h:o.height,q:s.q,dreh:s.dreh})}
+ catch(e){console.error(e);s.lauf=0;scText('Zuschneiden hat nicht geklappt. Bitte noch einmal versuchen.')}};
+addEventListener('resize',()=>{if(SC)scZeig()});
+addEventListener('keydown',e=>{if(SC&&e.key==='Escape'){e.stopImmediatePropagation();scZu(null)}},true);
+
+let auOrig=null;   // Originalfoto zum Nachschneiden, nur solange der Dialog offen ist
+async function aBelegNeu(file,q0){const a=AU;if(!a)return;$('#auRech').textContent='Beleg wird verarbeitet …';
  try{let blob,typ,w,h;
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')){if(file.size>20*1048576)throw new Error('Die PDF-Datei ist größer als 20 MB.');blob=file;typ='pdf'}
-  else{({b:blob,w,h}=await fotoKlein(file));typ='jpg'}
+  else{const s=await scScan(file,q0);if(AU!==a)return;if(!s){auStand();return}({b:blob,w,h}=s);typ='jpg';auOrig={a,file,q:s.q,dreh:s.dreh}}
   const id=uid()+'.'+typ;await FS.put(id,blob);if(AU!==a){FS.del(id);return}
   const alt=a.beleg;if(alt&&alt.f&&alt.f!==id&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===alt.f))FS.del(alt.f).catch(()=>{});   // ungespeicherter Zwischenstand
   a.beleg={f:id,typ,w,h,od:alt&&alt.od&&alt.typ===typ?alt.od:null};   // gleiche Dateiart: dieselbe Datei in OneDrive überschreiben
@@ -2936,6 +3066,7 @@ $('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!A
   if(k==='datum'&&auNeu&&$('#au_zahl').value!=='offen'){AU.bezahltAm=el.value;$('#au_bez').value=el.value}}
  if(el.id==='au_zahl'){if(el.value!=='offen'){AU.zahlart=el.value;if(!AU.bezahltAm){AU.bezahltAm=AU.datum||today();$('#au_bez').value=AU.bezahltAm}}}
  auStand()});
+$('#auSchn').onclick=async()=>{const a=AU;if(!a)return;if(auOrig&&auOrig.a===a)return aBelegNeu(auOrig.file,auOrig);const b=await aBelegBlob(a);if(AU!==a)return;if(b)aBelegNeu(b);else toast('Der Beleg ist auf diesem Gerät noch nicht da.')};
 $('#auCamB').onclick=()=>$('#auCam').click();$('#auPickB').onclick=()=>$('#auPick').click();
 ['#auCam','#auPick'].forEach(s=>$(s).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)aBelegNeu(f)}));
 $('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];if(a.xml){if(a.xml.od)a.weg=[...(a.weg||[]),a.xml.od];if(!(auAlt&&auAlt.xml))FS.del(a.xml.f).catch(()=>{});a.xml=null}
@@ -4207,7 +4338,8 @@ $('#bkList').addEventListener('click',e=>{if(e.target.closest('#bkMehrB')){bkMeh
    Rechnet die Kennzahlen je Voranmeldungszeitraum aus und erinnert an die Abgabe; abgegeben wird über ELSTER oder den Steuerberater.
    Umsätze zählen nach Zahlungseingang (Ist-Versteuerung), Vorsteuer nach Belegdatum (§ 15 UStG: Leistung und Rechnung, nicht die
    Zahlung) – auf Wunsch nach Zahlung (CFG.ustva.vst='zahlung'). Vorsteuer nur mit Beleg, nie aus Eigenbelegen.
-   CFG.ustva={j:{<Jahr>:'M'|'Q'|'N'},df:Dauerfristverlängerung,vst,ab:Tag der Einrichtung}. Sammlung ustva/<Jahr>-<Q4|M01>:
+   CFG.ustva={j:{<Jahr>:'M'|'Q'|'N'},df:Dauerfristverlängerung,vst,ab:Tag der Einrichtung,erste:erste Voranmeldung des Betriebs}.
+   Die erste Voranmeldung nimmt frühere Belege und Zahlungen desselben Jahres mit (Kosten vor der Gründung); Vorjahre nie (Jahreserklärung). Sammlung ustva/<Jahr>-<Q4|M01>:
    ohne am = kommender Termin (für den Kalender), mit am = abgegeben, kz = die gemeldeten Zahlen, h = frühere Meldungen. */
 const UV_ART={M:'monatlich',Q:'vierteljährlich',N:'keine Voranmeldung nötig'};
 const UV_KZ=[['81','Umsätze zu 19 %, netto'],['86','Umsätze zu 7 %, netto'],['87','Umsätze zu 0 % (Photovoltaik), netto'],['60','Umsätze, für die der Kunde die Steuer schuldet (§ 13b), netto'],['66','Vorsteuer aus Rechnungen anderer Unternehmer'],['83','Vorauszahlung']];
@@ -4219,23 +4351,27 @@ function uvFeier(iso){const y=+iso.slice(0,4),a=y%19,b=Math.floor(y/100),c=y%100
   n=h+l-7*m+114,o=y+'-'+pad(Math.floor(n/31),2)+'-'+pad(n%31+1,2);
  return[-2,1,39,50,60].some(k=>addDays(o,k)===iso)||['01-01','01-06','05-01','10-03','11-01','12-25','12-26'].includes(iso.slice(5))}
 function uvFrist(id){let d=addMon(uvEnde(id).slice(0,7)+'-10',uvC().df?2:1);for(;;){const [y,m,t]=d.split('-').map(Number),w=new Date(y,m-1,t).getDay();if(w&&w<6&&!uvFeier(d))return d;d=addDays(d,1)}}
+const uvErste=id=>uvC().erste===id,uvVor=id=>!!uvC().erste&&id.slice(0,4)===uvC().erste.slice(0,4)&&uvEnde(id)<uvEnde(uvC().erste);
+const uvR=id=>{const r=zrRange(...uvTeil(id));return uvErste(id)?[id.slice(0,4)+'-01-01',r[1]]:r};
 const uvAb=id=>{const o=D.ustva.get(id);return o&&o.am?o:null};
-function uvZahlen(id){const r=zrRange(...uvTeil(id)),n={81:0,86:0,87:0,60:0},st={81:19,86:7},zahl=uvC().vst==='zahlung',U=[],V=[],ohne=[],fremd=[];
+function uvZahlen(id){const r=uvR(id),ab=zrRange(...uvTeil(id))[0],n={81:0,86:0,87:0,60:0},st={81:19,86:7},zahl=uvC().vst==='zahlung',U=[],V=[],ohne=[],fremd=[];
  for(const x of einnahmen(r)){if(x.mahn||x.kto==='eklein')continue;const k=x.kto==='e13b'?'60':x.satz===19?'81':x.satz===7?'86':x.satz?'':'87';if(!k){fremd.push(x);continue}n[k]+=x.netto;U.push({...x,k})}
  for(const a of D.ausgaben.values()){const d=zahl?aDatum(a):a.datum;if(!inR(d,r))continue;const c=aCalc(a);if(!c.vst)continue;(a.beleg&&a.beleg.f&&!a.eigen?V:ohne).push({a,datum:d,...c})}
  const kz={};for(const k in n)kz[k]=Math.trunc(r2(n[k]));   // Bemessungsgrundlagen ohne Cent, die Steuer rechnet ELSTER daraus
  const ust=r2(kz[81]*.19+kz[86]*.07);kz[66]=summe(V,'vst');kz[83]=r2(ust-kz[66]);const s=l=>l.sort((a,b)=>a.datum.localeCompare(b.datum));
- return{kz,ust:{81:r2(kz[81]*st[81]/100),86:r2(kz[86]*st[86]/100)},U:s(U),V:s(V),ohne:s(ohne),fremd}}
+ const frueh=uvErste(id)?[...D.ausgaben.values()].filter(a=>a.datum&&a.datum<r[0]&&aCalc(a).vst&&a.beleg&&a.beleg.f&&!a.eigen):[];   // Vorjahre
+ return{ab,frueh,kz,ust:{81:r2(kz[81]*st[81]/100),86:r2(kz[86]*st[86]/100)},U:s(U),V:s(V),ohne:s(ohne),fremd}}
 // Kennzahlen, die sich seit der Abgabe geändert haben
 const uvDiff=(id,x)=>{const o=uvAb(id);if(!o)return[];const k=(x||uvZahlen(id)).kz;return UV_KZ.filter(([n])=>n!=='83'&&Math.abs((k[n]||0)-((o.kz||{})[n]||0))>.004).map(([n])=>[n,(o.kz||{})[n]||0,k[n]||0])};
 // Zeiträume, für die eine Abgabe ansteht: vorbei, nicht abgegeben, Frist nicht vor der Einrichtung
-function uvOffen(){if(CFG.klein||!CFG.ustva)return[];const y=+today().slice(0,4),out=[];for(const j of[y-1,y])if(/[MQ]/.test(uvArt(j)))for(const z of uvPer(j)){const id=j+'-'+z;if(uvEnde(id)<today()&&!uvAb(id)&&uvFrist(id)>=(uvC().ab||''))out.push(id)}return out}
-const uvTermine=()=>CFG.klein?[]:[...D.ustva.values()].filter(o=>!o.am&&/^\d{4}-(Q[1-4]|M\d\d)$/.test(o.id)&&uvArt(o.id.slice(0,4))===o.id[5]).map(o=>({key:'ustva/'+o.id,col:'ustva',o,titel:'Umsatzsteuer-Voranmeldung '+uvName(o.id)+' abgeben',datum:uvFrist(o.id),vorlauf:5,art:'Steuer'}));
-function uvPruef(id,x){const e=uvEnde(id),r=zrRange(...uvTeil(id)),l=[],n=(k,a,b)=>k+' '+(k===1?a:b);
+function uvOffen(){if(CFG.klein||!CFG.ustva)return[];const y=+today().slice(0,4),out=[];for(const j of[y-1,y])if(/[MQ]/.test(uvArt(j)))for(const z of uvPer(j)){const id=j+'-'+z;if(uvEnde(id)<today()&&!uvAb(id)&&!uvVor(id)&&uvFrist(id)>=(uvC().ab||''))out.push(id)}return out}
+const uvTermine=()=>CFG.klein?[]:[...D.ustva.values()].filter(o=>!o.am&&/^\d{4}-(Q[1-4]|M\d\d)$/.test(o.id)&&uvArt(o.id.slice(0,4))===o.id[5]&&!uvVor(o.id)).map(o=>({key:'ustva/'+o.id,col:'ustva',o,titel:'Umsatzsteuer-Voranmeldung '+uvName(o.id)+' abgeben',datum:uvFrist(o.id),vorlauf:5,art:'Steuer'}));
+function uvPruef(id,x){const e=uvEnde(id),r=uvR(id),l=[],n=(k,a,b)=>k+' '+(k===1?a:b);
  if(e>=today())l.push(['Der Zeitraum läuft noch bis '+de(e)+', die Zahlen sind vorläufig.']);
  if(x.ohne.length)l.push([n(x.ohne.length,'Ausgabe','Ausgaben')+' ohne Rechnung oder mit Eigenbeleg: '+eur(summe(x.ohne,'vst'))+' Vorsteuer sind nicht mitgezählt.','ausgaben','Beleg nachtragen']);
  if(D.umsatz.size){const o=bkOffen().filter(u=>u.d<=e&&u.d>=r[0]).length,{imp}=bkEnt();if(o)l.push([n(o,'Kontoumsatz','Kontoumsätze')+' aus dem Zeitraum noch nicht zugeordnet.','konto','Ansehen']);if(imp&&imp.bis<e&&e<today())l.push(['Kontoumsätze sind nur bis '+de(imp.bis)+' eingelesen.','konto','Einlesen'])}
  const m=erOffen().filter(q=>inR(q.datum,r)).length;if(m)l.push([n(m,'Rechnung','Rechnungen')+' aus Outlook noch nicht übernommen.','start','Ansehen']);
+ const vj=[...new Set(x.frueh.map(a=>a.datum.slice(0,4)))].sort();if(vj.length)l.push([n(x.frueh.length,'Beleg','Belege')+' aus '+vj.join(' und ')+' ('+eur(summe(x.frueh.map(aCalc),'vst'))+' Vorsteuer) nicht mitgezählt: Vorjahre gehören in die Umsatzsteuererklärung des jeweiligen Jahres. Bitte den Steuerberater fragen.']);
  if(x.kz[87])l.push(['Kennzahl 87 gilt nur für Photovoltaik nach § 12 Abs. 3 UStG. Andere Umsätze ohne Steuer gehören woanders hin – bitte den Steuerberater fragen.']);
  if(x.fremd.length)l.push([n(x.fremd.length,'Rechnung hat','Rechnungen haben')+' einen anderen Steuersatz als 19 oder 7 % und sind nicht enthalten: '+x.fremd.map(q=>q.o.nr).join(', ')+'.']);
  return l}
@@ -4245,28 +4381,35 @@ function renderUst(){const c=$('#cardUst');c.hidden=!!CFG.klein;if(c.hidden)retu
  if(!UV){const o=uvOffen()[0],y=H.slice(0,4),p=uvPer(y).map(z=>y+'-'+z);UV=o||p.filter(i=>uvEnde(i)<H).pop()||p[0]}
  const js=uvJahre();if(!js.includes(UV.slice(0,4)))UV=H.slice(0,4)+'-'+uvPer(H.slice(0,4))[0];const y=UV.slice(0,4),a=uvArt(y);if(!uvPer(y).includes(UV.slice(5)))UV=y+'-'+uvPer(y)[0];
  $('#uvP').innerHTML=js.map(j=>`<optgroup label="${j}">${uvPer(j).slice().reverse().map(z=>{const i=j+'-'+z;return`<option value="${i}"${i===UV?' selected':''}>${esc(uvName(i))}${uvAb(i)?' ✓':''}</option>`}).join('')}</optgroup>`).join('');
- $('#uvArtJ').textContent='Abgabe '+y;$('#uv_art').value=a;$('#uv_df').checked=!!uvC().df;$('#uv_vst').value=uvC().vst||'beleg';$('#uvEin').open=$('#uvEin').open||!a;
+ $('#uvArtJ').textContent='Abgabe '+y;$('#uv_art').value=a;$('#uv_df').checked=!!uvC().df;$('#uv_vst').value=uvC().vst||'beleg';$('#uv_erste').checked=uvErste(UV);$('#uvErsteT').textContent=uvName(UV)+' ist meine erste Voranmeldung: frühere Belege aus '+y+' mitzählen';$('#uvEin').open=$('#uvEin').open||!a;
  if(a==='N'){$('#uvBox').innerHTML=`<div class="empty">Für ${y} ist keine Voranmeldung eingetragen. Die Jahreserklärung bleibt trotzdem nötig.</div>`;return}
+ if(uvVor(UV)&&!uvAb(UV)){$('#uvBox').innerHTML=`<div class="empty">Liegt vor deiner ersten Voranmeldung (${esc(uvName(uvC().erste))}). Belege und Zahlungen aus dieser Zeit sind dort mitgezählt.</div>`;return}
  const x=uvZahlen(UV),ab=uvAb(UV),df=uvDiff(UV,x),f=uvFrist(UV),L=uvPruef(UV,x),z=x.kz[83],vor=uvEnde(UV)>=H;
  $('#uvBox').innerHTML=`<div class="dlgx">${a?'':`<p class="warn" style="display:block;margin-top:0">Lege unten zuerst fest, ob du ${y} monatlich oder vierteljährlich abgibst. Solange zeigt das Programm Quartale und erinnert nicht.</p>`}
   <p style="margin-top:0">${ab?`<span class="tag bezahlt">abgegeben am ${de(ab.am)}</span>`:`Abgabe und Zahlung bis <b>${de(f)}</b>${uvC().df?' (mit Dauerfristverlängerung)':''}${a&&!vor&&f<H?' <span class="tag ueber">überfällig</span>':''}`}</p>
   ${df.length?`<p class="warn">Seit der Abgabe geändert: ${df.map(([k,v,n])=>'Kennzahl '+k+' von '+uvW(k,v)+' auf '+uvW(k,n)).join(', ')}. Dafür ist meist eine berichtigte Voranmeldung nötig, im Zweifel den Steuerberater fragen.</p>`:''}
   </div><table class="stack"><thead><tr><th>Kennzahl</th><th>Bedeutung</th><th class="r">Eintragen</th><th class="r">Steuer</th></tr></thead><tbody>${UV_KZ.filter(([k])=>k==='81'||k==='66'||k==='83'||x.kz[k]).map(([k,l])=>`<tr data-kz="${k}"><td><b>${k}</b></td><td>${esc(k==='83'?(z<0?'Erstattung vom Finanzamt':'Zahlung an das Finanzamt'):l)}</td><td class="r"><b>${uvW(k,x.kz[k])}</b></td><td class="r">${x.ust[k]!==undefined?eur(x.ust[k]):k==='66'?'− '+eur(x.kz[66]):k==='83'?eur(z):'–'}</td></tr>`).join('')}</tbody></table>
-  <div class="dlgx">${L.length?`<ul class="awl">${L.map(([t,v,b])=>`<li style="flex-wrap:wrap;padding-inline:0"><span style="flex:1 1 200px">${esc(t)}</span>${v?`<button type="button" class="btn s" style="flex:none" data-uvgo="${v}">${esc(b)}</button>`:''}</li>`).join('')}</ul>`:`<p>${x.U.length||x.V.length?'Alles vollständig, soweit das Programm es prüfen kann.':'Keine Umsätze und keine Vorsteuer. Eine Voranmeldung mit 0 ist trotzdem nötig.'}</p>`}
+  ${uvErste(UV)?uvFruehHtml(x):''}<div class="dlgx">${L.length?`<ul class="awl">${L.map(([t,v,b])=>`<li style="flex-wrap:wrap;padding-inline:0"><span style="flex:1 1 200px">${esc(t)}</span>${v?`<button type="button" class="btn s" style="flex:none" data-uvgo="${v}">${esc(b)}</button>`:''}</li>`).join('')}</ul>`:`<p>${x.U.length||x.V.length?'Alles vollständig, soweit das Programm es prüfen kann.':'Keine Umsätze und keine Vorsteuer. Eine Voranmeldung mit 0 ist trotzdem nötig.'}</p>`}
   <div class="quick" style="margin:12px 0 0">${ab?(df.length?'<button type="button" class="btn p" data-uv="ab">Berichtigung ist abgegeben</button>':'')+'<button type="button" class="btn" data-uv="weg">Abgabe zurücknehmen</button>':`<button type="button" class="btn p" data-uv="ab"${vor?' disabled':''}>Als abgegeben eintragen</button>`}<button type="button" class="btn" data-uv="csv">Liste zum Prüfen (CSV)</button></div></div>`}
+// Sammelabgabe: was aus der Zeit vor dem Zeitraum dabei ist, einzeln und zum Öffnen
+function uvFruehHtml(x){const v=x.V.filter(q=>q.datum<x.ab),u=x.U.filter(q=>q.datum<x.ab);
+ return`<div class="dlgx" id="uvFrueh"><p style="margin-top:0"><b>Erste Voranmeldung:</b> ${v.length||u.length?`${v.length} ${v.length===1?'früherer Beleg':'frühere Belege'} aus ${UV.slice(0,4)} mit ${eur(summe(v,'vst'))} Vorsteuer mitgezählt${u.length?`, dazu ${u.length} ${u.length===1?'frühere Zahlung':'frühere Zahlungen'} von Kunden`:''}.`:`Aus der Zeit davor ist noch kein Beleg aus ${UV.slice(0,4)} erfasst.`}</p>
+  ${v.length?`<ul class="awl">${v.map(q=>`<li style="flex-wrap:wrap;padding-inline:0"><span style="flex:1 1 200px">${de(q.datum)} · ${esc(q.a.lieferant||'unbekannt')}${q.a.text?' · '+esc(q.a.text):''}<br><b>${eur(q.vst)}</b> Vorsteuer</span><button type="button" class="btn s" style="flex:none" data-uvau="${esc(q.a.id)}">Öffnen</button></li>`).join('')}</ul>`:''}
+  <p>Zählt nur, was du schon für den Betrieb gekauft hast. Privat gekaufte und erst später eingelegte Sachen bringen keine Vorsteuer. Ist ein Beleg falsch dabei, öffne ihn und stelle die Umsatzsteuer auf 0 %.</p>
+  <div class="quick" style="margin:0"><button type="button" class="btn" data-uvau="">Früheren Beleg erfassen</button></div></div>`}
 const uvW=(k,v)=>k==='66'||k==='83'?eur(v):new Intl.NumberFormat('de-DE').format(v)+' €';
 $('#uvP').onchange=e=>{UV=e.target.value;renderUst()};
-$('#uvBox').addEventListener('click',e=>{const g=e.target.closest('[data-uvgo]');if(g){if(g.dataset.uvgo==='ausgaben')auF='ohne';if(g.dataset.uvgo==='konto')bkF='offen';return go(g.dataset.uvgo)}const b=e.target.closest('[data-uv]');if(!b)return;const id=UV,x=uvZahlen(id),n=uvName(id);
+$('#uvBox').addEventListener('click',e=>{const g=e.target.closest('[data-uvgo]');if(g){if(g.dataset.uvgo==='ausgaben')auF='ohne';if(g.dataset.uvgo==='konto')bkF='offen';return go(g.dataset.uvgo)}const h=e.target.closest('[data-uvau]');if(h){go('ausgaben');return aDialog(h.dataset.uvau||null)}const b=e.target.closest('[data-uv]');if(!b)return;const id=UV,x=uvZahlen(id),n=uvName(id);
  if(b.dataset.uv==='csv')return csvOut('Umsatzsteuer_'+id+'.csv',[['Kennzahl','Bedeutung','Wert','Steuer'],...UV_KZ.map(([k,l])=>[k,l,k==='66'||k==='83'?d2(x.kz[k]):String(x.kz[k]),x.ust[k]!==undefined?d2(x.ust[k]):'']),[],['Kennzahl','Datum','Nummer','Kunde / Lieferant','Netto','Satz','Steuer','Brutto'],
   ...x.U.map(q=>[q.k,de(q.datum),q.o.nr,kName(kunde(q.o)),d2(q.netto),dez(q.satz)+' %',d2(q.ust),d2(q.brutto)]),...x.V.map(q=>['66',de(q.datum),q.a.belegnr||'',q.a.lieferant||'',d2(q.netto),dez(q.satz)+' %',d2(q.vst),d2(q.brutto)]),...x.ohne.map(q=>['nicht gezählt (keine Rechnung)',de(q.datum),q.a.belegnr||'',q.a.lieferant||'',d2(q.netto),dez(q.satz)+' %',d2(q.vst),d2(q.brutto)])]);
  if(b.dataset.uv==='weg')return ask('Abgabe zurücknehmen','Der Eintrag „abgegeben“ für '+n+' wird entfernt. Beim Finanzamt ändert sich dadurch nichts.',[['Abbrechen'],['Zurücknehmen',()=>{const o=clone(D.ustva.get(id));delete o.am;delete o.kz;put('ustva',o,0);prot('d','Steuer','Voranmeldung '+n+': Eintrag „abgegeben“ zurückgenommen');refresh();syncSoon(1500)},1]]);
  ask('Voranmeldung abgegeben',n+': '+(x.kz[83]<0?'Erstattung ':'zu zahlen ')+eur(Math.abs(x.kz[83]))+'. Das Programm merkt sich die Zahlen und meldet sich, wenn sich daran später etwas ändert. Übermittelt wird nichts.',[['Abbrechen'],['Eintragen',()=>{const d=$('#uvD').value||today(),v=D.ustva.get(id)||{id},o={...clone(v),am:d,kz:x.kz};if(v.am)o.h=[...(v.h||[]),{am:v.am,kz:v.kz}];put('ustva',o,0);prot('d','Steuer','Voranmeldung '+n+(v.am?' berichtigt, ':'')+' als abgegeben eingetragen ('+de(d)+')');refresh();toast('Eingetragen.');syncSoon(1500)},1]],
   `<label for="uvD">Abgegeben am</label><input type="date" id="uvD" value="${today()}" max="${today()}" style="margin-bottom:16px">`)});
 $('#uvEin').addEventListener('change',e=>{const c={...uvC(),j:{...(uvC().j||{})}},y=UV.slice(0,4);
- if(e.target.id==='uv_art'){if(e.target.value)c.j[y]=e.target.value;else delete c.j[y]}else if(e.target.id==='uv_df')c.df=e.target.checked?1:0;else if(e.target.id==='uv_vst')c.vst=e.target.value;else return;
+ if(e.target.id==='uv_art'){if(e.target.value)c.j[y]=e.target.value;else delete c.j[y]}else if(e.target.id==='uv_df')c.df=e.target.checked?1:0;else if(e.target.id==='uv_vst')c.vst=e.target.value;else if(e.target.id==='uv_erste'){if(e.target.checked)c.erste=UV;else delete c.erste}else return;
  c.ab=c.ab||today();CFG.ustva=c;saveCfg(0);
  if(/[MQ]/.test(uvArt(y)))for(const z of uvPer(y)){const id=y+'-'+z;if(!D.ustva.has(id)&&uvFrist(id)>=today())put('ustva',{id},0)}   // Termine für den Kalender
- prot('d','Steuer','Voranmeldung '+y+': '+(UV_ART[uvArt(y)]||'nicht festgelegt')+(c.df?', mit Dauerfristverlängerung':''));refresh();toast('Gespeichert.');syncSoon(1500)});
+ prot('d','Steuer','Voranmeldung '+y+': '+(UV_ART[uvArt(y)]||'nicht festgelegt')+(c.df?', mit Dauerfristverlängerung':'')+(c.erste?', erste Voranmeldung '+uvName(c.erste):''));refresh();toast('Gespeichert.');syncSoon(1500)});
 
 /* ================= Freigabe-Liste, Automatik und Protokoll =================
    Das Programm bereitet die nächsten Schritte vor und zeigt sie auf der Startseite („Zum Freigeben“). fgAlle wertet nur die

@@ -103,6 +103,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--field)}
 .tag.ueber{background:#fde2df;color:#8a1c12}.tag.storniert,.tag.abgelehnt,.tag.ersetzt,.tag.storno{background:#eceff3;color:#5b6472;text-decoration:line-through}
 .tag.entwurf{background:#fff4d6;color:#5a4300}
 .filt{display:flex;gap:6px;flex-wrap:wrap}
+.bkz,.bkw{font-size:13px;overflow-wrap:anywhere}.bkw{color:#8a4b00}.bkw.ok,.bkp{color:#2f6b12}.bkL{max-height:42vh;overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:8px}.bkL>*{display:flex;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}.bkL>div{display:block}.bkL>:last-child{border-bottom:0}
 .filt button{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0 12px;cursor:pointer;font-size:14px}
 .filt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
@@ -313,6 +314,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
         <li><a href="#rechnungen"><span>Rechnungen</span><b class="n" id="cRE" hidden></b></a></li>
         <li><a href="#kunden"><span>Kunden</span><b class="n" id="cK" hidden></b></a></li>
         <li><a href="#ausgaben"><span>Ausgaben und Belege</span><b class="n" id="cAus" hidden></b></a></li>
+        <li><a href="#konto"><span>Kontoumsätze</span><b class="n" id="cBk" hidden></b></a></li>
         <li><a href="#ausgaben" data-aneu="foto"><span>Beleg fotografieren</span></a></li>
         <li><a href="#auswertung"><span>Auswertung</span></a></li>
         <li><a href="#auswertung" data-scroll="cardExport"><span>Export für Steuerberater</span></a></li>
@@ -397,6 +399,17 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <div class="sec"><div class="filt" id="auF"></div><select id="auY" aria-label="Jahr"></select><input id="auQ" placeholder="Suchen: Lieferant, Beschreibung, Betrag" style="width:auto;flex:1 1 220px;max-width:340px"></div>
     <div id="auList"></div>
   </div>
+</section>
+
+<section class="view" id="v-konto">
+  <div class="page-h"><h1>Kontoumsätze</h1><div class="tools"><button class="btn" id="bkAlt" hidden>Ältere übergehen …</button><button class="btn" id="bkSicher" hidden></button><button class="btn p" id="bkPickB">Umsatzdatei einlesen</button></div></div>
+  <div class="note" style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px"><span id="bkInfo"></span>
+   <details id="bkHilfe" style="margin-top:6px"><summary style="cursor:pointer">So kommst du an die Datei</summary><ol style="margin:8px 0 4px;padding-inline-start:20px"><li>Im Online-Banking der Sparkasse beim Geschäftskonto die Umsätze öffnen und den Zeitraum wählen. Er darf sich mit dem letzten Mal überschneiden, nichts wird doppelt gezählt.</li><li>„Exportieren“ und dann „Excel (CSV-CAMT V8)“ wählen, die Datei speichern und hier einlesen.</li></ol>Das Programm hat keinen Zugang zu deiner Bank. Die Umsätze liegen auf deinen Geräten und in deinem OneDrive. Die Kontoauszüge (PDF) bitte weiterhin aufheben.</details></div>
+  <div class="card">
+    <div class="sec"><div class="filt" id="bkF"></div><input id="bkQ" placeholder="Suchen: Name, Zweck, Betrag" style="width:auto;flex:1 1 220px;max-width:340px"></div>
+    <div id="bkList"></div>
+  </div>
+  <input type="file" id="bkPick" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel" hidden>
 </section>
 
 <section class="view" id="v-auswertung">
@@ -885,8 +898,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','eingang','freigaben','protokoll'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),eingang:new Map(),freigaben:new Map(),protokoll:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','eingang','umsatz','freigaben','protokoll'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),eingang:new Map(),umsatz:new Map(),freigaben:new Map(),protokoll:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -1003,7 +1016,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.9.0";
+const APP_VER="v1.10.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1444,7 +1457,7 @@ const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 // Bereiche der Startseite und ihre Seiten (Reiter in der Kopfzeile)
 const AREAS=[
  {t:'Firmenintern',v:[['artikel','Artikel und Preise'],['inventar','Inventar'],['lager','Lager'],['fristen','Dokumente und Fristen'],['fahrten','Fahrtenbuch']]},
- {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['auswertung','Auswertung']]},
+ {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['konto','Kontoumsätze'],['auswertung','Auswertung']]},
  {t:'Vor Ort',v:[['vorort','Formulare']]},
  {t:'Einstellungen',v:[['einstellungen','Einstellungen'],['automatik','Automatik und Protokoll']]}];
 const VIEWS=['start',...AREAS.flatMap(a=>a.v.map(x=>x[0]))];
@@ -1481,6 +1494,7 @@ function refresh(){
  if(view==='beleg'&&E){renderKSel();renderArtPick()}
  if(view==='vorort')renderVorort();
  if(view==='ausgaben'){renderAus();erZeigen()}
+ if(view==='konto')renderKonto();
  if(view==='auswertung')renderAusw();
  if(view==='inventar')renderInv();
  if(view==='fristen')renderFr();
@@ -1509,6 +1523,7 @@ function renderStart(){
   {const nb=lgNach().length;n('cLag',nb?nb+' nachbestellen':(lgAktiv().length?String(lgAktiv().length):''),0)}
   n('cFr',ue?ue+' überfällig':ba?ba+' bald fällig':'',ue);n('cFt',D.fahrten.size?String([...D.fahrten.values()].filter(f=>!f.storno&&String(f.datum).startsWith(today().slice(0,4))).length):'')}
  {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
+ {const b=D.umsatz.size?bkOffen().length:0;n('cBk',b?b+' zu prüfen':'')}
  renderFg();
 }
 
@@ -1735,7 +1750,7 @@ $('#dockActs').addEventListener('click',e=>{const b=e.target.closest('[data-da]'
  if(a==='copy')return copyDoc(o);
  if(a==='tore')return anToRe(o);
  if(a==='paid')return markPaid(o);
- if(a==='unpaid'){o.status='offen';o.bezahltAm='';delete o.mahnBez;put('rechnungen',o,0);renderEHead();return toast('Rechnung wieder offen.')}
+ if(a==='unpaid'){o.status='offen';o.bezahltAm='';delete o.mahnBez;delete o.bank;put('rechnungen',o,0);renderEHead();return toast('Rechnung wieder offen.')}
  if(a==='ze'||a==='mahn')return mahnDialog(o);
  if(a==='storno')return storno(o);
  if(a==='mail')return mailDialog(o);
@@ -1756,7 +1771,7 @@ async function anPdf(){const o=E,err=checkDoc(o);if(err)return toast(err);
  if(vorl&&cloudTransport())toast('Angebot '+o.nr+' erstellt. Die Nummer ist vorläufig, bis wieder Internet da ist.');
 }
 // Vermerke, die nur zu genau diesem Beleg gehören – eine neue Fassung oder Kopie fängt ohne sie an
-const ohneVermerke=n=>{for(const k of['mails','nach','mahn','erinnert','mahnBez','auto','stAm'])delete n[k];return n};
+const ohneVermerke=n=>{for(const k of['mails','nach','mahn','erinnert','mahnBez','auto','stAm','bank'])delete n[k];return n};
 function newVersion(o){
  const same=[...D.angebote.values()].filter(x=>x.nr===o.nr);const v=Math.max(...same.map(x=>x.v||1))+1;
  const n={...clone(o),id:uid(),v,status:'entwurf',datum:today(),gueltig:addDays(today(),+CFG.tage||30),vorgaenger:o.id,fix:null,ts:Date.now()};
@@ -2924,7 +2939,7 @@ $('#auSave').onclick=async()=>{const a=AU;if(!a)return;
  if(!a.datum)return toast('Bitte das Belegdatum eintragen.');
  if(!numIn(a.brutto))return toast('Bitte den Betrag (brutto, wie auf dem Beleg) eintragen.');
  if(!a.lieferant)return toast('Bitte eintragen, bei wem gekauft wurde.');
- const z=$('#au_zahl').value;if(z==='offen'){a.zahlart='offen';a.bezahltAm=''}else{a.zahlart=z;a.bezahltAm=a.bezahltAm||a.datum}
+ const z=$('#au_zahl').value;if(z==='offen'){a.zahlart='offen';a.bezahltAm='';delete a.bank}else{if(z!=='bank')delete a.bank;a.zahlart=z;a.bezahltAm=a.bezahltAm||a.datum}
  if(a.eigen&&!(a.beleg&&a.beleg.f&&!a.beleg.gen)&&!a.text)return toast('Für einen Eigenbeleg bitte kurz beschreiben, wofür das Geld ausgegeben wurde.');
  if(a.eigen&&!a.eg){const z=await egVergeben(a.datum);if(z){a.eg=z;delete a.egWart;if(!a.belegnr)a.belegnr=z}else a.egWart=1}
  if(a.eigen&&(!a.beleg||a.beleg.gen)){try{const blob=eigenbelegPdf(a),alt=a.beleg,id=uid()+'.pdf';await FS.put(id,blob);
@@ -4014,6 +4029,171 @@ function aBezahlt(a){ask('Rechnung bezahlt',(a.lieferant||'Ausgabe')+' · '+eur(
   prot('d','Ausgabe','Rechnung '+(x.belegnr?x.belegnr+' ':'')+'von '+x.lieferant+' als bezahlt eingetragen');refresh();toast('Als bezahlt eingetragen.');syncSoon(1500)},1]],
  `<label for="abzD">Bezahlt am</label><input type="date" id="abzD" value="${today()}" style="margin-bottom:10px"><label for="abzW">Wie</label><select id="abzW" style="margin-bottom:16px"><option value="bank">per Bank oder Karte</option><option value="kasse">bar</option><option value="privat">privat ausgelegt</option></select>`)}
 
+/* ================= Kontoumsätze =================
+   Umsatzdatei der Sparkasse („Excel (CSV-CAMT)“, auch das ältere CSV-MT940) einlesen, Zahlungen zuordnen. Kein Bankzugang.
+   Sammlung umsatz: i-<id> {art:'u',konto,am,f,u:{<Schlüssel>:{d,b,n,i,t,z,e}}} – ein Datensatz je Einlesen, wird nie geändert;
+   e-<Gerät> {art:'e',e:{<Schlüssel>:[Zeit,Grund]},r:{<IBAN>:[Zeit,Grund,Name]},imp:{am,bis}} – übergangene Umsätze je Gerät, der
+   jüngste Eintrag gilt. Zugeordnet ist ein Umsatz, wenn eine Rechnung oder Ausgabe ihn in o.bank={k,neu,alt…} trägt.
+   bkPlan rechnet nur Vorschläge aus und speichert nichts. */
+const BK_WEG={privat:'Privat (Entnahme oder Einlage)',um:'Umbuchung zwischen eigenen Konten',steuer:'Steuerzahlung oder Erstattung',alt:'Vor dem Start mit dem Programm',sonst:'Sonstiges'};
+function bkHash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+function bkText(u8){try{return new TextDecoder('utf-8',{fatal:true}).decode(u8)}catch(e){return new TextDecoder('windows-1252').decode(u8)}}
+function bkCsv(t){t=t.replace(/^\ufeff/,'');const k=t.slice(0,2000),n=c=>k.split(c).length,sep=[';',',','\t'].sort((a,b)=>n(b)-n(a))[0],out=[];let r=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"'&&!f)q=true;else if(c===sep){r.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.some(Boolean))out.push(r);r=[]}else f+=c}
+ r.push(f);if(r.some(Boolean))out.push(r);return out}
+const bkDatum=s=>{const m=/^\s*(\d\d?)\.(\d\d?)\.(\d{4}|\d\d)\s*$/.exec(s||'');if(!m||+m[2]>12||+m[2]<1||+m[1]>31||+m[1]<1)return'';return(m[3].length===2?'20'+m[3]:m[3])+'-'+pad(+m[2],2)+'-'+pad(+m[1],2)};
+const bkBetrag=s=>{s=String(s||'').replace(/[\s\u00a0€]/g,'');return/^[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(s)?r2(+s.replace(/\./g,'').replace(',','.')):/^[+-]?\d+\.\d{1,2}$/.test(s)?+s:null};
+// Datei → {konto,f,z:[Umsatz],vorm,fremd,kaputt}; null = keine Umsatzdatei
+function bkLesen(t){const R=bkCsv(t),kopf=R.slice(0,15).findIndex(r=>{const n=r.map(erNorm);return n.includes('buchungstag')&&n.includes('betrag')&&n.includes('verwendungszweck')});if(kopf<0)return null;
+ const N=R[kopf].map(erNorm),sp=(...w)=>N.findIndex(x=>w.some(y=>x.startsWith(y))),
+  I={k:sp('auftragskonto'),d:sp('buchungstag'),t:sp('buchungstext'),z:sp('verwendungszweck'),e:sp('kundenreferenz'),n:sp('beguenstigter'),i:sp('kontonummer'),b:N.indexOf('betrag'),w:sp('waehrung'),s:N.indexOf('info')};
+ const o={konto:'',f:I.e>=0?'camt':'mt940',z:[],vorm:0,fremd:0,kaputt:0,mehrere:false},zahl=new Map();
+ for(const r of R.slice(kopf+1)){const g=k=>I[k]<0?'':String(r[I[k]]||'').replace(/\s+/g,' ').trim();
+  if(/vorgemerkt/i.test(g('s'))){o.vorm++;continue}if(g('w')&&!/^(eur|€)$/i.test(g('w'))){o.fremd++;continue}
+  const d=bkDatum(g('d')),b=bkBetrag(g('b'));if(!d||b===null){o.kaputt++;continue}if(!b)continue;
+  const kt=g('k').replace(/\s/g,'').toUpperCase();if(!o.konto)o.konto=kt;else if(kt&&kt!==o.konto)o.mehrere=true;
+  const e=g('e'),u={d,b,n:g('n').slice(0,90),i:g('i').replace(/\s/g,'').toUpperCase(),t:g('t').slice(0,40),z:g('z').slice(0,400),e:/^not ?provided$/i.test(e)?'':e.slice(0,60)};
+  const h=bkHash([kt.slice(-10),d,b.toFixed(2),u.i,erNorm(u.z)].join('|')),n=(zahl.get(h)||0)+1;zahl.set(h,n);o.z.push({k:'u'+h+'-'+n,...u})}   // gleiche Umsätze am selben Tag: durchnummeriert
+ return o}
+const bkDocs=a=>[...D.umsatz.values()].filter(x=>x.art===a);
+function bkAlle(){const m=new Map();for(const x of bkDocs('u'))for(const k in x.u||{})if(!m.has(k))m.set(k,{k,...x.u[k],f:x.f,konto:x.konto});return m}
+function bkEnt(){const e=new Map(),r=new Map();let imp=null;const j=(m,o)=>{for(const k in o||{}){const a=m.get(k);if(!a||o[k][0]>a[0])m.set(k,o[k])}};
+ for(const x of bkDocs('e')){j(e,x.e);j(r,x.r);if(x.imp&&(!imp||x.imp.am>imp.am))imp=x.imp}return{e,r,imp}}
+function bkMerk(fn){const id='e-'+geraetId(),x=clone(D.umsatz.get(id)||{id,art:'e',e:{},r:{}});x.e=x.e||{};x.r=x.r||{};fn(x);put('umsatz',x,0)}
+function bkZu(){const m=new Map();for(const col of['rechnungen','ausgaben'])for(const o of D[col].values())if(o.bank&&o.bank.k){const l=m.get(o.bank.k)||[];l.push({col,o});m.set(o.bank.k,l)}return m}
+// alle Umsätze mit Stand: zu (zugeordnet), weg (übergangen, Grund), regel (durch Regel übergangen), sonst offen
+function bkStand(){const zu=bkZu(),{e,r}=bkEnt();return[...bkAlle().values()].map(u=>{const x={...u},d=e.get(u.k),g=u.i&&r.get(u.i);if(zu.has(u.k))x.zu=zu.get(u.k);else if(d&&d[1])x.weg=d[1];else if(!d&&g&&g[1]){x.weg=g[1];x.regel=1}return x})}
+const bkOffen=()=>bkStand().filter(u=>!u.zu&&!u.weg);
+
+/* ---- Vorschläge ---- */
+const bkTage=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+// Rechnungsnummer im Verwendungszweck: Trennzeichen und Zeilenumbrüche der Bank dürfen dazwischen stehen, „RE“ darf fehlen
+function bkNr(nr,t){const n=erNorm(nr),q=s=>s.split('').join('[^a-z0-9]{0,2}');if(n.length<4)return false;if(new RegExp('(?:^|[^a-z0-9])'+q(n)+'(?![0-9])').test(t))return true;
+ const z=/^[a-z]+(\d{6,})$/.exec(n);return!!z&&new RegExp('(?:^|[^0-9])'+q(z[1])+'(?![0-9])').test(t)}
+const bkTx=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const BK_RF=/^(gmbh|mbh|ohg|kgaa|gbr|ag|kg|ug|ev|ek|co|und|the|inc|ltd|herr|frau|dr|prof|haftungsbeschraenkt|firma|deutschland|elektro)$/;
+function bkName(a,b){const w=s=>bkTx(s).split(/[^a-z0-9]+/).filter(x=>x.length>2&&!BK_RF.test(x)),A=w(a),B=new Set(w(b));if(!A.length||!B.size)return false;const n=A.filter(x=>B.has(x)).length;return n>=Math.min(2,A.length)||(n===1&&A[0].length>4&&B.has(A[0]))}
+const bkKunde=(o,u)=>{const k=kunde(o),l=(k.name||'').trim().split(/\s+/).pop();return(!!k.firma&&bkName(k.firma,u.n))||(!!l&&l.length>2&&(' '+bkTx(u.n).replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+bkTx(l)+' '))};
+function bkKand(){const R=[...D.rechnungen.values()].filter(o=>o.nr&&!o.nrV&&!o.bank&&o.art!=='Stornorechnung'&&(o.status==='offen'||o.status==='bezahlt')).map(o=>({col:'rechnungen',o,b:calc(o).brutto,mk:o.status==='bezahlt'?r2(numIn(o.mahnBez||0)):mahnKosten(o)})).filter(x=>x.b>0);
+ const A=[...D.ausgaben.values()].filter(a=>!a.bank&&(a.zahlart==='offen'||a.zahlart==='bank')).map(o=>({col:'ausgaben',o,b:-aCalc(o).brutto,mk:0})).filter(x=>x.b);return{R,A}}
+const bkGl=(a,b)=>Math.abs(a-b)<.005;
+// → {p:[Kandidat],sicher,warum,mahn,skonto,diff} oder null
+function bkVor(u,K,weg){const t=bkTx(u.z+' '+u.e),frei=x=>!weg.has(x.o.id);
+ if(u.b>0){const R=K.R.filter(x=>frei(x)&&x.o.datum<=addDays(u.d,3)&&(x.o.status==='offen'||Math.abs(bkTage(u.d,x.o.bezahltAm||x.o.datum))<=30)),N=R.filter(x=>bkNr(x.o.nr,t));
+  if(N.length){const s=r2(N.reduce((q,x)=>q+x.b,0)),mk=r2(N.reduce((q,x)=>q+x.mk,0));
+   if(bkGl(s,u.b))return{p:N,sicher:true,warum:'Rechnungsnummer und Betrag stimmen'};
+   if(N.length===1&&mk>0&&u.b>s&&u.b<=s+mk+.004)return{p:N,sicher:true,mahn:r2(u.b-s),warum:'Rechnungsnummer stimmt, Betrag mit '+eur(r2(u.b-s))+' Mahnkosten'};
+   return{p:N,diff:r2(u.b-s),warum:'Rechnungsnummer stimmt, aber es sind '+eur(Math.abs(r2(u.b-s)))+(u.b<s?' zu wenig':' zu viel')}}
+  const B=R.filter(x=>bkGl(x.b,u.b)||(x.mk>0&&bkGl(x.b+x.mk,u.b))),M=B.filter(x=>bkKunde(x.o,u)),l=M.length?M:B;
+  if(l.length){const x=l.slice().sort((a,b)=>(a.o.status==='offen'?0:1)-(b.o.status==='offen'?0:1)||a.o.datum.localeCompare(b.o.datum))[0];
+   return{p:[x],mahn:bkGl(x.b,u.b)?0:x.mk,sicher:M.length===1,warum:M.length===1?'Name und Betrag stimmen':M.length?'Name und Betrag passen zu '+M.length+' Rechnungen – bitte prüfen':'nur der Betrag passt – bitte prüfen'}}}
+ const ab=x=>x.o.zahlart==='offen'?Math.max(0,bkTage(u.d,x.o.datum)):(t=>t<0?.5-t:t)(bkTage(u.d,x.o.bezahltAm||x.o.datum)),   // die Bank bucht eher später als früher
+ 
+  A=K.A.filter(x=>frei(x)&&Math.sign(x.b)===Math.sign(u.b)&&(x.o.zahlart==='offen'?x.o.datum<=addDays(u.d,5)&&bkTage(u.d,x.o.datum)<=120:ab(x)<=10)),
+  G=A.filter(x=>bkGl(x.b,u.b)).sort((a,b)=>ab(a)-ab(b)),nr=x=>!!x.o.belegnr&&bkNr(x.o.belegnr,t),nm=x=>bkName(x.o.lieferant,u.n+' '+u.z);
+ const n=G.find(nr);if(n)return{p:[n],sicher:true,warum:'Rechnungsnummer und Betrag stimmen'};
+ const m=G.filter(nm);if(m.length){const klar=m.length===1||ab(m[0])<ab(m[1]);return{p:[m[0]],sicher:klar&&ab(m[0])<=60,warum:klar?'Name und Betrag stimmen':'mehrere passende Ausgaben – bitte prüfen'}}
+ const s=u.b<0&&A.find(x=>x.o.zahlart==='offen'&&!x.o.exp&&u.b>x.b&&u.b<=x.b*.94&&(nr(x)||nm(x)));if(s)return{p:[s],skonto:true,warum:eur(r2(u.b-s.b))+' weniger als auf der Rechnung, zum Beispiel Skonto'};
+ if(G.length&&ab(G[0])<=(G[0].o.zahlart==='offen'?45:4))return{p:[G[0]],warum:'nur der Betrag passt – bitte prüfen'};
+ return null}
+function bkPlan(){const m=new Map();if(!D.umsatz.size)return m;const O=bkOffen().sort((a,b)=>a.d.localeCompare(b.d)||a.k.localeCompare(b.k));if(!O.length)return m;const K=bkKand(),weg=new Set();
+ for(const sicher of[true,false])for(const u of O){if(m.has(u.k))continue;const v=bkVor(u,K,weg);if(!v||!!v.sicher!==sicher)continue;m.set(u.k,{u,v});v.p.forEach(x=>weg.add(x.o.id))}   // jede Rechnung nur einmal, klare Fälle zuerst
+ return m}
+const bkWas=x=>x.col==='rechnungen'?'Rechnung '+x.o.nr:(x.o.belegnr?'Ausgabe '+x.o.belegnr:'Ausgabe vom '+de(x.o.datum));
+const bkWer=x=>x.col==='rechnungen'?kName(kunde(x.o)):(x.o.lieferant||'—');
+
+/* ---- Zuordnen und lösen (nur auf Tippen) ---- */
+function bkSetz(u,v){if(bkZu().has(u.k))return 0;let n=0;
+ for(const {col,o:{id}} of v.p){const o=D[col].get(id);if(!o||o.bank)continue;
+  if(col==='rechnungen'){if(o.status!=='offen'&&o.status!=='bezahlt')continue;const neu=o.status==='offen';o.bank={k:u.k,neu:neu?1:0,alt:o.bezahltAm||''};o.status='bezahlt';o.bezahltAm=u.d;if(neu){if(v.mahn>0)o.mahnBez=v.mahn;else delete o.mahnBez}
+   prot('d','Zahlung',o.nr+(neu?' laut Konto bezahlt am ':' mit dem Konto abgeglichen, ')+de(u.d));if(E===o)renderEHead()}
+  else{const neu=o.zahlart==='offen';o.bank={k:u.k,neu:neu?1:0,alt:o.bezahltAm||''};if(v.skonto&&!o.exp){o.bank.altB=o.brutto;o.brutto=d2(-u.b)}
+   if(neu||!o.exp){o.zahlart='bank';o.bezahltAm=u.d}o.ts=Date.now();prot('d','Ausgabe',bkWas({col,o})+(neu?' laut Konto bezahlt am ':' mit dem Konto abgeglichen, ')+de(u.d))}
+  put(col,o,0);n++}return n}
+function bkLoesen(k){const l=bkZu().get(k)||[];for(const {col,o} of l){const b=o.bank;delete o.bank;
+  if(b.neu){o.bezahltAm='';if(col==='rechnungen'){if(o.status==='bezahlt')o.status='offen';delete o.mahnBez}else o.zahlart='offen'}else if(b.alt)o.bezahltAm=b.alt;
+  if(b.altB!==undefined)o.brutto=b.altB;if(col==='ausgaben')o.ts=Date.now();put(col,o,0);prot('d','Konto',bkWas({col,o})+' vom Kontoumsatz gelöst');if(E===o)renderEHead()}return l.length}
+const bkFertig=t=>{refresh();toast(t);syncSoon(1500)};
+function bkAlleSicher(){const l=[...bkPlan().values()].filter(x=>x.v.sicher);if(!l.length)return toast('Gerade gibt es keine eindeutigen Zuordnungen.');
+ ask(l.length+(l.length>1?' Zuordnungen':' Zuordnung')+' übernehmen','Die Zahlungen passen eindeutig. Offene Rechnungen und Ausgaben werden damit als bezahlt eingetragen, mit dem Buchungstag der Bank.',[['Abbrechen'],['Alle übernehmen',()=>{let n=0;for(const {u,v} of l)if(bkSetz(u,v))n++;bkFertig(n+(n>1?' Zahlungen':' Zahlung')+' zugeordnet.')},1]],
+  '<div class="bkL">'+l.map(({u,v})=>`<div><b>${esc(eur(u.b))}</b> · ${de(u.d)} · ${esc(u.n||u.t)}<br><span>${esc(v.p.map(x=>bkWas(x)+' ('+bkWer(x)+')').join(', '))}${esc(bkAend(u,v))}</span></div>`).join('')+'</div>')}
+// was sich an schon bezahlten Einträgen ändert
+const bkAend=(u,v)=>v.p.map(x=>{const paid=x.col==='rechnungen'?x.o.status==='bezahlt':x.o.zahlart!=='offen';return paid&&x.o.bezahltAm&&x.o.bezahltAm!==u.d?(x.o.exp?' · war schon bezahlt, Datum bleibt (an Steuerberater übergeben)':' · Zahlungsdatum '+de(x.o.bezahltAm)+' → '+de(u.d)):''}).join('');
+function bkWahl(u){const K=bkKand(),l=[...(u.b>0?K.R:[]),...K.A.filter(x=>Math.sign(x.b)===Math.sign(u.b))].filter(x=>x.o.datum<=addDays(u.d,30)).sort((a,b)=>Math.abs(a.b-u.b)-Math.abs(b.b-u.b)||b.o.datum.localeCompare(a.o.datum)).slice(0,60);
+ if(!l.length)return ask('Zuordnen',u.b>0?'Es gibt keine offene Rechnung, die dazu gehören könnte.':'Es gibt keine offene oder per Bank bezahlte Ausgabe ohne Kontoumsatz. Lege die Ausgabe über „Ausgabe anlegen“ an.',[['OK',null,1]]);
+ const wahl=()=>[...document.querySelectorAll('#bkW input:checked')].map(e=>l[+e.value]);
+ ask('Zuordnen',eur(u.b)+' vom '+de(u.d)+' · '+(u.n||u.t)+(u.z?' · „'+u.z.slice(0,140)+'“':'')+'. Was wurde damit bezahlt? Du kannst mehreres ankreuzen.',[['Abbrechen'],['Zuordnen',()=>{const p=wahl();if(!p.length)return toast('Nichts ausgewählt.');const s=r2(p.reduce((q,x)=>q+x.b,0)),mk=p.length===1?p[0].mk:0;
+   if(bkGl(s,u.b)||(mk>0&&u.b>s&&u.b<=s+mk+.004)){bkSetz(u,{p,mahn:bkGl(s,u.b)?0:r2(u.b-s)});return bkFertig('Zugeordnet.')}
+   if(p.length===1&&p[0].col==='ausgaben'&&u.b<0&&!p[0].o.exp)return bkSkonto(u,{p,skonto:true});
+   ask('Betrag passt nicht','Die Auswahl ergibt '+eur(s)+', auf dem Konto sind es '+eur(u.b)+'. '+(u.b>0?'Teilzahlungen kann das Programm noch nicht verrechnen: Die Rechnung bleibt offen. Trage sie von Hand als bezahlt ein, sobald der ganze Betrag da ist.':'Bitte prüfe die Beträge der Ausgaben.'),[['Andere Auswahl',()=>bkWahl(u)],['OK',null,1]])},1]],
+  `<div class="bkL" id="bkW">${l.map((x,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span><b>${esc(eur(Math.abs(x.b)))}</b> · ${esc(bkWas(x))} · ${esc(bkWer(x))}<br><small>vom ${de(x.o.datum)} · ${x.col==='rechnungen'?(x.o.status==='offen'?'offen':'bezahlt am '+de(x.o.bezahltAm)):(x.o.zahlart==='offen'?'offen':'bezahlt am '+de(x.o.bezahltAm))}${x.mk>0?' · dazu '+eur(x.mk)+' Mahnkosten':''}</small></span></label>`).join('')}</div><p class="note" id="bkWs" style="margin:0 0 14px"></p>`);
+ const z=()=>{const s=r2(wahl().reduce((q,x)=>q+x.b,0));$('#bkWs').textContent='Ausgewählt: '+eur(Math.abs(s))+' von '+eur(Math.abs(u.b))};$('#bkW').onchange=z;z()}
+function bkSkonto(u,v){const o=v.p[0].o,b=aCalc(o).brutto;ask('Anderer Betrag','Die Ausgabe steht mit '+eur(b)+' im Programm, abgebucht wurden '+eur(-u.b)+'. Soll das Programm den Betrag der Ausgabe auf '+eur(-u.b)+' ändern? Bei Skonto oder fremder Währung ist das richtig, die Vorsteuer wird passend umgerechnet.',[['Abbrechen'],['Betrag ändern und zuordnen',()=>{bkSetz(u,v);bkFertig('Zugeordnet, Betrag angepasst.')},1]])}
+function bkUebergehen(u){const w=/finanzamt|finanzkasse|steuerkasse/i.test(u.n)?'steuer':'privat';
+ ask('Übergehen',eur(u.b)+' vom '+de(u.d)+' · '+(u.n||u.t)+'. Der Umsatz gehört zu keiner Rechnung und keiner Ausgabe. Warum?',[['Abbrechen'],['Übergehen',()=>{const g=$('#bkG').value,im=!!($('#bkR')&&$('#bkR').checked);bkMerk(x=>{if(im)x.r[u.i]=[Date.now(),g,u.n];else x.e[u.k]=[Date.now(),g]});prot('d','Konto','Umsatz vom '+de(u.d)+' übergangen: '+BK_WEG[g]+(im?' (künftig immer)':''));bkFertig(im?'Umsätze mit diesem Konto werden künftig übergangen.':'Übergangen.')},1]],
+  `<label for="bkG">Grund</label><select id="bkG" style="margin-bottom:10px">${Object.entries(BK_WEG).map(([k,l])=>`<option value="${k}"${k===w?' selected':''}>${l}</option>`).join('')}</select>${u.i?`<label class="chk" style="margin-bottom:14px"><input type="checkbox" id="bkR"> Künftig immer so bei ${esc(u.n||u.i)}</label>`:''}`)}
+function bkZurueck(u){if(u.zu)return ask('Zuordnung lösen',u.zu.map(x=>bkWas(x)+' · '+bkWer(x)).join(', ')+(u.zu.some(x=>x.o.bank.neu)?' gilt danach wieder als nicht bezahlt.':' bleibt bezahlt, nur die Verbindung zum Konto fällt weg.'),[['Abbrechen'],['Lösen',()=>{bkLoesen(u.k);bkFertig('Zuordnung gelöst.')},1]]);
+ if(!u.regel){bkMerk(x=>{x.e[u.k]=[Date.now(),'']});return bkFertig('Wieder in der Liste.')}
+ ask('Regel','Umsätze mit '+(u.n||u.i)+' werden immer übergangen ('+BK_WEG[u.weg]+').',[['Abbrechen'],['Nur diesen zurückholen',()=>{bkMerk(x=>{x.e[u.k]=[Date.now(),'']});bkFertig('Wieder in der Liste.')}],['Regel aufheben',()=>{bkMerk(x=>{x.r[u.i]=[Date.now(),'',u.n]});bkFertig('Regel aufgehoben.')},1]])}
+function bkAusgabe(u){const id='bk-'+u.k;if(D.ausgaben.has(id))return aDialog(id);const geb=/entgelt|abschluss|kontofuehrung|kontoführung/i.test(u.t+' '+(u.n?'':u.z))&&(!u.n||bkName(CFG.bank||'',u.n)),lief=u.n||(geb?(CFG.bank||'Bank'):''),
+ alt=[...D.ausgaben.values()].filter(a=>lief&&erNorm(a.lieferant)===erNorm(lief)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+ aDialog(null,null,{id,datum:u.d,lieferant:lief,text:geb?'Kontoführung':'',kat:geb?'bankgeb':alt?alt.kat:'material',satz:alt?alt.satz:'19',brutto:d2(-u.b),zahlart:'bank',bezahltAm:u.d,bank:{k:u.k,neu:1,alt:''}});
+ toast(u.b>0?'Erstattung eines Lieferanten: steht mit Minus bei den Ausgaben.':'Belegdatum und Steuersatz bitte mit dem Beleg vergleichen.')}
+function bkAlte(){const p=bkPlan(),l=bkOffen().filter(u=>!p.has(u.k));if(!l.length)return toast('Alle offenen Umsätze haben einen Vorschlag.');
+ const n=()=>l.filter(u=>u.d<=$('#bkAb').value);ask('Ältere Umsätze übergehen','Offene Umsätze ohne Vorschlag bis zu diesem Tag aus der Liste nehmen, zum Beispiel aus der Zeit vor dem Programm. Du kannst sie unter „Übergangen“ wieder zurückholen.',[['Abbrechen'],['Übergehen',()=>{const x=n();if(!x.length)return toast('Bis dahin gibt es keine.');bkMerk(d=>{for(const u of x)d.e[u.k]=[Date.now(),'alt']});prot('d','Konto',x.length+' ältere Umsätze übergangen');bkFertig(x.length+' übergangen.')},1]],
+  `<label for="bkAb">Bis einschließlich</label><input type="date" id="bkAb" value="${l.map(u=>u.d).sort()[0]}" style="margin-bottom:6px"><p class="note" id="bkAn" style="margin:0 0 14px"></p>`);
+ const z=()=>{const k=n().length;$('#bkAn').textContent=k+(k===1?' Umsatz':' Umsätze')};$('#bkAb').oninput=$('#bkAb').onchange=z;z()}
+
+/* ---- Einlesen ---- */
+async function bkDatei(file){try{if(file.size>15*1048576)throw new Error('Die Datei ist zu groß.');const u8=new Uint8Array(await file.arrayBuffer());
+  const o=(u8[0]===0x50&&u8[1]===0x4b)||(u8[0]===0x25&&u8[1]===0x50)?null:bkLesen(bkText(u8));
+  if(!o)return ask('Datei nicht erkannt','Das ist keine Umsatzdatei, die das Programm lesen kann. Bitte im Online-Banking beim Exportieren „Excel (CSV-CAMT V8)“ wählen, nicht PDF, XML oder MT940, und die Datei vorher nicht in Excel speichern.',[['OK',null,1]]);
+  if(o.mehrere)return ask('Mehrere Konten','In der Datei stehen Umsätze von mehreren Konten. Bitte nur das Geschäftskonto exportieren.',[['OK',null,1]]);
+  if(!o.z.length)return ask('Keine Umsätze','In der Datei stehen keine gebuchten Umsätze.'+(o.vorm?' Erst vorgemerkt: '+o.vorm+'. Sie kommen beim nächsten Mal dazu.':'')+(o.kaputt?' Nicht lesbare Zeilen: '+o.kaputt+'.':''),[['OK',null,1]]);
+  const ich=(CFG.iban||'').replace(/\s/g,'').toUpperCase(),k0=o.konto.replace(/^0+/,''),passt=!ich||!k0||ich===o.konto||(k0.length>=5&&!/^[A-Z]/.test(k0)&&ich.endsWith(k0));
+  if(!passt)return ask('Anderes Konto','Die Datei gehört zum Konto …'+o.konto.slice(-4)+', in deinen Firmendaten steht das Konto …'+ich.slice(-4)+'. Privates gehört nicht hierher. Trotzdem einlesen?',[['Abbrechen'],['Trotzdem einlesen',()=>bkNeu(o)]]);
+  bkNeu(o)}catch(e){console.error(e);toast('Einlesen nicht möglich: '+String((e&&e.message)||e).slice(0,140))}}
+function bkNeu(o){const da=bkAlle(),andere=[...da.values()].filter(u=>u.f!==o.f),nutz=new Set(),neu={};let n=0;
+ for(const {k,...u} of o.z){if(da.has(k))continue;
+  const g=andere.find(x=>!nutz.has(x.k)&&x.d===u.d&&bkGl(x.b,u.b)&&(x.i.slice(-8)===u.i.slice(-8)||erNorm(x.n)===erNorm(u.n)));if(g){nutz.add(g.k);continue}   // schon aus einer Datei im anderen Format bekannt
+  neu[k]=u;n++}
+ const am=Date.now(),t=o.z.map(u=>u.d).sort(),bis=t[t.length-1],K=Object.keys(neu);
+ for(let i=0;i<K.length;i+=800)put('umsatz',{id:'i-'+uid(),art:'u',am,f:o.f,konto:o.konto.slice(-4),u:Object.fromEntries(K.slice(i,i+800).map(k=>[k,neu[k]]))},0);
+ bkMerk(x=>{x.imp={am,bis}});prot('d','Konto',n+' neue Umsätze eingelesen ('+de(t[0])+' bis '+de(bis)+')');bkF='offen';if(view!=='konto')go('konto');refresh();syncSoon(1500);
+ const P=[...bkPlan().values()],s=P.filter(x=>x.v.sicher).length,rest=bkOffen().length-s,doppelt=o.z.length-n;
+ ask('Umsätze eingelesen',(n?n+(n>1?' neue Umsätze':' neuer Umsatz'):'Keine neuen Umsätze')+' vom '+de(t[0])+' bis '+de(bis)+'.'+(doppelt?' '+doppelt+' waren schon da.':'')+(o.vorm?' Erst vorgemerkt und noch nicht dabei: '+o.vorm+'.':'')+(o.fremd?' In fremder Währung und deshalb ausgelassen: '+o.fremd+'.':'')+(o.kaputt?' Achtung, nicht lesbare Zeilen: '+o.kaputt+'.':'')+(s?' '+s+(s>1?' Zahlungen passen':' Zahlung passt')+' eindeutig.':'')+(rest>0?' '+rest+(s?' weitere':'')+' bitte einzeln ansehen.':''),
+  s?[['Einzeln prüfen'],['Eindeutige ansehen',bkAlleSicher,1]]:[['OK',null,1]])}
+
+/* ---- Seite ---- */
+let bkF='offen',bkMehr=100;
+function renderKonto(){const S0=bkStand(),P=bkPlan(),{imp}=bkEnt(),O=S0.filter(u=>!u.zu&&!u.weg),s=[...P.values()].filter(x=>x.v.sicher).length;
+ $('#bkSicher').hidden=!s;$('#bkSicher').textContent=s+' eindeutige übernehmen';$('#bkAlt').hidden=!O.length;
+ $('#bkInfo').textContent=imp?'Zuletzt eingelesen am '+de(isoTag(imp.am))+', Umsätze bis '+de(imp.bis)+'. '+(O.length?O.length+(O.length>1?' Umsätze sind':' Umsatz ist')+' noch offen.':'Alles geprüft.'):'Noch keine Umsätze eingelesen.';$('#bkHilfe').open=!imp;
+ $('#bkF').innerHTML=[['offen','Zu prüfen'],['zu','Zugeordnet'],['weg','Übergangen'],['alle','Alle']].map(([k,l])=>`<button data-f="${k}" class="${bkF===k?'on':''}">${l}</button>`).join('');
+ const q=bkTx($('#bkQ').value||''),L=S0.filter(u=>(bkF==='alle'||(bkF==='zu'?!!u.zu:bkF==='weg'?!!u.weg:!u.zu&&!u.weg))&&(!q||bkTx([u.n,u.z,u.e,u.t,d2(u.b),de(u.d),...(u.zu||[]).map(x=>bkWas(x)+' '+bkWer(x))].join(' ')).includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||a.k.localeCompare(b.k));
+ const kn=(a,l,p)=>`<button type="button" class="btn s${p?' p':''}" data-b="${a}">${l}</button>`;
+ $('#bkList').innerHTML=L.length?`<table class="stack breit"><thead><tr><th>Datum</th><th>Von / an</th><th class="r">Betrag</th><th>Gehört zu</th><th></th></tr></thead><tbody>${L.slice(0,bkMehr).map(u=>{const x=P.get(u.k),v=x&&x.v;let z,b;
+  if(u.zu){z=u.zu.map(y=>'<b>'+esc(bkWas(y))+'</b> · '+esc(bkWer(y))).join('<br>');b=kn('auf','Öffnen')+kn('zur','Lösen')}
+  else if(u.weg){z='übergangen: '+esc(BK_WEG[u.weg]||u.weg)+(u.regel?' (Regel)':'');b=kn('zur','Zurückholen')}
+  else if(v){z=v.p.map(y=>'<b>'+esc(bkWas(y))+'</b> · '+esc(bkWer(y))).join('<br>')+`<br><span class="bkw${v.sicher?' ok':''}">${esc(v.warum+bkAend(u,v))}</span>`;b=(v.diff?kn('auf','Öffnen',1):kn('ok','Übernehmen',1))+kn('wahl','Andere …')+(u.b<0&&!v.sicher?kn('neu','Ausgabe anlegen'):'')+kn('weg','Übergehen')}
+  else{z='<span class="bkw">kein Vorschlag</span>';b=(u.b<0?kn('neu','Ausgabe anlegen',1):'')+kn('wahl','Zuordnen …',u.b>0)+(u.b>0?kn('neu','Erstattung eintragen'):'')+kn('weg','Übergehen')}
+  return`<tr data-k="${esc(u.k)}"><td>${de(u.d)}</td><td class="tx"><b>${esc(u.n||u.t||'—')}</b>${u.z?'<br><span class="bkz">'+esc(u.z)+'</span>':''}</td><td class="r${u.b>0?' bkp':''}">${eur(u.b)}</td><td class="tx">${z}</td><td><div class="acts">${b}</div></td></tr>`}).join('')}</tbody></table>${L.length>bkMehr?`<button type="button" class="fgmehr" id="bkMehrB">Weitere ${Math.min(100,L.length-bkMehr)} zeigen</button>`:''}`
+  :`<div class="empty">${!imp?'Lies oben die erste Umsatzdatei ein.':q?'Keine Treffer.':bkF==='offen'?'Alles geprüft.':'Hier ist noch nichts.'}</div>`}
+$('#bkF').onclick=e=>{const b=e.target.closest('[data-f]');if(b){bkF=b.dataset.f;bkMehr=100;renderKonto()}};
+$('#bkQ').oninput=()=>{bkMehr=100;renderKonto()};
+$('#bkPickB').onclick=()=>$('#bkPick').click();$('#bkSicher').onclick=bkAlleSicher;$('#bkAlt').onclick=bkAlte;
+$('#bkPick').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)bkDatei(f)});
+$('#bkList').addEventListener('click',e=>{if(e.target.closest('#bkMehrB')){bkMehr+=100;return renderKonto()}const b=e.target.closest('[data-b]');if(!b)return;const k=b.closest('[data-k]').dataset.k,u=bkStand().find(x=>x.k===k),a=b.dataset.b;if(!u)return;
+ if(a==='zur')return bkZurueck(u);
+ if(a==='auf'){const p=u.zu||((bkPlan().get(k)||{v:{p:[]}}).v.p),x=p[0];if(x)x.col==='rechnungen'?openDoc('rechnungen',x.o.id):aDialog(x.o.id);return}
+ if(u.zu||u.weg)return renderKonto();
+ if(a==='ok'){const x=bkPlan().get(k);if(!x)return renderKonto();if(x.v.skonto)return bkSkonto(u,x.v);bkSetz(u,x.v);return bkFertig('Zugeordnet: '+x.v.p.map(bkWas).join(', ')+'.')}
+ if(a==='wahl')return bkWahl(u);if(a==='weg')return bkUebergehen(u);if(a==='neu')return bkAusgabe(u)});
+
 /* ================= Freigabe-Liste, Automatik und Protokoll =================
    Das Programm bereitet die nächsten Schritte vor und zeigt sie auf der Startseite („Zum Freigeben“). fgAlle wertet nur die
    vorhandenen Daten aus und speichert nichts. Nach draußen (E-Mail, Festschreiben, Bestellen, Zahlung) geht nur etwas auf Tippen.
@@ -4039,6 +4219,7 @@ const FG={
  einr:{g:2,l:'Eingangsrechnungen aus Outlook',h:()=>'Das Programm sucht im Posteingang nach Rechnungen im Anhang (PDF oder E-Rechnung) und bereitet die Ausgabe vor. Gezählt wird sie erst, wenn du sie speicherst.',st:['aus','vor'],def:'aus',
   frage:()=>'Das Programm liest dann die E-Mails mit Anhang in deinem Posteingang, beim ersten Mal die der letzten '+ER_TAGE+' Tage. Ausgewertet wird nur auf deinen Geräten, nichts geht an andere Dienste. In Outlook wird nichts geändert oder gelöscht. Ordner neben dem Posteingang und Rechnungen, die nur als Link in der E-Mail stehen, findet es nicht. Der Schalter gilt für alle deine Geräte.'},
  zahl:{g:2,l:'Offene Eingangsrechnungen',h:()=>'Erinnert, wenn eine Ausgabe, die noch nicht bezahlt ist, fällig wird. Überweisen musst du selbst.',st:['aus','vor']},
+ bank:{g:2,l:'Kontoumsätze zuordnen',h:()=>'Zeigt nach dem Einlesen der Umsatzdatei, welche Zahlungen zu Rechnungen und Ausgaben passen, und erinnert nach einer Woche an die nächste Datei.',st:['aus','vor']},
  beleg:{g:2,l:'Ausgaben ohne Beleg',h:()=>'Ausgaben, zu denen noch kein Foto oder PDF da ist.',st:['aus','vor']},
  ablage:{g:3,l:'PDFs ablegen',h:()=>'Angebote, Rechnungen und Mahnungen kommen als PDF in den Kundenordner, Rechnungen auch in die Buchhaltung.',st:['aus','auto']},
  pruef:{g:3,l:'Outlook-Entwürfe prüfen',h:()=>'Das Programm sieht nach, ob ein Entwurf, den es in Outlook angelegt hat, inzwischen verschickt ist, und trägt das ein. Andere E-Mails liest es dafür nicht.',st:['aus','auto']},
@@ -4088,11 +4269,14 @@ function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);retu
  const add=(art,id,rang,d,t,s,ok,x)=>{if(fgSt(art)!=='aus')out.push({art,key:art+'-'+id,rang,d:d||'',t,s,ok,tage:7,...(x||{})})};
  const je=(l,fn)=>{for(const o of l)try{fn(o)}catch(e){console.warn('Vorschlag',o&&o.id,e)}};   // ein unvollständiger Datensatz darf die Liste nicht verhindern
  const neu=new Set([...D.angebote.values()].filter(a=>a.status==='entwurf'&&a.vorgaenger).map(a=>a.vorgaenger));   // davon gibt es schon eine neue Fassung in Arbeit
+ const bp=fgSt('bank')==='aus'?new Map():bkPlan(),bz=new Map();for(const x of bp.values())for(const p of x.v.p)bz.set(p.o.id,x);const bkEinz=new Set();
  const beleg=isAN=>o=>{const open=()=>openDoc(belegCol(o),o.id),was=vsWas(o);
   if(o.status==='entwurf'){const k=kunde(o);if(!(k.name||k.firma||(o.pos||[]).some(p=>String(p.text||'').trim()))||!(o.auto||Date.now()-(o.ts||0)>2*864e5))return;   // leere Entwürfe nicht vorschlagen
    add('entw',o.id,o.auto?3:5,isoTag(o.auto||o.ts||0),(isAN?(o.nr?was:'Angebotsentwurf'):o.art&&o.art!=='Rechnung'?o.art:'Rechnungsentwurf')+(o.auto?' prüfen':' fertigstellen'),
     (k.name||k.firma?kName(k):'noch kein Kunde')+' · '+eur(calc(o).brutto)+' · '+(o.auto?'vom Programm vorbereitet'+(o.angebotNr?' aus Angebot '+o.angebotNr:' aus dem Stundennachweis'):'zuletzt geändert '+fgVor(isoTag(o.ts||0))),['Öffnen',open],{tage:3});return}
   if(o.status!=='offen'||!o.nr||o.nrV||o.art==='Stornorechnung'||neu.has(o.id))return;
+  const bv=!isAN&&bz.get(o.id);if(bv&&!bv.v.diff&&!fgZu({key:'bank-'+bv.u.k})){if(bkEinz.has(bv.u.k))return;bkEinz.add(bv.u.k);   // Geld ist wohl schon da: erst klären, nicht mahnen; Sammelzahlung nur einmal
+   add('bank',bv.u.k,bv.v.sicher?1:2,bv.u.d,'Zahlung zu '+bv.v.p.map(p=>p.o.nr).join(' und ')+(bv.v.sicher?' bestätigen':'?'),eur(bv.u.b)+' von '+(bv.u.n||'unbekannt')+' am '+de(bv.u.d)+' · '+bv.v.warum,!bv.v.sicher?['Prüfen',()=>{bkF='offen';go('konto')}]:['Als bezahlt eintragen',()=>{if(bkSetz(bv.u,bv.v))bkFertig('Als bezahlt eingetragen.')}],{open,tage:3});return}
   const en=vsEntw(o),v=vsAm(o),g=isAN?o.gueltig||'':'',ue=!isAN&&faellig(o)<H,sk=o.id+(en?'-'+o.mails.length:'');
   if(g&&g<H){add('ablauf',o.id,3,g,was+' ist abgelaufen',geld(o)+' · galt bis '+de(g)+(v?'':', kein Versand vermerkt'),['Neu anbieten',()=>newVersion(o)],{alt:['Antwort eintragen',()=>fgAntwort(o,1)],open});return}
   if((en||!v)&&fgSt('send')!=='aus'&&!nie('send-'+sk)){   // erst klären, ob der Beleg beim Kunden ist – Nachfassen und Mahnen kommen danach
@@ -4106,7 +4290,7 @@ function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);retu
     add('nach',o.id+'-'+(l.length+1),rest<=3?2:3,ref,was+' nachfassen',geld(o)+' · '+(l.length?'letzter Kontakt ':v?'verschickt ':'erstellt ')+fgVor(ref)+(g?', gültig bis '+de(g):''),['Nachfrage vorbereiten',()=>mailDialog(o,'NF')],{alt:['Antwort eintragen',()=>fgAntwort(o)],open});
    return}
   if(mahnFaellig(o)){const nx=mahnNext(o),l=mahnLetzte(o);
-   add('mahn',o.id+'-'+nx.st,1,nx.am,MST[nx.st]+' zu '+o.nr,geld(o)+' · fällig seit '+de(faellig(o))+(l?' · '+MST[l.st]+' am '+de(l.d):''),[nx.st>1?'Mahnung vorbereiten':'Erinnerung vorbereiten',()=>mahnDialog(o)],{alt:['Ist bezahlt',()=>markPaid(o)],open,tage:3})}};
+   add('mahn',o.id+'-'+nx.st,1,nx.am,MST[nx.st]+' zu '+o.nr,geld(o)+' · fällig seit '+de(faellig(o))+(l?' · '+MST[l.st]+' am '+de(l.d):'')+(bv&&bv.v.diff?' · Achtung: am '+de(bv.u.d)+' kamen '+eur(bv.u.b):''),[nx.st>1?'Mahnung vorbereiten':'Erinnerung vorbereiten',()=>mahnDialog(o)],{alt:['Ist bezahlt',()=>markPaid(o)],open,tage:3})}};
  je(D.angebote.values(),beleg(true));je(D.rechnungen.values(),beleg(false));
  je(D.angebote.values(),an=>{if(an.status!=='angenommen')return;const re=reZuAn(an),ab=!!re.length&&re.every(r=>r.art==='Abschlagsrechnung'&&r.status!=='entwurf');if(re.length&&!ab)return;
   add('rech',an.id+(ab?'-s':''),3,an.stAm||'',(ab?'Schlussrechnung':'Rechnung')+' zu '+fullNr(an)+' schreiben',geld(an)+' · angenommen'+(an.stAm?' am '+de(an.stAm):'')+(ab?', Abschlag ist berechnet':', noch keine Rechnung'),['Rechnung vorbereiten',()=>anToRe(an)],{open:()=>openDoc('angebote',an.id)})});
@@ -4118,8 +4302,11 @@ function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);retu
  je([lgNach()],nb=>{if(nb.length)add('lager','alle',4,'',nb.length+' Posten nachbestellen',nb.slice(0,3).map(m=>m.text).join(', ')+(nb.length>3?' …':''),['Bestellliste ansehen',()=>{go('lager');fgRoll('cardNach')}],{nie:false})});
  je(erOffen(),e=>{const d=erDoppelt(e);
   add('einr',e.id,e.faellig&&e.faellig<=addDays(H,3)?1:3,e.datum,(e.gut?'Gutschrift':'Rechnung')+' von '+(e.lief||e.von||'unbekannt')+' übernehmen',(e.brutto===null?'Betrag bitte eintragen':eur(e.brutto)+(e.sicher?'':' (bitte prüfen)'))+' · vom '+de(e.datum)+(e.faellig?' · zahlbar bis '+de(e.faellig):'')+(e.nr?' · Nr. '+e.nr:'')+(d?' · Achtung: vielleicht schon erfasst ('+(d.lieferant||'Ausgabe')+' vom '+de(d.datum)+')':''),['Prüfen und übernehmen',()=>erOeffnen(e.id)],{tage:3})});
- je(D.ausgaben.values(),a=>{if(a.zahlart!=='offen'||!a.datum||numIn(a.brutto)<=0)return;const f=a.faellig||addDays(a.datum,14);if((tageBis(f)??99)>3)return;
+ je(D.ausgaben.values(),a=>{if(a.zahlart!=='offen'||!a.datum||numIn(a.brutto)<=0||bz.has(a.id))return;const f=a.faellig||addDays(a.datum,14);if((tageBis(f)??99)>3)return;
   add('zahl',a.id,f<H?1:2,f,'Rechnung von '+(a.lieferant||'unbekannt')+' bezahlen',eur(aCalc(a).brutto)+' · '+(a.faellig?(f<H?'war zahlbar bis ':'zahlbar bis ')+de(f):'vom '+de(a.datum)+', noch als offen eingetragen')+(a.belegnr?' · Nr. '+a.belegnr:''),['Ist bezahlt',()=>aBezahlt(a)],{open:()=>{go('ausgaben');aDialog(a.id)},tage:3})});
+ je([bkEnt().imp],imp=>{if(!imp)return;const s=[...bp.values()].filter(x=>x.v.sicher&&!bkEinz.has(x.u.k)).length,n=bkOffen().length-bkEinz.size,off=[...D.rechnungen.values()].filter(o=>o.status==='offen'&&o.nr&&o.art!=='Stornorechnung').length;
+  if(n>0)add('bank','pruef',4,imp.bis,n+(n>1?' Kontoumsätze':' Kontoumsatz')+' prüfen',s?s+(s>1?' davon passen':' davon passt')+' eindeutig':'Zuordnen, Ausgabe anlegen oder übergehen',['Ansehen',()=>{bkF='offen';go('konto')}],{nie:false,tage:3});
+  else if(addDays(isoTag(imp.am),7)<=H&&off)add('bank','neu',4,isoTag(imp.am),'Neue Kontoumsätze einlesen','zuletzt am '+de(isoTag(imp.am))+' · '+off+(off>1?' Rechnungen sind':' Rechnung ist')+' noch offen',['Einlesen',()=>go('konto')],{nie:false})});
  je([[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen)],l=>{const e=l.length===1;
   if(l.length)add('beleg','alle',5,'',e?'Beleg fehlt noch':l.length+' Ausgaben ohne Beleg',l.slice(0,3).map(a=>(a.lieferant||a.text||'Ausgabe')+(a.datum?' vom '+de(a.datum):'')).join(', ')+(l.length>3?' …':''),[e?'Beleg nachtragen':'Ansehen',()=>{go('ausgaben');if(e)aDialog(l[0].id)}],{nie:false})});
  return out.sort((a,b)=>a.rang-b.rang||String(a.d).localeCompare(String(b.d))||a.key.localeCompare(b.key))}

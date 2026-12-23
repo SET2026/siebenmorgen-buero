@@ -956,7 +956,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.7.0";
+const APP_VER="v1.7.1";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1366,6 +1366,9 @@ function mahnNext(o){if(!mahnbar(o))return null;const l=mahnLetzte(o),T=k=>Math.
  if(l.st>=3)return null;return{st:l.st+1,am:addDays(l.d,T(l.st===1?'mahnT2':'mahnT3'))}}
 const mahnFaellig=o=>{const n=mahnNext(o);return!!(n&&n.am<=today())};
 const mahnText=o=>mahnL(o).map(m=>MST[m.st]+' am '+de(m.d)).join(', ');
+// Die Stufe zählt erst, wenn das Schreiben raus ist (PDF erstellt, E-Mail gesendet bzw. als Entwurf übergeben). Bis dahin
+// arbeiten PDF und E-Mail-Text mit einer Kopie – abgebrochener oder gescheiterter Versand darf keine Stufe weiterschalten.
+const mahnMit=(o,m)=>({...o,mahn:[...(o.mahn||[]).filter(x=>!(x.st===m.st&&x.d===m.d)),m],...(m.st===1?{erinnert:m.d}:{})});
 function mahnDialog(o,st0){if(!mahnbar(o))return toast('Nur offene Rechnungen können gemahnt werden.');
  const n=mahnNext(o),l=mahnLetzte(o),st=st0||(n?n.st:l?l.st:1),k=kunde(o),gew=k.typ&&k.typ!=='privat',schon=mahnL(o).some(m=>numIn(m.pausch||0)>0);
  const frist=addDays(today(),Math.max(1,parseInt(CFG.mahnFrist??DEF.mahnFrist,10)||7)),geb=st>1?dez(numIn(CFG.mahnGeb??DEF.mahnGeb)):'0';
@@ -1375,9 +1378,9 @@ function mahnDialog(o,st0){if(!mahnbar(o))return toast('Nur offene Rechnungen k�
   ${gew&&!schon?`<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="mh_pausch"> Verzugspauschale 40 € (§ 288 Abs. 5 BGB, nur Gewerbekunden)</label>`:''}
   <p class="note" id="mh_sum" style="margin:0 0 14px"></p>`;
  const lese=()=>{const s=+$('#mh_st').value,m={st:s,d:today(),frist:$('#mh_frist').value||frist,geb:r2(numIn($('#mh_geb').value||0))};if($('#mh_pausch')&&$('#mh_pausch').checked)m.pausch=40;return m};
- const fertig=via=>()=>{const m=lese();if(m.frist<=today())return toast('Die Zahlungsfrist muss in der Zukunft liegen.');
-  o.mahn=[...(o.mahn||[]).filter(x=>!(x.st===m.st&&x.d===m.d)),m];if(m.st===1)o.erinnert=m.d;put('rechnungen',o,0);
-  if(via==='mail')mailDialog(o,'ZE',m);else pdfOut(o,'ZE',false,m);if(E===o)renderEHead();refresh()};
+ const fertig=via=>async()=>{const m=lese();if(m.frist<=today())return toast('Die Zahlungsfrist muss in der Zukunft liegen.');
+  if(via==='mail')return mailDialog(o,'ZE',m);   // gespeichert wird in logMail
+  if(!(await pdfOut(mahnMit(o,m),'ZE',false,m)))return;Object.assign(o,mahnMit(o,m));put('rechnungen',o,0);if(E===o)renderEHead();refresh()};
  const B=[['Abbrechen'],['PDF erstellen',fertig('pdf'),!canMail()]];if(canMail())B.push(['Per E-Mail senden',fertig('mail'),1]);
  ask('Mahnen: Rechnung '+o.nr,'Rechnung vom '+de(o.datum)+' über '+eur(calc(o).brutto)+', fällig seit '+de(faellig(o))+'.'+(mahnL(o).length?' Bisher: '+mahnText(o)+'.':''),B,form);
  const sum=()=>{const m=lese();const g=r2(mahnKosten({...o,mahn:[...mahnL(o).filter(x=>x.st<m.st),m]},m));$('#mh_sum').textContent='Offener Gesamtbetrag im Schreiben: '+eur(r2(calc(o).brutto+g))+(g?' (Rechnung '+eur(calc(o).brutto)+' + Mahnkosten '+eur(g)+')':'')};
@@ -1897,11 +1900,12 @@ async function connectHelper(){
  await loadHelper();renderSet();if(E)renderDock();
  toast(HX?'Verbunden mit dem Windows-Programm'+(HX.account?' ('+HX.account+')':'')+'.':'Windows-Programm nicht gefunden. Bitte die neue Siebenmorgen-Buero.exe einmal starten und dann erneut verbinden.')}
 function shareOk(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
-function logMail(o,mode,to,gesendet,wie){
- const ml=mode==='ZE'?mahnLetzte(o):null;
+function logMail(o,mode,to,gesendet,wie,m){
+ if(mode==='ZE'&&m)Object.assign(o,mahnMit(o,m));
+ const ml=mode==='ZE'?m||mahnLetzte(o):null;
  o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art:mode==='ZE'?MST[ml?ml.st:1]:(o.kind==='AN'?'Angebot':'Rechnung'),gesendet:!!gesendet,...(wie?{wie}:{})}];
  if(mode==='ZE'&&!(o.mahn||[]).length)o.erinnert=today();
- put(o.kind==='AN'?'angebote':'rechnungen',o,0);if(E===o)renderEHead()}
+ put(o.kind==='AN'?'angebote':'rechnungen',o,0);if(E===o)renderEHead();if(mode==='ZE')refresh()}
 function openMailto(to,cc,subject,body){const q=['subject='+encodeURIComponent(subject),'body='+encodeURIComponent(body.slice(0,1500))];if(cc)q.push('cc='+encodeURIComponent(cc));
  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?'+q.join('&');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 async function helperMail(req){
@@ -1915,16 +1919,16 @@ async function helperMail(req){
  finally{DK.fs.rm(inp,{force:true}).catch(()=>{});DK.fs.rm(out,{force:true}).catch(()=>{})}
 }
 function mailVals(){return{to:$('#m_to').value.trim(),cc:$('#m_cc').value.trim(),subject:$('#m_sub').value,body:$('#m_body').value}}
-function shareMail(o,mode){
- const v=mailVals();$('#dlg>div').style.maxWidth='';let fn,blob;
- try{fn=pdfName(o,mode,false);blob=buildPdf(o,mode,false).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
+function shareMail(o,mode,m){
+ const v=mailVals(),oz=m?mahnMit(o,m):o;$('#dlg>div').style.maxWidth='';let fn,blob;
+ try{fn=pdfName(oz,mode,false,m);blob=buildPdf(oz,mode,false,m).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
  const f=new File([blob],fn,{type:'application/pdf'});
- navigator.share({files:[f],title:v.subject,text:v.body}).then(()=>{logMail(o,mode,v.to,false,'geteilt');toast('Weitergegeben. Empfänger: '+(v.to||'bitte im Mailprogramm eintragen'))})
+ navigator.share({files:[f],title:v.subject,text:v.body}).then(()=>{logMail(o,mode,v.to,false,'geteilt',m);toast('Weitergegeben. Empfänger: '+(v.to||'bitte im Mailprogramm eintragen'))})
   .catch(e=>{if(e&&e.name==='AbortError')return;toast('Teilen nicht möglich – die PDF wird gespeichert.');saveFile(fn,blob).then(ok=>ok&&openMailto(v.to,v.cc,v.subject,v.body))})}
-async function mailtoMail(o,mode){
- const v=mailVals();$('#dlg>div').style.maxWidth='';let fn,blob;
- try{fn=pdfName(o,mode,false);blob=buildPdf(o,mode,false).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
- if(!(await saveFile(fn,blob)))return;openMailto(v.to,v.cc,v.subject,v.body);logMail(o,mode,v.to,false,'Mailprogramm');
+async function mailtoMail(o,mode,m){
+ const v=mailVals(),oz=m?mahnMit(o,m):o;$('#dlg>div').style.maxWidth='';let fn,blob;
+ try{fn=pdfName(oz,mode,false,m);blob=buildPdf(oz,mode,false,m).output('blob')}catch(e){return toast('PDF-Fehler: '+e.message)}
+ if(!(await saveFile(fn,blob)))return;openMailto(v.to,v.cc,v.subject,v.body);logMail(o,mode,v.to,false,'Mailprogramm',m);
  ask('PDF anhängen','Die PDF „'+fn+'“ wurde gespeichert und dein E-Mail-Programm geöffnet. Bitte die PDF dort anhängen und senden.',[['OK',null,1]])}
 const mailVia=()=>IS_WEB?'graph':CFG.mailVia==='classic'||(window.desktopStore&&!window.desktopStore.msStatus)?'classic':'graph';
 let msPoll=null;
@@ -1942,11 +1946,11 @@ $('#msLogout').onclick=async()=>{await window.desktopStore.msLogout();msUi();toa
 function anrede(k){const ln=(k.name||'').trim().split(/\s+/).pop();return k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,'}
 function mailFill(t,o,m){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{stufe\}/g,m?MST[m.st]:'Zahlungserinnerung').replace(/\{frist\}/g,m?de(m.frist):'').replace(/\{gesamt\}/g,eur(r2(c.brutto+(m?mahnKosten(o,m):0)))).replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
 const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);
+function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);else m=null;const oz=m?mahnMit(o,m):o;
  if(!window.jspdf)return toast('PDF-Baustein fehlt.');
  const ds=dsMail(),wb=!ds&&IS_WEB&&WEB.ready(),hx=!ds&&(!!HX||wb),sh=!ds&&!hx&&shareOk();
  const k=kunde(o),key=mode==='ZE'?(m&&m.st>1?'MA':'ZE'):o.kind==='AN'?'AN':'RE';
- const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],o,m),body=mailFill(CFG['mail'+key]||DEF['mail'+key],o,m);
+ const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],oz,m),body=mailFill(CFG['mail'+key]||DEF['mail'+key],oz,m);
  const g=mailVia()==='graph',ttl=(mode==='ZE'?MST[m?m.st:1]+' zu':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
  const form=`<label for="m_to">An</label><input id="m_to" type="email" value="${esc(k.email||'')}" style="margin-bottom:10px">
   <label for="m_cc">Kopie an (optional)</label><input id="m_cc" type="email" style="margin-bottom:10px">
@@ -1954,7 +1958,7 @@ function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);
   <label for="m_body">Text</label><textarea id="m_body" rows="10" style="margin-bottom:16px">${esc(body)}</textarea>`;
  if(!ds&&!hx){
   const B=[['Abbrechen']];if(DK&&DK.fs)B.push(['Windows-Programm verbinden',()=>{$('#dlg>div').style.maxWidth='';connectHelper()}]);
-  B.push(['PDF speichern + Mailprogramm',()=>mailtoMail(o,mode),!sh]);if(sh)B.push(['PDF teilen (Outlook, Mail …)',()=>shareMail(o,mode),1]);
+  B.push(['PDF speichern + Mailprogramm',()=>mailtoMail(o,mode,m),!sh]);if(sh)B.push(['PDF teilen (Outlook, Mail …)',()=>shareMail(o,mode,m),1]);
   ask(ttl,sh?'Die PDF geht an das Teilen-Menü – dort Outlook oder Mail wählen. Betreff und Text werden mitgegeben, den Empfänger trägst du im Mailprogramm ein.':'Die PDF wird gespeichert und dein E-Mail-Programm geöffnet – dort die PDF anhängen.'+(DK&&DK.fs?' Mit dem Windows-Programm verbunden geht die PDF automatisch mit.':''),B,form);
   $('#dlg>div').style.maxWidth='640px';return}
  ask(ttl,wb?'Die PDF wird angehängt. Versand über dein Microsoft-365-Konto ('+(WEB.cfg().account||'angemeldet')+') – die E-Mail liegt danach in Outlook unter „Gesendete Elemente“.':hx?'Die PDF wird angehängt und auf diesem PC im Ordner „Belege“ abgelegt. Versand über das Windows-Programm'+(g?' und dein Microsoft-365-Konto'+(HX.account?' ('+HX.account+')':'')+'.':' und das klassische Outlook.'):g?'Die PDF wird angehängt und im Ordner „Belege“ abgelegt. Versand über dein Microsoft-365-Konto – die E-Mail erscheint in Outlook unter „Gesendete Elemente“.':'Die PDF wird automatisch angehängt und im Ordner „Belege“ abgelegt. Benötigt das klassische Outlook auf diesem PC.',
@@ -1962,17 +1966,19 @@ function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);
  $('#dlg>div').style.maxWidth='640px';
 }
 async function sendMail(o,mode,direct,m){
+ const oz=m?mahnMit(o,m):o;
  const to=$('#m_to').value.trim(),cc=$('#m_cc').value.trim(),subject=$('#m_sub').value,body=$('#m_body').value;
  $('#dlg>div').style.maxWidth='';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to.split(/[;,]/)[0].trim()))return toast('Bitte eine gültige E-Mail-Adresse eintragen.');
  let filename,pdf;
- try{filename=pdfName(o,mode,false,m);pdf=await blobB64(buildPdf(o,mode,false,m).output('blob'))}catch(e){return toast('PDF-Fehler: '+e.message)}
+ try{filename=pdfName(oz,mode,false,m);pdf=await blobB64(buildPdf(oz,mode,false,m).output('blob'))}catch(e){return toast('PDF-Fehler: '+e.message)}
  const html=body.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
  toast(direct?'Outlook sendet die E-Mail …':'Outlook wird geöffnet …');
  const via=mailVia(),ds=dsMail();let r;try{const req={to,cc,subject,body,html,filename,pdf,send:direct,via};r=await(ds?window.desktopStore.mail(req):HX?helperMail(req):webMail(req))}catch(e){r={ok:false,error:e.message}}
- const fallback=()=>ds?window.desktopStore.mailto({to,cc,subject,body,file:r&&r.file||''}):(openMailto(to,cc,subject,body),r&&r.file&&DK&&DK.shell&&DK.shell.showItemInFolder(r.file).catch(()=>{}));
+ const fallback=()=>{if(m)logMail(o,mode,to,false,'Mailprogramm',m);   // Mahnung geht jetzt von Hand raus: Stufe merken
+  return ds?window.desktopStore.mailto({to,cc,subject,body,file:r&&r.file||''}):(openMailto(to,cc,subject,body),r&&r.file&&DK&&DK.shell&&DK.shell.showItemInFolder(r.file).catch(()=>{}))};
  if(r&&r.ok){
-  logMail(o,mode,to,direct);
+  logMail(o,mode,to,direct,'',m);
   toast(direct?'E-Mail an '+to+' gesendet (liegt in „Gesendete Elemente“).':via==='graph'?'Entwurf liegt in Outlook unter „Entwürfe“ – dort prüfen und senden.':'E-Mail in Outlook geöffnet – bitte dort auf „Senden“ klicken.');
  }else if(via==='graph'){
   ask('E-Mail nicht gesendet',String(r&&r.error||'Unbekannter Fehler').slice(0,300)+' Die PDF liegt im Ordner „Belege“.',[['Schließen'],['Zu den Einstellungen',()=>go('einstellungen')],['E-Mail-Fenster öffnen und PDF zeigen',fallback,1]]);
@@ -1983,7 +1989,7 @@ async function sendMail(o,mode,direct,m){
 }
 function pdfOut(o,mode,draft,m){
  if(!window.jspdf)return toast('PDF-Baustein lädt nicht. Bitte Internetverbindung prüfen und Seite neu laden.');
- try{const d=buildPdf(o,mode,draft,m);saveFile(pdfName(o,mode,draft,m),d.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}
+ try{const d=buildPdf(o,mode,draft,m);return saveFile(pdfName(o,mode,draft,m),d.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}
 }
 
 /* ================= Dateien ================= */
@@ -3583,7 +3589,7 @@ const lgAktiv=()=>[...D.lager.values()].filter(m=>!m.aus&&!m.merker).sort((a,b)=
 const lgNum=v=>r2(numIn(v||0));
 function lgBestand(lid,ort){let n=0;for(const b of D.lagerbuch.values())if(b.lid===lid&&(!ort||b.ort===ort))n+=numIn(b.menge||0);return Math.round(n*1000)/1000}
 const lgSoll=m=>lgNum(m.soll)>0?lgNum(m.soll):2*lgNum(m.min);
-const lgGezaehlt=id=>{for(const b of D.lagerbuch.values())if(b.lid===id)return true;return false};   // ohne Buchung: Bestand noch nicht erfasst
+const lgGezaehlt=id=>{for(const b of D.lagerbuch.values())if(b.lid===id&&!b.storno&&b.art!=='st')return true;return false};   // ohne gültige Buchung: Bestand noch nicht erfasst
 const lgNach=()=>lgAktiv().filter(m=>lgNum(m.min)>0&&lgGezaehlt(m.id)&&lgBestand(m.id)<lgNum(m.min));
 const lgBestellMenge=m=>Math.max(0,Math.ceil((lgSoll(m)-lgBestand(m.id))*1000)/1000);
 const lgMenge=(v,m)=>dez(v)+' '+(m&&m.einheit||'');
@@ -3676,8 +3682,8 @@ $('#lbSave').onclick=()=>{if(!LB)return;const m=D.lager.get(LB.lid);if(!m)return
  else if(LB.art==='zu'){put('lagerbuch',b({ort,menge:v,art:'zu'}),0);msg=lgMenge(v,m)+' '+m.text+' zugebucht.'}
  else if(LB.art==='um'){const nach=$('#lb_nach').value;if(nach===ort)return toast('Bitte zwei verschiedene Lagerorte wählen.');const grp=uid();
   put('lagerbuch',b({ort,menge:-v,art:'um',grp,text:text||'nach '+lgOrtN(nach)}),0);put('lagerbuch',b({id:uid(),ort:nach,menge:v,art:'um',grp,text:text||'von '+lgOrtN(ort)}),0);msg=lgMenge(v,m)+' von '+lgOrtN(ort)+' nach '+lgOrtN(nach)+' umgebucht.'}
- else{const diff=Math.round((v-lgBestand(m.id,ort))*1000)/1000;if(!diff){LB=null;$('#lbdlg').style.display='none';return toast('Bestand stimmt – nichts zu buchen.')}
-  put('lagerbuch',b({ort,menge:diff,art:'kor',text:text||'Gezählt: '+dez(v)}),0);msg='Bestand auf '+lgMenge(v,m)+' korrigiert ('+(diff>0?'+':'')+dez(diff)+').'}
+ else{const diff=Math.round((v-lgBestand(m.id,ort))*1000)/1000;   // auch ohne Differenz buchen (Menge 0): sonst bliebe „nichts da“ für immer „noch nicht gezählt“
+  put('lagerbuch',b({ort,menge:diff,art:'kor',text:text||'Gezählt: '+dez(v)}),0);msg=diff?'Bestand auf '+lgMenge(v,m)+' korrigiert ('+(diff>0?'+':'')+dez(diff)+').':'Gezählt: '+lgMenge(v,m)+' – Bestand stimmt.'}
  const g=lgBestand(m.id);if(lgNum(m.min)>0&&g<lgNum(m.min))msg+=' Unter Mindestbestand – steht auf der Bestellliste.';else if(lgBestand(m.id,ort)<0)msg+=' Achtung: Bestand in '+lgOrtN(ort)+' ist jetzt negativ.';
  toast(msg);LB=null;$('#lbdlg').style.display='none';refresh();syncSoon(1500)};
 function lbStorno(id){const b=D.lagerbuch.get(id);if(!b||b.storno)return;const m=D.lager.get(b.lid)||{text:''};

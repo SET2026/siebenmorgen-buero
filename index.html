@@ -320,6 +320,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <button class="btn" data-new="K">+ Neuer Kunde</button>
   </div>
   <div class="kpis" id="kpis"></div>
+  <div class="card" id="cardMahn" hidden><div class="sec"><h2>Mahnung fällig</h2><span class="status">nach den Fristen unter Einstellungen</span></div><div id="dashMahn"></div></div>
   <div class="card"><div class="sec"><h2>Überfällige Rechnungen</h2></div><div id="dashOver"></div></div>
   <div class="card"><div class="sec"><h2>Offene Angebote</h2></div><div id="dashAN"></div></div>
   <div class="card"><div class="sec"><h2>Entwürfe</h2></div><div id="dashDraft"></div></div>
@@ -512,6 +513,11 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <div><label for="s_ust">Umsatzsteuersatz %</label><input id="s_ust" data-s="ust" inputmode="decimal" class="num"></div>
       <div><label for="s_tage">Angebot gültig (Tage)</label><input id="s_tage" data-s="tage" inputmode="numeric" class="num"></div>
       <div><label for="s_ziel">Zahlungsziel Rechnung (Tage)</label><input id="s_ziel" data-s="ziel" inputmode="numeric" class="num"></div>
+      <div><label for="s_mahnT1">Zahlungserinnerung nach Fälligkeit (Tage)</label><input id="s_mahnT1" data-s="mahnT1" inputmode="numeric" class="num"></div>
+      <div><label for="s_mahnT2">1. Mahnung nach Erinnerung (Tage)</label><input id="s_mahnT2" data-s="mahnT2" inputmode="numeric" class="num"></div>
+      <div><label for="s_mahnT3">2. Mahnung nach 1. Mahnung (Tage)</label><input id="s_mahnT3" data-s="mahnT3" inputmode="numeric" class="num"></div>
+      <div><label for="s_mahnFrist">Zahlungsfrist im Mahnschreiben (Tage)</label><input id="s_mahnFrist" data-s="mahnFrist" inputmode="numeric" class="num"></div>
+      <div><label for="s_mahnGeb">Mahngebühr je Mahnung (€)</label><input id="s_mahnGeb" data-s="mahnGeb" inputmode="decimal" class="num"></div>
       <div><label for="z_K">Nächste Kunden-Nr.</label><input id="z_K" data-z="K" inputmode="numeric"></div>
       <div><label for="z_AN">Nächste Angebots-Nr. <span class="yr"></span></label><input id="z_AN" data-z="AN" inputmode="numeric"></div>
       <div><label for="z_RE">Nächste Rechnungs-Nr. <span class="yr"></span></label><input id="z_RE" data-z="RE" inputmode="numeric"></div>
@@ -777,9 +783,12 @@ const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen'
  mailREsub:'Ihre {art} {nr} – {betreff}',
  mailRE:'{anrede}\n\nanbei erhalten Sie unsere {art} {nr} über {betrag}. Bitte überweisen Sie den Betrag bis zum {faellig}.\n\nVielen Dank für Ihren Auftrag.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
  mailZEsub:'Zahlungserinnerung zu Rechnung {nr}',
- mailZE:'{anrede}\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung {nr} über {betrag} konnten wir noch keinen Zahlungseingang feststellen. Anbei finden Sie die Zahlungserinnerung.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}'};
+ mailZE:'{anrede}\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung {nr} über {betrag} konnten wir noch keinen Zahlungseingang feststellen. Anbei finden Sie die Zahlungserinnerung.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
+ mailMAsub:'{stufe} zu Rechnung {nr}',
+ mailMA:'{anrede}\n\nleider konnten wir für unsere Rechnung {nr} trotz unserer Erinnerung noch keinen Zahlungseingang feststellen. Anbei erhalten Sie unsere {stufe}. Bitte überweisen Sie den offenen Betrag von {gesamt} bis zum {frist}.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
+ mahnT1:'7',mahnT2:'14',mahnT3:'14',mahnFrist:'7',mahnGeb:'5'};
 const FIRMA_FIELDS=[['firma','Firmenname'],['inhaber','Inhaber'],['strasse','Straße, Nr.'],['plzort','PLZ Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Website'],['stnr','Steuernummer'],['ustid','USt-IdNr.'],['bank','Bank'],['iban','IBAN'],['bic','BIC'],['hwk','Handwerksrolle (Fußzeile)']];
-const TEXT_FIELDS=[['anschreiben','Angebot: Einleitung'],['schluss','Angebot: Hinweise'],['zahlung','Angebot: Zahlungsbedingungen'],['reIntro','Rechnung: Einleitung'],['reSchluss','Rechnung: Hinweise'],['reZahlung','Rechnung: Zahlungsaufforderung'],['lohnText','Hinweis Lohnkosten § 35a (nur Privatkunden)'],['aufbew','Rechnung: Aufbewahrungshinweis (nur Privatkunden)'],['mailANsub','E-Mail Angebot: Betreff'],['mailAN','E-Mail Angebot: Text'],['mailREsub','E-Mail Rechnung: Betreff'],['mailRE','E-Mail Rechnung: Text'],['mailZEsub','E-Mail Zahlungserinnerung: Betreff'],['mailZE','E-Mail Zahlungserinnerung: Text']];
+const TEXT_FIELDS=[['anschreiben','Angebot: Einleitung'],['schluss','Angebot: Hinweise'],['zahlung','Angebot: Zahlungsbedingungen'],['reIntro','Rechnung: Einleitung'],['reSchluss','Rechnung: Hinweise'],['reZahlung','Rechnung: Zahlungsaufforderung'],['lohnText','Hinweis Lohnkosten § 35a (nur Privatkunden)'],['aufbew','Rechnung: Aufbewahrungshinweis (nur Privatkunden)'],['mailANsub','E-Mail Angebot: Betreff'],['mailAN','E-Mail Angebot: Text'],['mailREsub','E-Mail Rechnung: Betreff'],['mailRE','E-Mail Rechnung: Text'],['mailZEsub','E-Mail Zahlungserinnerung: Betreff'],['mailZE','E-Mail Zahlungserinnerung: Text'],['mailMAsub','E-Mail Mahnung: Betreff'],['mailMA','E-Mail Mahnung: Text']];
 const TYPES=[['Material','Material'],['Lohn','Arbeit'],['Fahrt','Fahrtkosten'],['Pausch','Pauschale']];
 const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energieberatung'];
 /* Preisliste Siebenmorgen, Stand 07.12.2026: [Nr, Leistung, Einheit, Preis netto, davon Lohn, Art, Bereich, Hinweis] */
@@ -904,7 +913,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5.5";
+const APP_VER="v1.6.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1301,6 +1310,35 @@ const faellig=o=>addDays(o.datum,o.ziel??CFG.ziel);
 const kunde=o=>(o.status==='entwurf'&&D.kunden.get(o.kundeId))||o.kunde||D.kunden.get(o.kundeId)||{};
 const kName=k=>k.firma?(k.firma+(k.name?' · '+k.name:'')):(k.name||'–');
 function reState(o){if(o.status==='offen'&&faellig(o)<today())return'ueber';return o.status}
+/* ---- Mahnwesen: Zahlungserinnerung (Stufe 1), 1. Mahnung (2), 2. und letzte Mahnung (3).
+   o.mahn=[{st,d,frist,geb,pausch}] – geb: Mahngebühr dieser Stufe, pausch: Verzugspauschale 40 € (nur Gewerbe, einmal).
+   Alte Rechnungen mit nur o.erinnert gelten als Stufe 1 an diesem Tag. Bei Zahlung: o.mahnBez = erhaltene Mahnkosten. */
+const MST=['','Zahlungserinnerung','1. Mahnung','2. und letzte Mahnung'];
+const mahnL=o=>{const l=(o.mahn||[]).slice().sort((a,b)=>a.st-b.st||String(a.d).localeCompare(b.d));if(!l.length&&o.erinnert)l.push({st:1,d:o.erinnert,frist:addDays(o.erinnert,10),geb:0,alt:1});return l};
+const mahnLetzte=o=>{const l=mahnL(o);return l[l.length-1]||null};
+const mahnKosten=(o,bis)=>r2(mahnL(o).filter(m=>!bis||m.st<=bis.st).reduce((s,m)=>s+numIn(m.geb||0)+numIn(m.pausch||0),0));
+const mahnbar=o=>o.kind==='RE'&&o.status==='offen'&&o.art!=='Stornorechnung'&&!o.nrV&&calc(o).brutto>0;
+function mahnNext(o){if(!mahnbar(o))return null;const l=mahnLetzte(o),T=k=>Math.max(0,parseInt(CFG[k]??DEF[k],10)||0);
+ if(!l)return{st:1,am:addDays(faellig(o),T('mahnT1'))};
+ if(l.st>=3)return null;return{st:l.st+1,am:addDays(l.d,T(l.st===1?'mahnT2':'mahnT3'))}}
+const mahnFaellig=o=>{const n=mahnNext(o);return!!(n&&n.am<=today())};
+const mahnText=o=>mahnL(o).map(m=>MST[m.st]+' am '+de(m.d)).join(', ');
+function mahnDialog(o,st0){if(!mahnbar(o))return toast('Nur offene Rechnungen können gemahnt werden.');
+ const n=mahnNext(o),l=mahnLetzte(o),st=st0||(n?n.st:l?l.st:1),k=kunde(o),gew=k.typ&&k.typ!=='privat',schon=mahnL(o).some(m=>numIn(m.pausch||0)>0);
+ const frist=addDays(today(),Math.max(1,parseInt(CFG.mahnFrist??DEF.mahnFrist,10)||7)),geb=st>1?dez(numIn(CFG.mahnGeb??DEF.mahnGeb)):'0';
+ const form=`<label for="mh_st">Stufe</label><select id="mh_st" style="margin-bottom:10px">${[1,2,3].map(i=>`<option value="${i}"${i===st?' selected':''}>${MST[i]}</option>`).join('')}</select>
+  <label for="mh_frist">Neue Zahlungsfrist bis</label><input type="date" id="mh_frist" value="${frist}" style="margin-bottom:10px">
+  <label for="mh_geb">Mahngebühr (€)</label><input id="mh_geb" inputmode="decimal" class="num" value="${esc(geb)}" style="margin-bottom:10px">
+  ${gew&&!schon?`<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="mh_pausch"> Verzugspauschale 40 € (§ 288 Abs. 5 BGB, nur Gewerbekunden)</label>`:''}
+  <p class="note" id="mh_sum" style="margin:0 0 14px"></p>`;
+ const lese=()=>{const s=+$('#mh_st').value,m={st:s,d:today(),frist:$('#mh_frist').value||frist,geb:r2(numIn($('#mh_geb').value||0))};if($('#mh_pausch')&&$('#mh_pausch').checked)m.pausch=40;return m};
+ const fertig=via=>()=>{const m=lese();if(m.frist<=today())return toast('Die Zahlungsfrist muss in der Zukunft liegen.');
+  o.mahn=[...(o.mahn||[]).filter(x=>!(x.st===m.st&&x.d===m.d)),m];if(m.st===1)o.erinnert=m.d;put('rechnungen',o,0);
+  if(via==='mail')mailDialog(o,'ZE',m);else pdfOut(o,'ZE',false,m);if(E===o)renderEHead();refresh()};
+ const B=[['Abbrechen'],['PDF erstellen',fertig('pdf'),!canMail()]];if(canMail())B.push(['Per E-Mail senden',fertig('mail'),1]);
+ ask('Mahnen: Rechnung '+o.nr,'Rechnung vom '+de(o.datum)+' über '+eur(calc(o).brutto)+', fällig seit '+de(faellig(o))+'.'+(mahnL(o).length?' Bisher: '+mahnText(o)+'.':''),B,form);
+ const sum=()=>{const m=lese();const g=r2(mahnKosten({...o,mahn:[...mahnL(o).filter(x=>x.st<m.st),m]},m));$('#mh_sum').textContent='Offener Gesamtbetrag im Schreiben: '+eur(r2(calc(o).brutto+g))+(g?' (Rechnung '+eur(calc(o).brutto)+' + Mahnkosten '+eur(g)+')':'')};
+ $('#mh_st').onchange=()=>{$('#mh_geb').value=+$('#mh_st').value>1?dez(numIn(CFG.mahnGeb??DEF.mahnGeb)):'0';sum()};['#mh_geb','#mh_pausch'].forEach(q=>{const e=$(q);if(e)e.oninput=e.onchange=sum});sum()}
 const AN_ST=['offen','angenommen','abgelehnt','ersetzt'];
 function anStSel(o){return`<select class="rowSt st-${esc(o.status)}" data-id="${esc(o.id)}" aria-label="Status ändern">${AN_ST.map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')}</select>`}
 function setAnSt(o,v){if(!o||!AN_ST.includes(v)||o.status===v)return;o.status=v;o.ts=Date.now();put('angebote',o,0);if(E===o)renderEHead();refresh();toast('Angebot '+fullNr(o)+': '+ST_LABEL[v])}
@@ -1363,7 +1401,8 @@ function renderStart(){
  const anO=AN.filter(o=>o.status==='offen').length,reO=RE.filter(o=>o.status==='offen'),over=reO.filter(o=>reState(o)==='ueber').length;
  const dr=[...AN,...RE].filter(o=>o.status==='entwurf').length;
  const n=(id,txt,alarm)=>{const e=$('#'+id);e.textContent=txt||'';e.hidden=!txt;e.classList.toggle('alarm',!!alarm)};
- n('cDash',over?over+' überfällig':(dr?dr+(dr===1?' Entwurf':' Entwürfe'):''),over);
+ const mf=reO.filter(mahnFaellig).length;
+ n('cDash',mf?mf+(mf===1?' Mahnung':' Mahnungen')+' fällig':over?over+' überfällig':(dr?dr+(dr===1?' Entwurf':' Entwürfe'):''),mf||over);
  n('cAN',anO?anO+' offen':'');
  n('cRE',reO.length?reO.length+' offen':'',over);
  n('cK',D.kunden.size?String(D.kunden.size):'');
@@ -1389,6 +1428,9 @@ function renderDash(){
   ['davon überfällig',eur(sum(over)),over.length+' Rechnung'+(over.length===1?'':'en'),over.length?'alarm':''],
   ['Zahlungseingang '+y,eur(sum(paid)),eur(r2(paid.reduce((s,o)=>s+calc(o).nach,0)))+' netto','']
  ].map(([a,b,c,cl])=>`<div class="${cl}"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+ {const mf=offen.filter(mahnFaellig).sort((a,b)=>mahnNext(a).am<mahnNext(b).am?-1:1);$('#cardMahn').hidden=!mf.length;
+  $('#dashMahn').innerHTML=mf.length?`<table class="stack"><thead><tr><th>Rechnung</th><th>Kunde</th><th class="r">Betrag</th><th>Fällig seit</th><th>Bisher</th><th>Nächster Schritt</th></tr></thead><tbody>${mf.map(o=>{const n=mahnNext(o),l=mahnLetzte(o);
+   return`<tr class="click" data-id="${esc(o.id)}" data-col="rechnungen"><td><b>${esc(o.nr)}</b></td><td>${esc(kName(kunde(o)))}</td><td class="r">${eur(calc(o).brutto)}</td><td>${de(faellig(o))}</td><td>${l?esc(MST[l.st])+'<br><span style="font-size:13px">am '+de(l.d)+', Frist '+de(l.frist)+'</span>':'—'}</td><td><div class="acts"><button class="btn s p" data-a="mahn">${esc(MST[n.st])} erstellen</button><button class="btn s" data-a="paid">Bezahlt</button></div></td></tr>`}).join('')}</tbody></table>`:''}
  $('#dashOver').innerHTML=over.length?docTable(over.sort((a,b)=>faellig(a)<faellig(b)?-1:1),'RE',true):'<div class="empty">Keine überfälligen Rechnungen.</div>';
  $('#dashAN').innerHTML=anO.length?docTable(anO.sort((a,b)=>(a.gueltig||'')<(b.gueltig||'')?-1:1),'AN',true):'<div class="empty">Keine offenen Angebote.</div>';
  const dr=[...AN,...RE].filter(o=>o.status==='entwurf').sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -1400,7 +1442,7 @@ const filt={AN:'alle',RE:'alle'};
 const FILTERS={AN:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['angenommen','Angenommen'],['abgelehnt','Abgelehnt']],RE:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['ueber','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']]};
 function docTable(list,kind,short){
  const col=kind==='AN'?'angebote':'rechnungen';
- return`<table class="stack"><thead><tr><th>Nummer</th><th>Datum</th><th>Kunde</th>${short?'':'<th>Betreff</th>'}<th class="r">Brutto</th><th>${kind==='AN'?'Gültig bis':'Fällig'}</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${list.map(o=>{const st=kind==='RE'?reState(o):o.status;return`<tr class="click" data-id="${esc(o.id)}" data-col="${col}"><td><b>${esc(fullNr(o)||'—')}</b>${kind==='RE'&&o.art&&o.art!=='Rechnung'?'<br><span style="font-size:13px">'+esc(o.art)+'</span>':''}</td><td>${de(o.datum)}</td><td>${esc(kName(kunde(o)))}</td>${short?'':`<td>${esc(o.betreff)}</td>`}<td class="r">${eur(calc(o).brutto)}</td><td>${de(kind==='AN'?o.gueltig:faellig(o))}</td><td>${kind==='AN'&&o.status!=='entwurf'?anStSel(o):tag(st)}</td><td><div class="acts"><button class="btn s" data-a="open">Öffnen</button>${o.status!=='entwurf'?'<button class="btn s" data-a="pdf">PDF</button>':''}${kind==='RE'&&o.status==='offen'?'<button class="btn s" data-a="paid">Bezahlt</button>':''}${kind==='RE'&&st==='ueber'?'<button class="btn s" data-a="ze">Erinnerung</button>':''}${kind==='AN'&&(o.status==='offen'||o.status==='angenommen')?'<button class="btn s" data-a="tore">→ Rechnung</button>':''}</div></td></tr>`}).join('')}</tbody></table>`}
+ return`<table class="stack"><thead><tr><th>Nummer</th><th>Datum</th><th>Kunde</th>${short?'':'<th>Betreff</th>'}<th class="r">Brutto</th><th>${kind==='AN'?'Gültig bis':'Fällig'}</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${list.map(o=>{const st=kind==='RE'?reState(o):o.status;return`<tr class="click" data-id="${esc(o.id)}" data-col="${col}"><td><b>${esc(fullNr(o)||'—')}</b>${kind==='RE'&&o.art&&o.art!=='Rechnung'?'<br><span style="font-size:13px">'+esc(o.art)+'</span>':''}</td><td>${de(o.datum)}</td><td>${esc(kName(kunde(o)))}</td>${short?'':`<td>${esc(o.betreff)}</td>`}<td class="r">${eur(calc(o).brutto)}</td><td>${de(kind==='AN'?o.gueltig:faellig(o))}</td><td>${kind==='AN'&&o.status!=='entwurf'?anStSel(o):tag(st)}${kind==='RE'&&o.status==='offen'&&mahnLetzte(o)?'<br><span style="font-size:12px">'+esc(MST[mahnLetzte(o).st].replace('2. und letzte Mahnung','2. Mahnung'))+' '+de(mahnLetzte(o).d)+'</span>':''}</td><td><div class="acts"><button class="btn s" data-a="open">Öffnen</button>${o.status!=='entwurf'?'<button class="btn s" data-a="pdf">PDF</button>':''}${kind==='RE'&&o.status==='offen'?'<button class="btn s" data-a="paid">Bezahlt</button>':''}${kind==='RE'&&st==='ueber'?'<button class="btn s'+(mahnFaellig(o)?' p':'')+'" data-a="mahn">'+(mahnNext(o)?esc(MST[mahnNext(o).st].replace('2. und letzte Mahnung','2. Mahnung')):'Mahnen')+'</button>':''}${kind==='AN'&&(o.status==='offen'||o.status==='angenommen')?'<button class="btn s" data-a="tore">→ Rechnung</button>':''}</div></td></tr>`}).join('')}</tbody></table>`}
 function renderList(kind){
  const col=kind==='AN'?'angebote':'rechnungen',pre=kind==='AN'?'a':'r';
  $('#'+pre+'F').innerHTML=FILTERS[kind].map(([k,l])=>`<button data-f="${k}" class="${filt[kind]===k?'on':''}">${l}</button>`).join('');
@@ -1422,7 +1464,7 @@ document.addEventListener('click',e=>{
  if(a==='open')openDoc(col,o.id);
  if(a==='pdf')pdfOut(o);
  if(a==='paid')markPaid(o);
- if(a==='ze')pdfOut(o,'ZE');
+ if(a==='ze'||a==='mahn')mahnDialog(o);
  if(a==='tore')anToRe(o);
 });
 
@@ -1496,7 +1538,7 @@ function renderEHead(){
  const lk=$('#eLock');lk.hidden=!L;
  if(L)lk.textContent=isAN?'Dieses Angebot wurde als PDF ausgegeben und ist gesperrt. Für Änderungen eine neue Version anlegen – die Nummer bleibt, die Version zählt hoch.'
   :o.art==='Stornorechnung'?'Stornorechnung zu '+(o.stornoZu||'')+'. Festgeschrieben und nicht änderbar.'
-  :'Festgeschrieben am '+(o.locked?new Date(o.locked).toLocaleDateString('de-DE'):de(o.datum))+'. Rechnungen sind nach GoBD unveränderbar – Korrekturen nur per Storno und neuer Rechnung.'+(o.status==='bezahlt'?' Bezahlt am '+de(o.bezahltAm)+'.':'')+(o.status==='storniert'?' Storniert durch '+(o.stornoDurch||'')+'.':'');
+  :'Festgeschrieben am '+(o.locked?new Date(o.locked).toLocaleDateString('de-DE'):de(o.datum))+'. Rechnungen sind nach GoBD unveränderbar – Korrekturen nur per Storno und neuer Rechnung.'+(o.status==='bezahlt'?' Bezahlt am '+de(o.bezahltAm)+(o.mahnBez?' (mit '+eur(numIn(o.mahnBez))+' Mahnkosten)':'')+'.':'')+(o.status==='storniert'?' Storniert durch '+(o.stornoDurch||'')+'.':'')+(mahnL(o).length?' Gemahnt: '+mahnText(o)+'.':'')+(o.status==='offen'&&mahnNext(o)?' Nächster Schritt: '+MST[mahnNext(o).st]+(mahnNext(o).am<=today()?' (jetzt fällig)':' ab '+de(mahnNext(o).am))+'.':o.status==='offen'&&mahnLetzte(o)&&mahnLetzte(o).st>=3?' Letzte Mahnung ist raus – nach Ablauf der Frist bleibt das gerichtliche Mahnverfahren.':'');
  if(L&&o.mails&&o.mails.length)lk.textContent+=' Per E-Mail: '+o.mails.map(m=>new Date(m.am).toLocaleDateString('de-DE')+' an '+m.an+(m.wie?' ('+m.wie+')':m.gesendet?'':' (Entwurf)')).join(', ')+'.';
  if(L&&isAN){const st=document.createElement('label');st.className='stsel';st.innerHTML='Status: <select id="anSt">'+['offen','angenommen','abgelehnt','ersetzt'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')+'</select>';lk.appendChild(st);
   st.querySelector('select').onchange=e=>setAnSt(o,e.target.value)}
@@ -1545,7 +1587,7 @@ function renderDock(){
    if(o.status==='offen'||o.status==='angenommen')B.push(['→ Rechnung erstellen','tore','p'])}
  }else{
   if(!L)B.push(['Löschen','del','d'],['Vorschau-PDF','prev'],['Festschreiben & PDF','fin','p']);
-  else{B.push(['PDF','pdf']);if(canMail())B.push(['Per E-Mail senden','mail']);if(o.status==='offen'){if(canMail()&&reState(o)==='ueber')B.push(['Erinnerung per E-Mail','mailze']);B.push(['Zahlungserinnerung','ze'],['Stornieren','storno','d'],['Als bezahlt markieren','paid','p'])}
+  else{B.push(['PDF','pdf']);if(canMail())B.push(['Per E-Mail senden','mail']);if(o.status==='offen'){const nx=mahnNext(o);B.push([nx?MST[nx.st]+(nx.am<=today()?' (fällig)':'')+' …':'Mahnung erneut …','mahn'],['Stornieren','storno','d'],['Als bezahlt markieren','paid','p'])}
    if(o.status==='bezahlt')B.push(['Zahlung zurücknehmen','unpaid']);if(o.art!=='Stornorechnung')B.push(['Als Vorlage kopieren','copy'])}
  }
  $('#dockActs').innerHTML=B.map(([l,a,c])=>`<button class="btn${c?' '+c:''}" data-da="${a}">${l}</button>`).join('');
@@ -1594,11 +1636,11 @@ $('#dockActs').addEventListener('click',e=>{const b=e.target.closest('[data-da]'
  if(a==='copy')return copyDoc(o);
  if(a==='tore')return anToRe(o);
  if(a==='paid')return markPaid(o);
- if(a==='unpaid'){o.status='offen';o.bezahltAm='';put('rechnungen',o,0);renderEHead();return toast('Rechnung wieder offen.')}
- if(a==='ze')return pdfOut(o,'ZE');
+ if(a==='unpaid'){o.status='offen';o.bezahltAm='';delete o.mahnBez;put('rechnungen',o,0);renderEHead();return toast('Rechnung wieder offen.')}
+ if(a==='ze'||a==='mahn')return mahnDialog(o);
  if(a==='storno')return storno(o);
  if(a==='mail')return mailDialog(o);
- if(a==='mailze')return mailDialog(o,'ZE');
+ if(a==='mailze')return mahnDialog(o);
 });
 
 /* ================= Abläufe ================= */
@@ -1660,9 +1702,10 @@ function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
   ,alt?[['Abbrechen'],['Datum '+de(o.datum)+' lassen',fest(false)],['Mit Datum von heute',fest(true),1]]:[['Abbrechen'],['Festschreiben & PDF',fest(false),1]],
   alt?`<p class="warn" id="reDatHinweis" style="margin:0 0 16px"><b>Rechnungsdatum ist der ${de(o.datum)}.</b> ${jw?'Das ist noch im Vorjahr – die Rechnung bekäme eine Nummer von '+o.datum.slice(0,4)+'. ':''}Üblich ist der Tag, an dem die Rechnung ausgestellt wird (heute, ${de(today())}). Das Leistungsdatum bleibt.</p>`:'');
 }
-function markPaid(o){
- ask('Zahlungseingang',`Rechnung ${o.nr} über ${eur(calc(o).brutto)}`,[['Abbrechen'],['Als bezahlt speichern',()=>{o.status='bezahlt';o.bezahltAm=$('#payDate').value||today();put('rechnungen',o,0);if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+'.')},1]],
-  `<label for="payDate">Bezahlt am</label><input type="date" id="payDate" value="${today()}" style="margin-bottom:16px">`);
+function markPaid(o){const mk=mahnKosten(o);
+ ask('Zahlungseingang',`Rechnung ${o.nr} über ${eur(calc(o).brutto)}`+(mk?` – angemahnte Mahnkosten ${eur(mk)}`:''),[['Abbrechen'],['Als bezahlt speichern',()=>{o.status='bezahlt';o.bezahltAm=$('#payDate').value||today();
+   const g=$('#payMahn')?r2(Math.max(0,numIn($('#payMahn').value||0))):0;if(g>0)o.mahnBez=g;else delete o.mahnBez;put('rechnungen',o,0);if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+(g?', mit '+eur(g)+' Mahnkosten':'')+'.')},1]],
+  `<label for="payDate">Bezahlt am</label><input type="date" id="payDate" value="${today()}" style="margin-bottom:${mk?10:16}px">`+(mk?`<label for="payMahn">Davon Mahnkosten erhalten (€)</label><input id="payMahn" inputmode="decimal" class="num" value="${esc(dez(mk))}" style="margin-bottom:6px"><p class="note" style="margin:0 0 16px">0 eintragen, wenn der Kunde nur den Rechnungsbetrag überwiesen hat. Mahnkosten werden ohne Umsatzsteuer als sonstige Einnahme gebucht.</p>`:''));
 }
 function storno(o){
  ask('Rechnung stornieren',`Zu ${o.nr} wird eine Stornorechnung mit eigener Nummer und negativen Beträgen erstellt. ${o.nr} wird als storniert markiert. Danach kannst du bei Bedarf eine neue, korrigierte Rechnung schreiben.`,[['Abbrechen'],['Stornorechnung erstellen',async()=>{
@@ -1677,16 +1720,16 @@ function storno(o){
 }
 
 /* ================= PDF ================= */
-function buildPdf(o,mode,draft){
+function buildPdf(o,mode,draft,mz){
  const s=CFG,c=calc(o),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),k=kunde(o),isAN=o.kind==='AN',isZE=mode==='ZE',f=o.fix||{klein:s.klein,ust:s.ust};
  const A=o.bereich==='EB'?[88,165,43]:[0,109,184],AL=o.bereich==='EB'?[231,242,219]:[224,238,249],NB=[11,58,94],GR=[74,85,104],LN=[184,194,208];
  const L=25,R=190,W=R-L,BOT=268;let y;
  const font=(sz,b,col)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(col||GR))};
  const need=h=>{if(y+h>BOT){doc.addPage();y=22}};
  const para=(t,sz=10,b,col)=>{font(sz,b,col);const lh=sz*.3528*1.4;for(const ln of doc.splitTextToSize(String(t),W)){need(lh);doc.text(ln,L,y,{baseline:'top'});y+=lh}};
- const zeDate=addDays(today(),10);
+ const M=isZE?(mz||mahnLetzte(o)||{st:1,d:today(),frist:addDays(today(),10),geb:0}):null,zeDate=M?M.frist:'',mk=M?mahnKosten(o,M):0,ges=r2(c.brutto+mk);
  const fill=t=>String(t||'').replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{nr\}/g,fullNr(o)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{betrag\}/g,eur(c.brutto));
- const amt=isZE||(!isAN&&c.brutto>0&&o.art!=='Stornorechnung')?c.brutto:0,qrOn=!!(amt>0&&s.iban&&window.qrcode);
+ const amt=isZE?ges:(!isAN&&c.brutto>0&&o.art!=='Stornorechnung')?c.brutto:0,qrOn=!!(amt>0&&s.iban&&window.qrcode);
  const drawQr=(qx,qy,cap)=>{try{
   const q=qrcode(0,'M');if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
   q.addData(['BCD','002','1','SCT',(s.bic||'').replace(/\s/g,''),s.firma.slice(0,70),s.iban.replace(/\s/g,''),'EUR'+amt.toFixed(2),'','',(o.nr||'').slice(0,140)].join('\n'));q.make();
@@ -1703,13 +1746,13 @@ function buildPdf(o,mode,draft){
  font(10.5);[k.firma,[k.anrede,k.name].filter(Boolean).join(' '),k.strasse,k.plzort].map(x=>(x||'').trim()).filter(Boolean).forEach((t,i)=>doc.text(t,L,55+i*5,{baseline:'top'}));
  // Infoblock
  const lz=o.lvon?(o.lbis&&o.lbis!==o.lvon?de(o.lvon)+' – '+de(o.lbis):de(o.lvon)):'';
- const info=isZE?[['Datum',de(today())],['Rechnung-Nr.',o.nr],['Rechnungsdatum',de(o.datum)],['Kunden-Nr.',k.knr],['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]]
+ const info=isZE?[['Datum',de(M.d)],['Rechnung-Nr.',o.nr],['Rechnungsdatum',de(o.datum)],['Kunden-Nr.',k.knr],['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]]
   :isAN?[['Angebot-Nr.',fullNr(o)||'ENTWURF'],['Datum',de(o.datum)],['Gültig bis',de(o.gueltig)],['Kunden-Nr.',k.knr],['Projekt-Nr.',o.projekt],k.typ==='oeffentlich'?['Leitweg-ID',k.leitweg]:0,['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]]
   :[['Rechnung-Nr.',o.nr||'ENTWURF'],['Rechnungsdatum',de(o.datum)],['Leistungsdatum',lz],['Kunden-Nr.',k.knr],['Angebot',o.angebotNr],['Projekt-Nr.',o.projekt],o.art==='Stornorechnung'?['Storno zu',o.stornoZu]:0,k.typ==='oeffentlich'?['Leitweg-ID',k.leitweg]:0,k.ustid?['Ihre USt-IdNr.',k.ustid]:0,['Ansprechpartner',s.inhaber],['Telefon',s.tel],['E-Mail',s.mail]];
  info.filter(x=>x&&x[1]).forEach(([a,b],i)=>{font(8.5,0);doc.text(a,122,47+i*4.6,{baseline:'top'});font(8.5,i<1);doc.text(String(b),R,47+i*4.6,{align:'right',baseline:'top'})});
  y=Math.max(100,47+info.filter(x=>x&&x[1]).length*4.6+8);
  font(9,1,A);doc.text(o.bereich==='EB'?'ENERGIEBERATUNG':'ELEKTROHANDWERK',L,y,{baseline:'top',charSpace:.4});y+=6;
- const title=isZE?'Zahlungserinnerung':isAN?(o.betreff||'Angebot'):((o.art||'Rechnung')+(o.nr?' '+o.nr:''));
+ const title=isZE?MST[M.st]:isAN?(o.betreff||'Angebot'):((o.art||'Rechnung')+(o.nr?' '+o.nr:''));
  font(18,1,NB);for(const ln of doc.splitTextToSize(title,W)){doc.text(ln,L,y,{baseline:'top'});y+=7.5}
  if(!isAN&&!isZE&&o.betreff){font(11,0,NB);doc.text(doc.splitTextToSize(o.betreff,W)[0],L,y,{baseline:'top'});y+=6}
  y+=2;doc.setFillColor(...A);doc.rect(L,y,30,1,'F');y+=6;
@@ -1717,11 +1760,18 @@ function buildPdf(o,mode,draft){
  const anr=k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,';
  para(anr);y+=2;
  if(isZE){
-  para('sicher ist es Ihrer Aufmerksamkeit entgangen: Für die folgende Rechnung konnten wir bis heute keinen Zahlungseingang feststellen.');y+=4;
-  doc.autoTable({startY:y,margin:{left:L,right:210-R},head:[['Rechnung','Datum','fällig seit','Betrag']],body:[[o.nr,de(o.datum),de(faellig(o)),eur(c.brutto)]],theme:'plain',
+  const vor=mahnL(o).filter(m=>m.st<M.st),vt=vor.map(m=>MST[m.st]+' vom '+de(m.d)).join(' und unserer ');
+  para(M.st===1?'sicher ist es Ihrer Aufmerksamkeit entgangen: Für die folgende Rechnung konnten wir bis heute keinen Zahlungseingang feststellen.'
+   :M.st===2?'leider konnten wir für die folgende Rechnung trotz unserer '+(vt||'Zahlungserinnerung')+' bis heute keinen Zahlungseingang feststellen.'
+   :'trotz '+(vt?'unserer '+vt:'unserer bisherigen Schreiben')+' ist die folgende Rechnung bis heute nicht bezahlt. Dies ist unsere letzte Mahnung.');y+=4;
+  const body=[[o.nr,de(o.datum),de(faellig(o)),eur(c.brutto)]];
+  for(const m of mahnL(o).filter(m=>m.st<=M.st)){if(numIn(m.geb||0)>0)body.push(['Mahngebühr '+MST[m.st],de(m.d),'',eur(numIn(m.geb))]);if(numIn(m.pausch||0)>0)body.push(['Verzugspauschale § 288 Abs. 5 BGB',de(m.d),'',eur(numIn(m.pausch))])}
+  if(body.length>1)body.push([{content:'Offener Gesamtbetrag',colSpan:3,styles:{fontStyle:'bold'}},{content:eur(ges),styles:{fontStyle:'bold'}}]);
+  doc.autoTable({startY:y,margin:{left:L,right:210-R},head:[['Rechnung / Position','Datum','fällig seit','Betrag']],body,theme:'plain',
    styles:{font:'helvetica',fontSize:9.5,textColor:GR,cellPadding:2,lineColor:LN,lineWidth:{bottom:.15}},headStyles:{fillColor:A,textColor:255,fontStyle:'bold',lineWidth:0},columnStyles:{3:{halign:'right'}}});
   y=doc.lastAutoTable.finalY+8;
-  para('Bitte überweisen Sie den offenen Betrag von '+eur(c.brutto)+' bis zum '+de(zeDate)+' auf das unten genannte Konto. Verwendungszweck: '+o.nr+'.');y+=3;
+  para('Bitte überweisen Sie den offenen Betrag von '+eur(ges)+' bis zum '+de(zeDate)+' auf das unten genannte Konto. Verwendungszweck: '+o.nr+'.');y+=3;
+  if(M.st===3){para('Sollte der Betrag bis zu diesem Datum nicht auf unserem Konto eingegangen sein, werden wir ohne weitere Ankündigung das gerichtliche Mahnverfahren einleiten. Die dadurch entstehenden Kosten gehen zu Ihren Lasten.');y+=3}
   para('Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.');y+=4;
  }else{
   para(fill(o.intro));y+=4;
@@ -1760,7 +1810,7 @@ function buildPdf(o,mode,draft){
   y+=14;doc.setDrawColor(...GR);doc.line(L,y,L+70,y);doc.line(L+90,y,R,y);font(7.5);doc.text('Ort, Datum',L,y+1.5,{baseline:'top'});doc.text('Unterschrift Auftraggeber',L+90,y+1.5,{baseline:'top'});y+=6;
  }
  // Fußzeile
- const n=doc.getNumberOfPages(),ref=isZE?'Zahlungserinnerung '+o.nr:(fullNr(o)||'Entwurf');
+ const n=doc.getNumberOfPages(),ref=isZE?MST[M.st].replace('2. und letzte Mahnung','Letzte Mahnung')+' '+o.nr:(fullNr(o)||'Entwurf');
  const c1=[s.firma,s.inhaber&&'Inhaber: '+s.inhaber,s.strasse,s.plzort].filter(Boolean);
  const c2=[s.tel&&'Tel. '+s.tel,s.mail,s.web].filter(Boolean);
  const c3=[s.bank,s.iban&&'IBAN '+s.iban,s.bic&&'BIC '+s.bic,s.stnr&&'St.-Nr. '+s.stnr,s.ustid&&'USt-IdNr. '+s.ustid].filter(Boolean);
@@ -1774,8 +1824,8 @@ function buildPdf(o,mode,draft){
  doc.setProperties({title:title,author:s.firma,subject:o.betreff||title,creator:s.firma});
  return doc;
 }
-function pdfName(o,mode,draft){const k=kunde(o);const who=ascii(k.firma||(k.name||'').split(' ').pop())||k.knr||'';
- return(mode==='ZE'?'Zahlungserinnerung_'+o.nr:draft?'ENTWURF_'+(o.kind==='AN'?'Angebot':'Rechnung'):fullNr(o))+'_'+(mode==='ZE'?today():o.datum)+'_'+who+'.pdf'}
+function pdfName(o,mode,draft,mz){const k=kunde(o);const who=ascii(k.firma||(k.name||'').split(' ').pop())||k.knr||'';const M=mode==='ZE'?(mz||mahnLetzte(o)||{st:1,d:today()}):null;
+ return(M?['','Zahlungserinnerung_','Mahnung-1_','Mahnung-2_'][M.st]+o.nr:draft?'ENTWURF_'+(o.kind==='AN'?'Angebot':'Rechnung'):fullNr(o))+'_'+(M?M.d:o.datum)+'_'+who+'.pdf'}
 /* ================= E-Mail über Outlook (nur Desktop-Programm) ================= */
 const dsMail=()=>!!(window.desktopStore&&window.desktopStore.mail);
 const canMail=()=>true;
@@ -1803,8 +1853,9 @@ async function connectHelper(){
  toast(HX?'Verbunden mit dem Windows-Programm'+(HX.account?' ('+HX.account+')':'')+'.':'Windows-Programm nicht gefunden. Bitte die neue Siebenmorgen-Buero.exe einmal starten und dann erneut verbinden.')}
 function shareOk(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
 function logMail(o,mode,to,gesendet,wie){
- o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art:mode==='ZE'?'Zahlungserinnerung':(o.kind==='AN'?'Angebot':'Rechnung'),gesendet:!!gesendet,...(wie?{wie}:{})}];
- if(mode==='ZE')o.erinnert=today();
+ const ml=mode==='ZE'?mahnLetzte(o):null;
+ o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art:mode==='ZE'?MST[ml?ml.st:1]:(o.kind==='AN'?'Angebot':'Rechnung'),gesendet:!!gesendet,...(wie?{wie}:{})}];
+ if(mode==='ZE'&&!(o.mahn||[]).length)o.erinnert=today();
  put(o.kind==='AN'?'angebote':'rechnungen',o,0);if(E===o)renderEHead()}
 function openMailto(to,cc,subject,body){const q=['subject='+encodeURIComponent(subject),'body='+encodeURIComponent(body.slice(0,1500))];if(cc)q.push('cc='+encodeURIComponent(cc));
  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?'+q.join('&');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
@@ -1844,14 +1895,14 @@ $('#msLogin').onclick=async()=>{const r=await window.desktopStore.msLogin({clien
  clearInterval(msPoll);let n=0;msPoll=setInterval(async()=>{const st=await msUi();if((st&&st.connected)||++n>90){clearInterval(msPoll);if(st&&st.connected){toast('Verbunden mit '+st.account+'.');cloudInit().then(renderSync)}}},2000)};
 $('#msLogout').onclick=async()=>{await window.desktopStore.msLogout();msUi();toast('Abgemeldet.')};
 function anrede(k){const ln=(k.name||'').trim().split(/\s+/).pop();return k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,'}
-function mailFill(t,o){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
+function mailFill(t,o,m){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{stufe\}/g,m?MST[m.st]:'Zahlungserinnerung').replace(/\{frist\}/g,m?de(m.frist):'').replace(/\{gesamt\}/g,eur(r2(c.brutto+(m?mahnKosten(o,m):0)))).replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
 const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-function mailDialog(o,mode){
+function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);
  if(!window.jspdf)return toast('PDF-Baustein fehlt.');
  const ds=dsMail(),wb=!ds&&IS_WEB&&WEB.ready(),hx=!ds&&(!!HX||wb),sh=!ds&&!hx&&shareOk();
- const k=kunde(o),key=mode==='ZE'?'ZE':o.kind==='AN'?'AN':'RE';
- const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],o),body=mailFill(CFG['mail'+key]||DEF['mail'+key],o);
- const g=mailVia()==='graph',ttl=(mode==='ZE'?'Zahlungserinnerung':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
+ const k=kunde(o),key=mode==='ZE'?(m&&m.st>1?'MA':'ZE'):o.kind==='AN'?'AN':'RE';
+ const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],o,m),body=mailFill(CFG['mail'+key]||DEF['mail'+key],o,m);
+ const g=mailVia()==='graph',ttl=(mode==='ZE'?MST[m?m.st:1]+' zu':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
  const form=`<label for="m_to">An</label><input id="m_to" type="email" value="${esc(k.email||'')}" style="margin-bottom:10px">
   <label for="m_cc">Kopie an (optional)</label><input id="m_cc" type="email" style="margin-bottom:10px">
   <label for="m_sub">Betreff</label><input id="m_sub" value="${esc(sub)}" style="margin-bottom:10px">
@@ -1862,15 +1913,15 @@ function mailDialog(o,mode){
   ask(ttl,sh?'Die PDF geht an das Teilen-Menü – dort Outlook oder Mail wählen. Betreff und Text werden mitgegeben, den Empfänger trägst du im Mailprogramm ein.':'Die PDF wird gespeichert und dein E-Mail-Programm geöffnet – dort die PDF anhängen.'+(DK&&DK.fs?' Mit dem Windows-Programm verbunden geht die PDF automatisch mit.':''),B,form);
   $('#dlg>div').style.maxWidth='640px';return}
  ask(ttl,wb?'Die PDF wird angehängt. Versand über dein Microsoft-365-Konto ('+(WEB.cfg().account||'angemeldet')+') – die E-Mail liegt danach in Outlook unter „Gesendete Elemente“.':hx?'Die PDF wird angehängt und auf diesem PC im Ordner „Belege“ abgelegt. Versand über das Windows-Programm'+(g?' und dein Microsoft-365-Konto'+(HX.account?' ('+HX.account+')':'')+'.':' und das klassische Outlook.'):g?'Die PDF wird angehängt und im Ordner „Belege“ abgelegt. Versand über dein Microsoft-365-Konto – die E-Mail erscheint in Outlook unter „Gesendete Elemente“.':'Die PDF wird automatisch angehängt und im Ordner „Belege“ abgelegt. Benötigt das klassische Outlook auf diesem PC.',
-  [['Abbrechen'],[g?'Als Entwurf in Outlook':'In Outlook öffnen',()=>sendMail(o,mode,false)],['Sofort senden',()=>sendMail(o,mode,true),1]],form);
+  [['Abbrechen'],[g?'Als Entwurf in Outlook':'In Outlook öffnen',()=>sendMail(o,mode,false,m)],['Sofort senden',()=>sendMail(o,mode,true,m),1]],form);
  $('#dlg>div').style.maxWidth='640px';
 }
-async function sendMail(o,mode,direct){
+async function sendMail(o,mode,direct,m){
  const to=$('#m_to').value.trim(),cc=$('#m_cc').value.trim(),subject=$('#m_sub').value,body=$('#m_body').value;
  $('#dlg>div').style.maxWidth='';
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to.split(/[;,]/)[0].trim()))return toast('Bitte eine gültige E-Mail-Adresse eintragen.');
  let filename,pdf;
- try{filename=pdfName(o,mode,false);pdf=await blobB64(buildPdf(o,mode,false).output('blob'))}catch(e){return toast('PDF-Fehler: '+e.message)}
+ try{filename=pdfName(o,mode,false,m);pdf=await blobB64(buildPdf(o,mode,false,m).output('blob'))}catch(e){return toast('PDF-Fehler: '+e.message)}
  const html=body.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
  toast(direct?'Outlook sendet die E-Mail …':'Outlook wird geöffnet …');
  const via=mailVia(),ds=dsMail();let r;try{const req={to,cc,subject,body,html,filename,pdf,send:direct,via};r=await(ds?window.desktopStore.mail(req):HX?helperMail(req):webMail(req))}catch(e){r={ok:false,error:e.message}}
@@ -1885,10 +1936,9 @@ async function sendMail(o,mode,direct){
    [['Schließen'],['E-Mail-Fenster öffnen und PDF zeigen',fallback,1]]);
  }
 }
-function pdfOut(o,mode,draft){
+function pdfOut(o,mode,draft,m){
  if(!window.jspdf)return toast('PDF-Baustein lädt nicht. Bitte Internetverbindung prüfen und Seite neu laden.');
- try{const d=buildPdf(o,mode,draft);saveFile(pdfName(o,mode,draft),d.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}
- if(mode==='ZE'){o.erinnert=today();put('rechnungen',o,0)}
+ try{const d=buildPdf(o,mode,draft,m);saveFile(pdfName(o,mode,draft,m),d.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}
 }
 
 /* ================= Dateien ================= */
@@ -2535,10 +2585,10 @@ async function kundenRun(){let ch=false,fehler='',l=null;const liste=async()=>l|
   try{await sicher(()=>kOrdnerId(k,liste))}catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Kundenordner',e)}}
  if(!window.jspdf)return{ch,fehler};
  // Ziele: Kundenordner (Angebote und Rechnungen) und <bordner>/<Jahr>/Ausgang (nur Rechnungen, nach Rechnungsdatum)
- const ablegen=async(key,o,name,ordner,neu)=>{if((S.abl||{})[key])return;
+ const ablegen=async(key,o,name,ordner,mz)=>{if((S.abl||{})[key])return;
   const r=await ordner(async dir=>{const g=await gr('GET','/me/drive/items/'+encodeURIComponent(dir)+':/'+encodeURIComponent(name));
    if(g.s===200)return g;if(g.s!==404)throw grErr(g);
-   const x=await putBin({dir},name,buildPdf(o,undefined,false).output('blob'));if(x.s===404)throw{again:true,neu:1};if(x.s!==200&&x.s!==201)throw grErr(x);return x});
+   const x=await putBin({dir},name,(mz?buildPdf(o,'ZE',false,mz):buildPdf(o,undefined,false)).output('blob'));if(x.s===404)throw{again:true,neu:1};if(x.s!==200&&x.s!==201)throw grErr(x);return x});
   const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};merk('abl',key,j.id)};
  for(const [col,kind] of[['angebote','AN'],['rechnungen','RE']])for(const o of[...D[col].values()]){if(!docAblage(col,o)||!o.datum)continue;
   const k=D.kunden.get(o.kundeId)||o.kunde||{},name=pdfName(o,undefined,false);
@@ -2546,6 +2596,10 @@ async function kundenRun(){let ch=false,fehler='',l=null;const liste=async()=>l|
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('PDF in den Kundenordner',e)}
   if(kind==='RE')try{await ablegen('b:'+col+'/'+o.id,o,name,async fn=>{const a={datum:o.datum,ausgang:1};try{return await fn(await bOrdner(a))}catch(e){if(!(e&&e.again))throw e;S.bb=null;return await fn(await bOrdner(a))}})}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Rechnung nach Buchhaltung/Ausgang',e)}}
+ // Mahnschreiben (Zahlungserinnerung, Mahnungen) in den Kundenordner
+ for(const o of[...D.rechnungen.values()])for(const m of(o.mahn||[])){const k=D.kunden.get(o.kundeId)||o.kunde||{};if(!k.knr||k.nrV||!o.nr||o.nrV)continue;
+  try{await ablegen('m:'+o.id+'/'+m.st+'/'+m.d,o,pdfName(o,'ZE',false,m),fn=>sicher(async()=>{try{return await fn(await kOrdnerId(k,liste))}catch(e){if(e&&e.neu)S.ko={};throw e}}),m)}
+  catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Mahnung in den Kundenordner',e)}}
  return{ch,fehler}}
 function datJobs(f,k){const sc=fDef(f.code),out=[];if(!sc)return out;
  for(const list of Object.values(f.p||{}))for(const p of list||[])if(p&&p.f&&p.up!==p.f){
@@ -2618,7 +2672,8 @@ const KATS=[   // Schlüssel, Bezeichnung, SKR03, SKR04, Vorsteuer möglich
 const KONTEN=[   // Geld- und Erlöskonten
  ['bank','Bank','1200','1800'],['kasse','Kasse (bar)','1000','1600'],['privat','Privat bezahlt (Privateinlage)','1890','2180'],
  ['e19','Erlöse 19 % USt','8400','4400'],['e7','Erlöse 7 % USt','8300','4300'],['e0','Erlöse ohne USt','8200','4200'],
- ['e13b','Erlöse § 13b UStG (Steuerschuldnerschaft Kunde)','8337','4337'],['eklein','Erlöse als Kleinunternehmer (§ 19 UStG)','8195','4185']];
+ ['e13b','Erlöse § 13b UStG (Steuerschuldnerschaft Kunde)','8337','4337'],['eklein','Erlöse als Kleinunternehmer (§ 19 UStG)','8195','4185'],
+ ['emahn','Mahngebühren und Verzugspauschale (ohne USt)','2700','4830']];
 const ZAHLART={bank:'Bank',kasse:'bar',privat:'privat ausgelegt'};
 const katDef=k=>KATS.find(x=>x[0]===k)||KATS[KATS.length-1];
 const skr=()=>CFG.skr==='04'?'04':'03';
@@ -2643,7 +2698,8 @@ function jahre(){const s=new Set([today().slice(0,4)]);for(const o of D.rechnung
 /* ---- Zahlen ---- */
 function erloesKonto(o,c){const f=o.fix||{klein:CFG.klein};if(f.klein)return'eklein';if(o.r13b)return'e13b';return c.satz===19?'e19':c.satz===7?'e7':c.satz?'e19':'e0'}
 function einnahmen(r){return[...D.rechnungen.values()].filter(o=>o.status==='bezahlt'&&inR(o.bezahltAm,r)).sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)||String(a.nr).localeCompare(String(b.nr)))
- .map(o=>{const c=calc(o);return{o,datum:o.bezahltAm,brutto:c.brutto,ust:c.ust,netto:c.nach,satz:c.satz,kto:erloesKonto(o,c)}})}
+ .flatMap(o=>{const c=calc(o),g=r2(numIn(o.mahnBez||0)),x=[{o,datum:o.bezahltAm,brutto:c.brutto,ust:c.ust,netto:c.nach,satz:c.satz,kto:erloesKonto(o,c)}];
+  if(g>0)x.push({o,datum:o.bezahltAm,brutto:g,ust:0,netto:g,satz:0,kto:'emahn',mahn:true});return x})}
 function ausgabenIn(r){return[...D.ausgaben.values()].filter(a=>aPaid(a)&&inR(a.bezahltAm,r)).sort((a,b)=>a.bezahltAm.localeCompare(b.bezahltAm)||(a.ts||0)-(b.ts||0))
  .map(a=>({a,datum:a.bezahltAm,...aCalc(a)}))}
 const summe=(l,k)=>r2(l.reduce((s,x)=>s+x[k],0));
@@ -2865,7 +2921,7 @@ function datevZeilen(r){const rows=[],ts=new Date(),st=x=>pad(x,2);
  rows.push(['Umsatz (ohne Soll/Haben-Kz)','Soll/Haben-Kennzeichen','WKZ Umsatz','Kurs','Basis-Umsatz','WKZ Basis-Umsatz','Konto','Gegenkonto (ohne BU-Schlüssel)','BU-Schlüssel','Belegdatum','Belegfeld 1','Belegfeld 2','Skonto','Buchungstext'].join(';'));
  const n=[];
  for(const x of einnahmen(r)){if(!x.brutto)continue;const k=kunde(x.o);
-  n.push([dBetrag(x.brutto),dq(x.brutto>=0?'S':'H'),dq('EUR'),'','','',konto('bank'),konto(x.kto),dq(''),dDatum(x.datum),dq(dBeleg(x.o.nr)),dq(''),'',dq(('Zahlung '+x.o.nr+' '+kName(k)).slice(0,60))].join(';'))}
+  n.push([dBetrag(x.brutto),dq(x.brutto>=0?'S':'H'),dq('EUR'),'','','',konto('bank'),konto(x.kto),dq(''),dDatum(x.datum),dq(dBeleg(x.o.nr)),dq(''),'',dq(((x.mahn?'Mahnkosten ':'Zahlung ')+x.o.nr+' '+kName(k)).slice(0,60))].join(';'))}
  for(const x of ausgabenIn(r)){if(!x.brutto)continue;const a=x.a,kat=katDef(a.kat),bu=CFG.klein||!kat[4]?'':x.satz===19?'9':x.satz===7?'8':'';
   n.push([dBetrag(x.brutto),dq(x.brutto>=0?'H':'S'),dq('EUR'),'','','',konto(ZAHLART[a.zahlart]?a.zahlart:'bank'),konto(kat[0]),dq(bu),dDatum(x.datum),dq(dBeleg(a.belegnr||('A'+a.datum.replace(/-/g,'').slice(2)+'-'+String(a.id).slice(-4)))),dq(''),'',dq(((a.lieferant||'')+(a.text?' '+a.text:'')).slice(0,60))].join(';'))}
  return rows.concat(n)}

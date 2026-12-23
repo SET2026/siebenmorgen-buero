@@ -38,6 +38,9 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:20px;color:var(--head);text-decoration:none;font-size:14px;font-weight:bold;background:var(--card)}
 .home:hover{background:var(--field)}
 .home svg{width:18px;height:18px}
+/* Platz für das Abgleich-Feld oben rechts, sonst verdeckt es auf Tablets den letzten Reiter */
+@media(min-width:801px) and (max-width:1260px){body:has(#syncBadge:not([hidden])) .top{padding-right:120px}}
+@media(min-width:601px) and (max-width:800px){body:has(#syncBadge:not([hidden])) .brand{flex:1 0 100%}}
 body.v-start header{display:none}
 /* Startseite */
 body.v-start main{padding-top:calc(44px + env(safe-area-inset-top))}
@@ -144,7 +147,12 @@ body.v-beleg .dock{display:block}
 .dlg p{margin:8px 0 16px}
 .dlg .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px;border-top:1px solid var(--line)}
 .dlgx{padding:14px}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:13px}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:14px}}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start;overflow-wrap:anywhere}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:13px}.stack td:empty{display:none}}
+/* Lange Wörter umbrechen, notfalls die Liste seitlich schieben – sonst sind rechts die Knöpfe abgeschnitten */
+.tx{overflow-wrap:anywhere;hyphens:auto}:has(>.stack){overflow-x:auto}
+/* Tablet hochkant: breite Listen als zweispaltige Einträge */
+@media(min-width:601px) and (max-width:1000px){.breit thead{display:none}.breit tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-block:10px;border-bottom:1px solid var(--line)}.breit td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start;overflow-wrap:anywhere}.breit td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:13px}.breit td:empty{display:none}.breit td:last-child{grid-column:1/-1}}
 .dock>div{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 @media(max-width:600px){
  .dock>div{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px}
@@ -242,6 +250,23 @@ details.kto{padding:0 0 8px}details.kto summary{cursor:pointer;padding:10px 14px
 tr.storno td{text-decoration:line-through;opacity:.6}
 .subsec{padding:0 14px 14px}.ebfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ebfotos>div{border:1px solid var(--line,#ccd);border-radius:8px;padding:6px;font-size:13px;display:flex;flex-direction:column;gap:4px}.ebfotos img{max-width:100%;max-height:90px;object-fit:contain}#ebSig img{max-height:40px;vertical-align:middle;background:#fff}.subsec h3{font-size:16px;margin:14px 0 8px;color:var(--head)}
 #v-inventar .sec select,#v-fahrten .tools select{width:auto}
+/* Freigabe-Liste (Startseite), Automatik, Protokoll */
+.fgc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--green);border-radius:22px;overflow:hidden;margin:0 0 20px}
+.fgh{padding:16px 20px 12px}.fgh h2{font-size:20px;line-height:1.2;display:flex;align-items:center;gap:8px}.fgh span{font-size:14px}
+.fgh .n{font-size:14px;background:var(--acc);color:#fff;border-radius:12px;padding:1px 9px}
+.fg{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line)}
+.fgt{flex:1 1 300px;min-width:0}.fgt b{display:block;color:var(--head)}.fgt span{display:block;font-size:14px}.fgt.eil{border-left:4px solid var(--red);padding-left:10px}
+.fgb{display:flex;gap:6px;flex-wrap:wrap}
+.fgmehr{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:var(--acc);font-weight:bold;font-size:15px;cursor:pointer}
+.fgf{display:flex;gap:4px 18px;flex-wrap:wrap;padding:8px 20px 12px;border-top:1px solid var(--line);font-size:14px}.fgf a{color:var(--acc);padding:6px 0}
+.atg{padding:16px 14px 8px;background:var(--field);border-top:1px solid var(--line)}.atg h3{font-size:15px;margin:0}.atg span{font-size:13px}
+.atr{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+.atr>div:first-child{flex:1 1 300px;min-width:0}.atr>div:first-child b{display:block;color:var(--head)}.atr>div:first-child span{font-size:13px}
+#atList .atg:first-child{border-top:0}
+.prd{padding:12px 14px 6px;font-weight:bold;color:var(--head);border-top:1px solid var(--line)}#prList .prd:first-child{border-top:0}
+.pr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 10px;padding:6px 14px;font-size:14px;align-items:baseline}.prz{font-variant-numeric:tabular-nums}.prw{font-size:12px;white-space:nowrap}
+@media(max-width:600px){.fgc{margin-bottom:14px}.fgh{padding:14px 16px 10px}.fg{padding:12px 16px}.fgt{flex-basis:100%}.fgb{width:100%}.fgb .btn{flex:1 1 auto;min-height:40px}.fgb .btn.p{flex-basis:100%}.fgf{padding:8px 16px 12px}
+ .atr .fseg{width:100%}.atr .fseg button{flex:1}.pr{grid-template-columns:44px minmax(0,1fr)}.prw{grid-column:2}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -262,6 +287,11 @@ tr.storno td{text-decoration:line-through;opacity:.6}
 <!-- Startseite -->
 <section class="view on" id="v-start">
   <div class="logobar"><img id="logoImg" alt="" hidden><b id="logoTxt">Siebenmorgen Energie &amp; Technik</b></div>
+  <article class="fgc" id="fgCard" hidden>
+    <div class="fgh"><div><h2>Zum Freigeben <b class="n" id="fgN" hidden></b></h2><span>Vorbereitet vom Programm – du entscheidest.</span></div></div>
+    <div id="fgList"></div>
+    <div class="fgf" id="fgFuss"></div>
+  </article>
   <div class="hub">
     <article class="tile t-intern">
       <a class="th" href="#artikel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></svg><div><h2>Firmenintern</h2><span>Preise, Inventar, Fristen, Fahrtenbuch</span></div></a>
@@ -306,6 +336,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
         <li><a href="#einstellungen" data-scroll="cardFirma"><span>Firmendaten und Logo</span></a></li>
         <li><a href="#einstellungen" data-scroll="cardSteuer"><span>Steuer, Texte und Nummernkreise</span></a></li>
         <li><a href="#einstellungen" data-scroll="syncCard,mailCard"><span>Abgleich und E-Mail</span></a></li>
+        <li><a href="#automatik"><span>Automatik und Protokoll</span></a></li>
         <li><a href="#einstellungen" data-scroll="cardVorort"><span>Formulare vor Ort</span></a></li>
         <li><a href="#einstellungen" data-scroll="cardSicher"><span>Datensicherung</span></a></li>
       </ul>
@@ -524,6 +555,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <div class="w"><label class="chk"><input type="checkbox" id="s_klein" data-s="klein"> Kleinunternehmer nach § 19 UStG (keine Umsatzsteuer ausweisen)</label></div>
       <div><label for="s_ust">Umsatzsteuersatz %</label><input id="s_ust" data-s="ust" inputmode="decimal" class="num"></div>
       <div><label for="s_tage">Angebot gültig (Tage)</label><input id="s_tage" data-s="tage" inputmode="numeric" class="num"></div>
+      <div><label for="s_nachT">Angebot nachfassen nach (Tage)</label><input id="s_nachT" data-s="nachT" inputmode="numeric" class="num"></div>
       <div><label for="s_ziel">Zahlungsziel Rechnung (Tage)</label><input id="s_ziel" data-s="ziel" inputmode="numeric" class="num"></div>
       <div><label for="s_mahnT1">Zahlungserinnerung nach Fälligkeit (Tage)</label><input id="s_mahnT1" data-s="mahnT1" inputmode="numeric" class="num"></div>
       <div><label for="s_mahnT2">1. Mahnung nach Erinnerung (Tage)</label><input id="s_mahnT2" data-s="mahnT2" inputmode="numeric" class="num"></div>
@@ -585,6 +617,16 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <button class="btn" id="oldLocal" hidden>Daten aus dem alten Angebotsprogramm übernehmen</button>
     </div></div>
     <div class="note"><span id="bkNote">Die Daten liegen geschützt in deinem Claude-Konto und sind auf jedem Gerät verfügbar, auf dem du angemeldet bist. Lade trotzdem regelmäßig eine Sicherung in deinen Unternehmensordner.</span> Sicherungen aus dem bisherigen Programm „Siebenmorgen Angebote“ werden erkannt und übernommen (Kunden, Angebote, Firmendaten, Nummernkreise).<br><small id="verNote">Programmversion: Entwicklungsstand</small></div></div>
+</section>
+
+<!-- Automatik und Protokoll -->
+<section class="view" id="v-automatik">
+  <div class="page-h"><h1>Automatik und Protokoll</h1></div>
+  <div class="card" id="cardAuto"><div class="sec"><h2>Was das Programm für dich tut</h2></div><div id="atList"></div>
+    <div class="note">E-Mails an Kunden, Rechnungen festschreiben, Bestellungen und Zahlungen gehen nie ohne dein Tippen. Das Programm arbeitet nur, solange es auf einem Gerät geöffnet ist.</div></div>
+  <div class="card" id="cardFgZu" hidden><div class="sec"><h2>Zurückgestellt und ausgeblendet</h2></div><div id="fgZuL"></div></div>
+  <div class="card" id="cardProt"><div class="sec"><h2>Protokoll</h2><div class="filt" id="prF"><button type="button" data-f="alle">Alles</button><button type="button" data-f="a">Nur von allein</button></div></div><div id="prList"></div>
+    <div class="note">Alle Geräte zusammen, 12 Monate zurück.</div></div>
 </section>
 </main>
 
@@ -829,17 +871,19 @@ const DEF={firma:'Siebenmorgen Energie & Technik',inhaber:'Philipp Siebenmorgen'
  mailZE:'{anrede}\n\nsicher ist es Ihrer Aufmerksamkeit entgangen: Für unsere Rechnung {nr} über {betrag} konnten wir noch keinen Zahlungseingang feststellen. Anbei finden Sie die Zahlungserinnerung.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
  mailMAsub:'{stufe} zu Rechnung {nr}',
  mailMA:'{anrede}\n\nleider konnten wir für unsere Rechnung {nr} trotz unserer Erinnerung noch keinen Zahlungseingang feststellen. Anbei erhalten Sie unsere {stufe}. Bitte überweisen Sie den offenen Betrag von {gesamt} bis zum {frist}.\n\nSollten Sie bereits bezahlt haben, betrachten Sie diese E-Mail bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
- mahnT1:'7',mahnT2:'14',mahnT3:'14',mahnFrist:'7',mahnGeb:'5'};
+ mailNFsub:'Nachfrage zu unserem Angebot {nr} – {betreff}',
+ mailNF:'{anrede}\n\nwir möchten kurz nachfragen, ob Sie zu unserem Angebot {nr} vom {datum} über {betrag} noch Fragen haben oder ob wir etwas anpassen sollen.\n\nDas Angebot gilt bis zum {gueltig}. Wenn Sie den Auftrag erteilen möchten, genügt eine kurze Antwort auf diese E-Mail. Das Angebot hängt zur Sicherheit noch einmal an.\n\nMit freundlichen Grüßen\n{inhaber}\n{firma}',
+ mahnT1:'7',mahnT2:'14',mahnT3:'14',mahnFrist:'7',mahnGeb:'5',nachT:'7'};
 const FIRMA_FIELDS=[['firma','Firmenname'],['inhaber','Inhaber'],['strasse','Straße, Nr.'],['plzort','PLZ Ort'],['tel','Telefon'],['mail','E-Mail'],['web','Website'],['stnr','Steuernummer'],['ustid','USt-IdNr.'],['bank','Bank'],['iban','IBAN'],['bic','BIC'],['hwk','Handwerksrolle (Fußzeile)']];
-const TEXT_FIELDS=[['anschreiben','Angebot: Einleitung'],['schluss','Angebot: Hinweise'],['zahlung','Angebot: Zahlungsbedingungen'],['reIntro','Rechnung: Einleitung'],['reSchluss','Rechnung: Hinweise'],['reZahlung','Rechnung: Zahlungsaufforderung'],['lohnText','Hinweis Lohnkosten § 35a (nur Privatkunden)'],['aufbew','Rechnung: Aufbewahrungshinweis (nur Privatkunden)'],['mailANsub','E-Mail Angebot: Betreff'],['mailAN','E-Mail Angebot: Text'],['mailREsub','E-Mail Rechnung: Betreff'],['mailRE','E-Mail Rechnung: Text'],['mailZEsub','E-Mail Zahlungserinnerung: Betreff'],['mailZE','E-Mail Zahlungserinnerung: Text'],['mailMAsub','E-Mail Mahnung: Betreff'],['mailMA','E-Mail Mahnung: Text']];
+const TEXT_FIELDS=[['anschreiben','Angebot: Einleitung'],['schluss','Angebot: Hinweise'],['zahlung','Angebot: Zahlungsbedingungen'],['reIntro','Rechnung: Einleitung'],['reSchluss','Rechnung: Hinweise'],['reZahlung','Rechnung: Zahlungsaufforderung'],['lohnText','Hinweis Lohnkosten § 35a (nur Privatkunden)'],['aufbew','Rechnung: Aufbewahrungshinweis (nur Privatkunden)'],['mailANsub','E-Mail Angebot: Betreff'],['mailAN','E-Mail Angebot: Text'],['mailNFsub','E-Mail Angebot nachfassen: Betreff'],['mailNF','E-Mail Angebot nachfassen: Text'],['mailREsub','E-Mail Rechnung: Betreff'],['mailRE','E-Mail Rechnung: Text'],['mailZEsub','E-Mail Zahlungserinnerung: Betreff'],['mailZE','E-Mail Zahlungserinnerung: Text'],['mailMAsub','E-Mail Mahnung: Betreff'],['mailMA','E-Mail Mahnung: Text']];
 const TYPES=[['Material','Material'],['Lohn','Arbeit'],['Fahrt','Fahrtkosten'],['Pausch','Pauschale']];
 const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energieberatung'];
 /* Preisliste Siebenmorgen, Stand 07.12.2026: [Nr, Leistung, Einheit, Preis netto, davon Lohn, Art, Bereich, Hinweis] */
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','freigaben','protokoll'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),freigaben:new Map(),protokoll:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -956,7 +1000,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.7.1";
+const APP_VER="v1.8.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -998,7 +1042,7 @@ async function syncNow(manual){
  if(!cloudTransport()){if(manual)toast('Noch nicht mit Microsoft 365 / OneDrive verbunden.');return}
  if(syncBusy){syncAgain=true;return}syncBusy=true;
  try{await exklusiv(()=>syncRun(manual))}finally{syncBusy=false;if(syncAgain){syncAgain=false;syncSoon(800)}}
- if(syncInfo.state==='ok')dateienRun()}   // danach Fotos und PDFs der Formulare ablegen (im Hintergrund)
+ if(syncInfo.state==='ok'){dateienRun();autoLauf()}}   // danach Fotos und PDFs der Formulare ablegen (im Hintergrund), Entwürfe vorbereiten
 const hhmm=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function commitL(){chg=false;saveLocal();reloadFromL()}
 async function syncRun(manual,streng){
@@ -1013,7 +1057,7 @@ async function syncRun(manual,streng){
     await pushAll();if(chg)commitL();
     await legacyPush();if(chg){commitL();syncAgain=true}
     break}
-   catch(e){if(e&&e.again&&k<2){S={leg:S.leg,dat:S.dat};continue}throw e}
+   catch(e){if(e&&e.again&&k<2){S={leg:S.leg,dat:S.dat,gid:S.gid};continue}throw e}
   await saveNow(true);
   const n=pendingCount();
   setSync('ok','Abgeglichen um '+hhmm()+' Uhr'+(n?' · '+n+' Änderung'+(n>1?'en':'')+' noch offen':''));
@@ -1027,7 +1071,7 @@ async function cloudInit(){
  if(DS&&DS.msStatus){try{PCMS=await DS.msStatus()}catch(e){PCMS=null}}
  if(!cloudTransport()){setSync('aus',DS&&PCMS&&PCMS.connected&&!PCMS.cloudOk?'Für den Abgleich bitte einmal neu bei Microsoft 365 anmelden (OneDrive-Freigabe fehlt).':'nicht verbunden');return}
  syncNow()}
-setInterval(()=>{if(!document.hidden)syncSoon(10)},60000);
+setInterval(()=>{if(document.hidden)return;if(cloudTransport())syncSoon(10);else autoLauf()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300)});
 addEventListener('online',()=>syncSoon(300));
 addEventListener('offline',()=>{if(cloudTransport()&&!syncBusy){const n=pendingCount();setSync('offline','Keine Internetverbindung – '+(n?n+(n>1?' Änderungen werden':' Änderung wird')+' übertragen, sobald wieder Netz da ist.':'alles ist auf dem Gerät gespeichert.'))}});
@@ -1254,7 +1298,7 @@ async function webMail(req){
   const cc=rcpt(req.cc);if(cc.length)msg.ccRecipients=cc;
   if(req.send){const r=await gx('POST','/me/sendMail',{message:msg,saveToSentItems:true});if(r.status!==202)return{ok:false,...await gErr(r)};return{ok:true}}
   const r=await gx('POST','/me/messages',msg);if(r.status!==201)return{ok:false,...await gErr(r)};const m=await r.json();
-  if(m.webLink&&/^https:\/\//.test(m.webLink))window.open(m.webLink,'_blank');return{ok:true,link:m.webLink}}
+  if(m.webLink&&/^https:\/\//.test(m.webLink))window.open(m.webLink,'_blank');return{ok:true,link:m.webLink,mid:m.internetMessageId||''}}
  catch(e){return{ok:false,error:(e&&(e.error||e.message))||'Fehler'}}}
 const rcpt=s=>String(s||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(a=>({emailAddress:{address:a}}));
 async function webBoot(){
@@ -1327,6 +1371,7 @@ function patchL(p,fn){const i=p.indexOf('/'),col=p.slice(0,i),id=p.slice(i+1);
  if(pend[p])fn(pend[p]);if(E&&eCol===col&&E.id===id)fn(E);if(col==='kunden'&&kCur&&kCur.id===id)fn(kCur);chg=true}
 function nrSetzen(f,nr){const fld=VF[f.col],alt=f.nr,ids=new Set(f.ids);
  for(const id of ids)patchL(f.col+'/'+id,o=>{o[fld]=nr;delete o.nrV});
+ prot('a','Nummer',(f.col==='kunden'?'Kunde ':f.col==='inventar'?'Gerät ':'Angebot ')+(nr===alt?nr+': vorläufige Nummer bestätigt':alt+' in '+nr+' geändert (die Nummer war schon vergeben)'));
  if(nr===alt)return;
  for(const p in L){const d=L[p];if(p==='_del'||!d)continue;
   if(f.col==='kunden'&&/^(angebote|rechnungen)\//.test(p)&&ids.has(d.kundeId)&&d.kunde&&d.kunde.knr===alt&&(p.startsWith('angebote/')||d.status==='entwurf'))patchL(p,o=>{o.kunde={...o.kunde,knr:nr}});
@@ -1380,14 +1425,14 @@ function mahnDialog(o,st0){if(!mahnbar(o))return toast('Nur offene Rechnungen k�
  const lese=()=>{const s=+$('#mh_st').value,m={st:s,d:today(),frist:$('#mh_frist').value||frist,geb:r2(numIn($('#mh_geb').value||0))};if($('#mh_pausch')&&$('#mh_pausch').checked)m.pausch=40;return m};
  const fertig=via=>async()=>{const m=lese();if(m.frist<=today())return toast('Die Zahlungsfrist muss in der Zukunft liegen.');
   if(via==='mail')return mailDialog(o,'ZE',m);   // gespeichert wird in logMail
-  if(!(await pdfOut(mahnMit(o,m),'ZE',false,m)))return;Object.assign(o,mahnMit(o,m));put('rechnungen',o,0);if(E===o)renderEHead();refresh()};
+  if(!(await pdfOut(mahnMit(o,m),'ZE',false,m)))return;Object.assign(o,mahnMit(o,m));put('rechnungen',o,0);prot('d','Mahnung',MST[m.st]+' zu '+o.nr+' als PDF erstellt');if(E===o)renderEHead();refresh()};
  const B=[['Abbrechen'],['PDF erstellen',fertig('pdf'),!canMail()]];if(canMail())B.push(['Per E-Mail senden',fertig('mail'),1]);
  ask('Mahnen: Rechnung '+o.nr,'Rechnung vom '+de(o.datum)+' über '+eur(calc(o).brutto)+', fällig seit '+de(faellig(o))+'.'+(mahnL(o).length?' Bisher: '+mahnText(o)+'.':''),B,form);
  const sum=()=>{const m=lese();const g=r2(mahnKosten({...o,mahn:[...mahnL(o).filter(x=>x.st<m.st),m]},m));$('#mh_sum').textContent='Offener Gesamtbetrag im Schreiben: '+eur(r2(calc(o).brutto+g))+(g?' (Rechnung '+eur(calc(o).brutto)+' + Mahnkosten '+eur(g)+')':'')};
  $('#mh_st').onchange=()=>{$('#mh_geb').value=+$('#mh_st').value>1?dez(numIn(CFG.mahnGeb??DEF.mahnGeb)):'0';sum()};['#mh_geb','#mh_pausch'].forEach(q=>{const e=$(q);if(e)e.oninput=e.onchange=sum});sum()}
 const AN_ST=['offen','angenommen','abgelehnt','ersetzt'];
 function anStSel(o){return`<select class="rowSt st-${esc(o.status)}" data-id="${esc(o.id)}" aria-label="Status ändern">${AN_ST.map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')}</select>`}
-function setAnSt(o,v){if(!o||!AN_ST.includes(v)||o.status===v)return;o.status=v;o.ts=Date.now();put('angebote',o,0);if(E===o)renderEHead();refresh();toast('Angebot '+fullNr(o)+': '+ST_LABEL[v])}
+function setAnSt(o,v){if(!o||!AN_ST.includes(v)||o.status===v)return;o.status=v;o.stAm=today();o.ts=Date.now();put('angebote',o,0);prot('d','Status','Angebot '+fullNr(o)+' auf „'+ST_LABEL[v]+'“ gesetzt');if(E===o)renderEHead();refresh();toast('Angebot '+fullNr(o)+': '+ST_LABEL[v])}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('rowSt'))setAnSt(D.angebote.get(t.dataset.id),t.value)});
 const ST_LABEL={entwurf:'Entwurf',offen:'offen',ueber:'überfällig',bezahlt:'bezahlt',storniert:'storniert',storno:'Storno',angenommen:'angenommen',abgelehnt:'abgelehnt',ersetzt:'ersetzt'};
 const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
@@ -1398,7 +1443,7 @@ const AREAS=[
  {t:'Firmenintern',v:[['artikel','Artikel und Preise'],['inventar','Inventar'],['lager','Lager'],['fristen','Dokumente und Fristen'],['fahrten','Fahrtenbuch']]},
  {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['auswertung','Auswertung']]},
  {t:'Vor Ort',v:[['vorort','Formulare']]},
- {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
+ {t:'Einstellungen',v:[['einstellungen','Einstellungen'],['automatik','Automatik und Protokoll']]}];
 const VIEWS=['start',...AREAS.flatMap(a=>a.v.map(x=>x[0]))];
 const areaOf=v=>{const k=v==='beleg'?(eCol||'angebote'):v==='formular'?'vorort':v;return AREAS.find(a=>a.v.some(x=>x[0]===k))};
 let view='start',navArea=null;
@@ -1438,6 +1483,7 @@ function refresh(){
  if(view==='fristen')renderFr();
  if(view==='fahrten')renderFt();
  if(view==='lager')renderLager();
+ if(view==='automatik')renderAutomatik();
  if(view==='formular')fStand();
 }
 try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null,fm:FE?FE.id:null}))}catch(e){}
@@ -1460,6 +1506,7 @@ function renderStart(){
   {const nb=lgNach().length;n('cLag',nb?nb+' nachbestellen':(lgAktiv().length?String(lgAktiv().length):''),0)}
   n('cFr',ue?ue+' überfällig':ba?ba+' bald fällig':'',ue);n('cFt',D.fahrten.size?String([...D.fahrten.values()].filter(f=>!f.storno&&String(f.datum).startsWith(today().slice(0,4))).length):'')}
  {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
+ renderFg();
 }
 
 /* ================= Übersicht ================= */
@@ -1477,12 +1524,12 @@ function renderDash(){
   ['Zahlungseingang '+y,eur(sum(paid)),eur(r2(paid.reduce((s,o)=>s+calc(o).nach,0)))+' netto','']
  ].map(([a,b,c,cl])=>`<div class="${cl}"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
  {const mf=offen.filter(mahnFaellig).sort((a,b)=>mahnNext(a).am<mahnNext(b).am?-1:1);$('#cardMahn').hidden=!mf.length;
-  $('#dashMahn').innerHTML=mf.length?`<table class="stack"><thead><tr><th>Rechnung</th><th>Kunde</th><th class="r">Betrag</th><th>Fällig seit</th><th>Bisher</th><th>Nächster Schritt</th></tr></thead><tbody>${mf.map(o=>{const n=mahnNext(o),l=mahnLetzte(o);
-   return`<tr class="click" data-id="${esc(o.id)}" data-col="rechnungen"><td><b>${esc(o.nr)}</b></td><td>${esc(kName(kunde(o)))}</td><td class="r">${eur(calc(o).brutto)}</td><td>${de(faellig(o))}</td><td>${l?esc(MST[l.st])+'<br><span style="font-size:13px">am '+de(l.d)+', Frist '+de(l.frist)+'</span>':'—'}</td><td><div class="acts"><button class="btn s p" data-a="mahn">${esc(MST[n.st])} erstellen</button><button class="btn s" data-a="paid">Bezahlt</button></div></td></tr>`}).join('')}</tbody></table>`:''}
+  $('#dashMahn').innerHTML=mf.length?`<table class="stack breit"><thead><tr><th>Rechnung</th><th>Kunde</th><th class="r">Betrag</th><th>Fällig seit</th><th>Bisher</th><th>Nächster Schritt</th></tr></thead><tbody>${mf.map(o=>{const n=mahnNext(o),l=mahnLetzte(o);
+   return`<tr class="click" data-id="${esc(o.id)}" data-col="rechnungen"><td><b>${esc(o.nr)}</b></td><td class="tx">${esc(kName(kunde(o)))}</td><td class="r">${eur(calc(o).brutto)}</td><td>${de(faellig(o))}</td><td>${l?esc(MST[l.st])+'<br><span style="font-size:13px">am '+de(l.d)+', Frist '+de(l.frist)+'</span>':'—'}</td><td><div class="acts"><button class="btn s p" data-a="mahn">${esc(MST[n.st])} erstellen</button><button class="btn s" data-a="paid">Bezahlt</button></div></td></tr>`}).join('')}</tbody></table>`:''}
  $('#dashOver').innerHTML=over.length?docTable(over.sort((a,b)=>faellig(a)<faellig(b)?-1:1),'RE',true):'<div class="empty">Keine überfälligen Rechnungen.</div>';
  $('#dashAN').innerHTML=anO.length?docTable(anO.sort((a,b)=>(a.gueltig||'')<(b.gueltig||'')?-1:1),'AN',true):'<div class="empty">Keine offenen Angebote.</div>';
  const dr=[...AN,...RE].filter(o=>o.status==='entwurf').sort((a,b)=>(b.ts||0)-(a.ts||0));
- $('#dashDraft').innerHTML=dr.length?`<table class="stack"><thead><tr><th>Art</th><th>Kunde</th><th>Betreff</th><th class="r">Brutto</th><th>Zuletzt</th></tr></thead><tbody>${dr.map(o=>`<tr class="click" data-open="${o.kind==='AN'?'angebote':'rechnungen'}" data-id="${esc(o.id)}"><td>${o.kind==='AN'?'Angebot'+(o.nr?' '+esc(fullNr(o)):''):esc(o.art||'Rechnung')}</td><td>${esc(kName(kunde(o)))}</td><td>${esc(o.betreff)}</td><td class="r">${eur(calc(o).brutto)}</td><td>${o.ts?esc(new Date(o.ts).toLocaleDateString('de-DE')):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Keine offenen Entwürfe.</div>';
+ $('#dashDraft').innerHTML=dr.length?`<table class="stack"><thead><tr><th>Art</th><th>Kunde</th><th>Betreff</th><th class="r">Brutto</th><th>Zuletzt</th></tr></thead><tbody>${dr.map(o=>`<tr class="click" data-open="${o.kind==='AN'?'angebote':'rechnungen'}" data-id="${esc(o.id)}"><td>${o.kind==='AN'?'Angebot'+(o.nr?' '+esc(fullNr(o)):''):esc(o.art||'Rechnung')}</td><td class="tx">${esc(kName(kunde(o)))}</td><td class="tx">${esc(o.betreff)}</td><td class="r">${eur(calc(o).brutto)}</td><td>${o.ts?esc(new Date(o.ts).toLocaleDateString('de-DE')):''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Keine offenen Entwürfe.</div>';
 }
 
 /* ================= Listen Angebote / Rechnungen ================= */
@@ -1490,7 +1537,7 @@ const filt={AN:'alle',RE:'alle'};
 const FILTERS={AN:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['angenommen','Angenommen'],['abgelehnt','Abgelehnt']],RE:[['alle','Alle'],['entwurf','Entwürfe'],['offen','Offen'],['ueber','Überfällig'],['bezahlt','Bezahlt'],['storniert','Storniert']]};
 function docTable(list,kind,short){
  const col=kind==='AN'?'angebote':'rechnungen';
- return`<table class="stack"><thead><tr><th>Nummer</th><th>Datum</th><th>Kunde</th>${short?'':'<th>Betreff</th>'}<th class="r">Brutto</th><th>${kind==='AN'?'Gültig bis':'Fällig'}</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${list.map(o=>{const st=kind==='RE'?reState(o):o.status;return`<tr class="click" data-id="${esc(o.id)}" data-col="${col}"><td><b>${esc(fullNr(o)||'—')}</b>${kind==='RE'&&o.art&&o.art!=='Rechnung'?'<br><span style="font-size:13px">'+esc(o.art)+'</span>':''}</td><td>${de(o.datum)}</td><td>${esc(kName(kunde(o)))}</td>${short?'':`<td>${esc(o.betreff)}</td>`}<td class="r">${eur(calc(o).brutto)}</td><td>${de(kind==='AN'?o.gueltig:faellig(o))}</td><td>${kind==='AN'&&o.status!=='entwurf'?anStSel(o):tag(st)}${kind==='RE'&&o.status==='offen'&&mahnLetzte(o)?'<br><span style="font-size:12px">'+esc(MST[mahnLetzte(o).st].replace('2. und letzte Mahnung','2. Mahnung'))+' '+de(mahnLetzte(o).d)+'</span>':''}</td><td><div class="acts"><button class="btn s" data-a="open">Öffnen</button>${o.status!=='entwurf'?'<button class="btn s" data-a="pdf">PDF</button>':''}${kind==='RE'&&o.status==='offen'?'<button class="btn s" data-a="paid">Bezahlt</button>':''}${kind==='RE'&&st==='ueber'?'<button class="btn s'+(mahnFaellig(o)?' p':'')+'" data-a="mahn">'+(mahnNext(o)?esc(MST[mahnNext(o).st].replace('2. und letzte Mahnung','2. Mahnung')):'Mahnen')+'</button>':''}${kind==='AN'&&(o.status==='offen'||o.status==='angenommen')?'<button class="btn s" data-a="tore">→ Rechnung</button>':''}</div></td></tr>`}).join('')}</tbody></table>`}
+ return`<table class="stack breit"><thead><tr><th>Nummer</th><th>Datum</th><th>Kunde</th>${short?'':'<th>Betreff</th>'}<th class="r">Brutto</th><th>${kind==='AN'?'Gültig bis':'Fällig'}</th><th>Status</th><th>Aktion</th></tr></thead><tbody>${list.map(o=>{const st=kind==='RE'?reState(o):o.status;return`<tr class="click" data-id="${esc(o.id)}" data-col="${col}"><td><b>${esc(fullNr(o)||'—')}</b>${kind==='RE'&&o.art&&o.art!=='Rechnung'?'<br><span style="font-size:13px">'+esc(o.art)+'</span>':''}</td><td>${de(o.datum)}</td><td class="tx">${esc(kName(kunde(o)))}</td>${short?'':`<td class="tx">${esc(o.betreff)}</td>`}<td class="r">${eur(calc(o).brutto)}</td><td>${de(kind==='AN'?o.gueltig:faellig(o))}</td><td>${kind==='AN'&&o.status!=='entwurf'?anStSel(o):tag(st)}${kind==='RE'&&o.status==='offen'&&mahnLetzte(o)?'<br><span style="font-size:12px">'+esc(MST[mahnLetzte(o).st].replace('2. und letzte Mahnung','2. Mahnung'))+' '+de(mahnLetzte(o).d)+'</span>':''}</td><td><div class="acts"><button class="btn s" data-a="open">Öffnen</button>${o.status!=='entwurf'?'<button class="btn s" data-a="pdf">PDF</button>':''}${kind==='RE'&&o.status==='offen'?'<button class="btn s" data-a="paid">Bezahlt</button>':''}${kind==='RE'&&st==='ueber'?'<button class="btn s'+(mahnFaellig(o)?' p':'')+'" data-a="mahn">'+(mahnNext(o)?esc(MST[mahnNext(o).st].replace('2. und letzte Mahnung','2. Mahnung')):'Mahnen')+'</button>':''}${kind==='AN'&&(o.status==='offen'||o.status==='angenommen')?'<button class="btn s" data-a="tore">→ Rechnung</button>':''}</div></td></tr>`}).join('')}</tbody></table>`}
 function renderList(kind){
  const col=kind==='AN'?'angebote':'rechnungen',pre=kind==='AN'?'a':'r';
  $('#'+pre+'F').innerHTML=FILTERS[kind].map(([k,l])=>`<button data-f="${k}" class="${filt[kind]===k?'on':''}">${l}</button>`).join('');
@@ -1524,7 +1571,7 @@ function renderKunden(){kontZeigen();
  const all=[...D.kunden.values()].sort((a,b)=>(a.knr||'').localeCompare(b.knr||''));
  const list=all.filter(k=>!q||[k.knr,k.firma,k.name,k.plzort,k.strasse,k.email,k.tel].join(' ').toLowerCase().includes(q));
  $('#kCount').textContent=all.length+' Kunde'+(all.length===1?'':'n');
- $('#kList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Nr.</th><th>Name / Firma</th><th>Ort</th><th>Kontakt</th><th class="r">Belege</th><th class="r">Offen</th><th>Aktion</th></tr></thead><tbody>${list.map(k=>{const s=kStats(k.id);return`<tr class="click" data-k="${esc(k.id)}"><td><b>${esc(k.knr)}</b></td><td>${esc(kName(k))}<br><span style="font-size:13px">${esc({privat:'Privat',gewerbe:'Gewerbe',oeffentlich:'Öffentlich'}[k.typ]||'')}</span></td><td>${esc(k.plzort)}</td><td>${esc(k.tel)}${k.tel&&k.email?'<br>':''}${esc(k.email)}</td><td class="r">${s.AN.length} AN · ${s.RE.length} RE</td><td class="r">${s.offen?eur(s.offen):''}</td><td><div class="acts"><button class="btn s" data-ka="AN">Angebot</button><button class="btn s" data-ka="RE">Rechnung</button></div></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${all.length?'Keine Treffer.':'Noch keine Kunden. Lege den ersten über „+ Neuer Kunde“ an.'}</div>`;
+ $('#kList').innerHTML=list.length?`<table class="stack breit"><thead><tr><th>Nr.</th><th>Name / Firma</th><th>Ort</th><th>Kontakt</th><th class="r">Belege</th><th class="r">Offen</th><th>Aktion</th></tr></thead><tbody>${list.map(k=>{const s=kStats(k.id);return`<tr class="click" data-k="${esc(k.id)}"><td><b>${esc(k.knr)}</b></td><td class="tx">${esc(kName(k))}<br><span style="font-size:13px">${esc({privat:'Privat',gewerbe:'Gewerbe',oeffentlich:'Öffentlich'}[k.typ]||'')}</span></td><td class="tx">${esc(k.plzort)}</td><td class="tx">${esc(k.tel)}${k.tel&&k.email?'<br>':''}${esc(k.email)}</td><td class="r">${s.AN.length} AN · ${s.RE.length} RE</td><td class="r">${s.offen?eur(s.offen):''}</td><td><div class="acts"><button class="btn s" data-ka="AN">Angebot</button><button class="btn s" data-ka="RE">Rechnung</button></div></td></tr>`}).join('')}</tbody></table>`:`<div class="empty">${all.length?'Keine Treffer.':'Noch keine Kunden. Lege den ersten über „+ Neuer Kunde“ an.'}</div>`;
 }
 $('#kQ').oninput=renderKunden;
 $('#kList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const b=e.target.closest('[data-ka]');if(b)newDoc(b.dataset.ka,tr.dataset.k);else kDialog(tr.dataset.k)});
@@ -1556,12 +1603,12 @@ $('#kCsv').onclick=()=>csvOut('Kunden_'+today()+'.csv',[['Kunden-Nr.','Art','Fir
 /* ================= Beleg-Editor ================= */
 let E=null,eCol=null;
 const blankPos=()=>({id:uid(),text:'',menge:'1',einheit:'Stk.',ep:'',typ:'Material',lo:'',opt:false});
-function newDoc(kind,kundeId){
+function belegLeer(kind,kundeId){
  const base={id:uid(),kind,nr:'',status:'entwurf',bereich:'E',datum:today(),betreff:'',rabatt:'',projekt:'',kundeId:kundeId||'',kunde:null,pos:[blankPos()],ts:Date.now()};
- const o=kind==='AN'?{...base,v:1,gueltig:addDays(today(),+CFG.tage||30),intro:CFG.anschreiben,schluss:CFG.schluss,zahlung:CFG.zahlung,auftrag:true}
+ return kind==='AN'?{...base,v:1,gueltig:addDays(today(),+CFG.tage||30),intro:CFG.anschreiben,schluss:CFG.schluss,zahlung:CFG.zahlung,auftrag:true}
   :{...base,art:'Rechnung',lvon:today(),lbis:'',ziel:String(CFG.ziel||'14'),angebotNr:'',angebotId:'',r13b:false,intro:CFG.reIntro,schluss:CFG.reSchluss,zahlung:CFG.reZahlung};
- const col=kind==='AN'?'angebote':'rechnungen';put(col,o);openDoc(col,o.id);
 }
+function newDoc(kind,kundeId){const o=belegLeer(kind,kundeId),col=kind==='AN'?'angebote':'rechnungen';put(col,o);openDoc(col,o.id)}
 function openDoc(col,id){const o=D[col].get(id);if(!o)return toast('Beleg nicht gefunden.');
  $('#kdlg').style.display='none';E=o;eCol=col;
  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -1587,7 +1634,8 @@ function renderEHead(){
  if(L)lk.textContent=isAN?'Dieses Angebot wurde als PDF ausgegeben und ist gesperrt. Für Änderungen eine neue Version anlegen – die Nummer bleibt, die Version zählt hoch.'
   :o.art==='Stornorechnung'?'Stornorechnung zu '+(o.stornoZu||'')+'. Festgeschrieben und nicht änderbar.'
   :'Festgeschrieben am '+(o.locked?new Date(o.locked).toLocaleDateString('de-DE'):de(o.datum))+'. Rechnungen sind nach GoBD unveränderbar – Korrekturen nur per Storno und neuer Rechnung.'+(o.status==='bezahlt'?' Bezahlt am '+de(o.bezahltAm)+(o.mahnBez?' (mit '+eur(numIn(o.mahnBez))+' Mahnkosten)':'')+'.':'')+(o.status==='storniert'?' Storniert durch '+(o.stornoDurch||'')+'.':'')+(mahnL(o).length?' Gemahnt: '+mahnText(o)+'.':'')+(o.status==='offen'&&mahnNext(o)?' Nächster Schritt: '+MST[mahnNext(o).st]+(mahnNext(o).am<=today()?' (jetzt fällig)':' ab '+de(mahnNext(o).am))+'.':o.status==='offen'&&mahnLetzte(o)&&mahnLetzte(o).st>=3?' Letzte Mahnung ist raus – nach Ablauf der Frist bleibt das gerichtliche Mahnverfahren.':'');
- if(L&&o.mails&&o.mails.length)lk.textContent+=' Per E-Mail: '+o.mails.map(m=>new Date(m.am).toLocaleDateString('de-DE')+' an '+m.an+(m.wie?' ('+m.wie+')':m.gesendet?'':' (Entwurf)')).join(', ')+'.';
+ if(L&&o.mails&&o.mails.length)lk.textContent+=(o.mails.some(m=>m.an)?' Per E-Mail: ':' Versand: ')+o.mails.map(m=>new Date(m.am).toLocaleDateString('de-DE')+(m.an?' an '+m.an:'')+(m.wie?' ('+m.wie+')':m.gesendet?'':' (Entwurf)')).join(', ')+'.';
+ if(L&&isAN&&(o.nach||[]).length)lk.textContent+=' Nachgefasst: '+o.nach.map(x=>de(x.d)+' ('+x.wie+(x.n?': '+x.n:'')+')').join(', ')+'.';
  if(L&&isAN){const st=document.createElement('label');st.className='stsel';st.innerHTML='Status: <select id="anSt">'+['offen','angenommen','abgelehnt','ersetzt'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${ST_LABEL[v]}</option>`).join('')+'</select>';lk.appendChild(st);
   st.querySelector('select').onchange=e=>setAnSt(o,e.target.value)}
  $('#eKEdit').disabled=$('#eKNew').disabled=L;
@@ -1700,30 +1748,37 @@ async function anPdf(){const o=E,err=checkDoc(o);if(err)return toast(err);
  let vorl=false;
  if(!o.nr){const r=await takeNr('AN',o.datum);if(o.nr)return;o.nr=r.nr;if(r.vorl){o.nrV=o.id;vorl=true}}
  o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.ts=Date.now();
- if(o.vorgaenger){const p=D.angebote.get(o.vorgaenger);if(p&&p.status==='offen'){p.status='ersetzt';put('angebote',p,0)}}
- await put('angebote',o,0);if(E===o)fillEditor();pdfOut(o);
+ if(o.vorgaenger){const p=D.angebote.get(o.vorgaenger);if(p&&p.status==='offen'){p.status='ersetzt';p.stAm=today();put('angebote',p,0);prot('a','Status','Angebot '+fullNr(p)+' auf „ersetzt“ gesetzt, weil es eine neue Fassung gibt')}}
+ await put('angebote',o,0);prot('d','Angebot',fullNr(o)+' erstellt');if(E===o)fillEditor();pdfOut(o);
  if(vorl&&cloudTransport())toast('Angebot '+o.nr+' erstellt. Die Nummer ist vorläufig, bis wieder Internet da ist.');
 }
+// Vermerke, die nur zu genau diesem Beleg gehören – eine neue Fassung oder Kopie fängt ohne sie an
+const ohneVermerke=n=>{for(const k of['mails','nach','mahn','erinnert','mahnBez','auto','stAm'])delete n[k];return n};
 function newVersion(o){
  const same=[...D.angebote.values()].filter(x=>x.nr===o.nr);const v=Math.max(...same.map(x=>x.v||1))+1;
  const n={...clone(o),id:uid(),v,status:'entwurf',datum:today(),gueltig:addDays(today(),+CFG.tage||30),vorgaenger:o.id,fix:null,ts:Date.now()};
- n.pos.forEach(p=>p.id=uid());put('angebote',n,0);openDoc('angebote',n.id);toast('Version '+v+' angelegt. Beim PDF wird die alte Version als „ersetzt“ markiert.');
+ ohneVermerke(n).pos.forEach(p=>p.id=uid());put('angebote',n,0);openDoc('angebote',n.id);toast('Version '+v+' angelegt. Beim PDF wird die alte Version als „ersetzt“ markiert.');
 }
 function copyDoc(o){const col=o.kind==='AN'?'angebote':'rechnungen';
- const n={...clone(o),id:uid(),nr:'',v:1,status:'entwurf',datum:today(),fix:null,kunde:null,ts:Date.now(),locked:null,bezahltAm:'',stornoDurch:'',vorgaenger:''};delete n.nrV;
+ const n={...clone(o),id:uid(),nr:'',v:1,status:'entwurf',datum:today(),fix:null,kunde:null,ts:Date.now(),locked:null,bezahltAm:'',stornoDurch:'',vorgaenger:''};delete n.nrV;ohneVermerke(n);
  if(o.kind==='AN')n.gueltig=addDays(today(),+CFG.tage||30);else{n.lvon=today();n.lbis='';n.art=o.art==='Stornorechnung'?'Rechnung':o.art}
  put(col,n,0);openDoc(col,n.id);toast('Kopie als neuer Entwurf angelegt.')}
-function anToRe(an){
- const prev=[...D.rechnungen.values()].filter(r=>r.angebotId===an.id&&r.status!=='storniert'&&r.art!=='Stornorechnung');
- const make=art=>{
-  const r={id:uid(),kind:'RE',nr:'',status:'entwurf',art,bereich:an.bereich,datum:today(),lvon:today(),lbis:'',ziel:String(CFG.ziel||'14'),
+const reZuAn=an=>[...D.rechnungen.values()].filter(r=>r.angebotId===an.id&&r.status!=='storniert'&&r.art!=='Stornorechnung');
+function reAusAn(an,art,id){
+  const r={id:id||uid(),kind:'RE',nr:'',status:'entwurf',art,bereich:an.bereich,datum:today(),lvon:today(),lbis:'',ziel:String(CFG.ziel||'14'),
    betreff:an.betreff,projekt:an.projekt||'',angebotNr:fullNr(an),angebotId:an.id,r13b:false,rabatt:an.rabatt,kundeId:an.kundeId,kunde:null,
    intro:CFG.reIntro,schluss:CFG.reSchluss,zahlung:CFG.reZahlung,ts:Date.now(),
    pos:an.pos.filter(p=>!p.opt&&(p.text.trim()||numIn(p.ep))).map(p=>({...clone(p),id:uid(),opt:false}))};
   if(art==='Abschlagsrechnung'){r.pos=[{id:uid(),text:'Abschlag gemäß Angebot '+fullNr(an)+(an.betreff?' – '+an.betreff:''),menge:'1',einheit:'pauschal',ep:'',typ:'Pausch',lo:'',opt:false}];r.rabatt=''}
   if(!D.kunden.has(an.kundeId)&&an.kunde){r.kunde=clone(an.kunde)}
+  return r}
+const anAngenommen=an=>{if(!an||an.status!=='offen')return;an.status='angenommen';an.stAm=today();put('angebote',an,0);prot('a','Status','Angebot '+fullNr(an)+' auf „angenommen“ gesetzt, weil es dazu eine Rechnung gibt')};
+function anToRe(an){
+ const prev=reZuAn(an);
+ const make=art=>{
+  const r=reAusAn(an,art);
   put('rechnungen',r,0);
-  if(an.status==='offen'){an.status='angenommen';put('angebote',an,0)}
+  anAngenommen(an);
   openDoc('rechnungen',r.id);
   if(art==='Schlussrechnung')setTimeout(()=>$('#eAbz').click(),50);
   toast(art+' aus Angebot erstellt. Bitte Leistungsdatum und Mengen prüfen.');
@@ -1743,8 +1798,8 @@ function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
    try{r=await takeNr('RE',o.datum)}catch(e){return nrFehler(e)}
    if(o.status!=='entwurf')return;
    o.nr=r.nr;o.kunde=clone(kunde(o));o.fix={klein:CFG.klein,ust:CFG.ust};o.status='offen';o.locked=Date.now();o.ts=Date.now();o.sum=c.brutto;
-   await put('rechnungen',o,0);
-   if(o.angebotId){const an=D.angebote.get(o.angebotId);if(an&&an.status==='offen'){an.status='angenommen';put('angebote',an,0)}}
+   await put('rechnungen',o,0);prot('d','Rechnung',(o.art||'Rechnung')+' '+o.nr+' festgeschrieben');
+   if(o.angebotId)anAngenommen(D.angebote.get(o.angebotId));
    fillEditor();pdfOut(o);toast('Rechnung '+o.nr+' festgeschrieben.')};
  ask('Rechnung festschreiben',`${o.art||'Rechnung'} über ${eur(c.brutto)} an ${kName(kunde(o))}. Sie erhält jetzt die nächste fortlaufende Nummer und ist danach nicht mehr änderbar. Korrekturen gehen nur per Storno.`
   ,alt?[['Abbrechen'],['Datum '+de(o.datum)+' lassen',fest(false)],['Mit Datum von heute',fest(true),1]]:[['Abbrechen'],['Festschreiben & PDF',fest(false),1]],
@@ -1752,19 +1807,19 @@ function finalizeRE(){const o=E,err=checkDoc(o);if(err)return toast(err);
 }
 function markPaid(o){const mk=mahnKosten(o);
  ask('Zahlungseingang',`Rechnung ${o.nr} über ${eur(calc(o).brutto)}`+(mk?` – angemahnte Mahnkosten ${eur(mk)}`:''),[['Abbrechen'],['Als bezahlt speichern',()=>{o.status='bezahlt';o.bezahltAm=$('#payDate').value||today();
-   const g=$('#payMahn')?r2(Math.max(0,numIn($('#payMahn').value||0))):0;if(g>0)o.mahnBez=g;else delete o.mahnBez;put('rechnungen',o,0);if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+(g?', mit '+eur(g)+' Mahnkosten':'')+'.')},1]],
+   const g=$('#payMahn')?r2(Math.max(0,numIn($('#payMahn').value||0))):0;if(g>0)o.mahnBez=g;else delete o.mahnBez;put('rechnungen',o,0);prot('d','Zahlung',o.nr+' als bezahlt eingetragen ('+de(o.bezahltAm)+')');if(E===o)renderEHead();refresh();toast('Bezahlt am '+de(o.bezahltAm)+(g?', mit '+eur(g)+' Mahnkosten':'')+'.')},1]],
   `<label for="payDate">Bezahlt am</label><input type="date" id="payDate" value="${today()}" style="margin-bottom:${mk?10:16}px">`+(mk?`<label for="payMahn">Davon Mahnkosten erhalten (€)</label><input id="payMahn" inputmode="decimal" class="num" value="${esc(dez(mk))}" style="margin-bottom:6px"><p class="note" style="margin:0 0 16px">0 eintragen, wenn der Kunde nur den Rechnungsbetrag überwiesen hat. Mahnkosten werden ohne Umsatzsteuer als sonstige Einnahme gebucht.</p>`:''));
 }
 function storno(o){
  ask('Rechnung stornieren',`Zu ${o.nr} wird eine Stornorechnung mit eigener Nummer und negativen Beträgen erstellt. ${o.nr} wird als storniert markiert. Danach kannst du bei Bedarf eine neue, korrigierte Rechnung schreiben.`,[['Abbrechen'],['Stornorechnung erstellen',async()=>{
-  const s={...clone(o),id:uid(),art:'Stornorechnung',datum:today(),status:'storno',stornoZu:o.nr,stornoZuDatum:o.datum,bezahltAm:'',ts:Date.now(),locked:Date.now(),
+  const s={...ohneVermerke(clone(o)),id:uid(),art:'Stornorechnung',datum:today(),status:'storno',stornoZu:o.nr,stornoZuDatum:o.datum,bezahltAm:'',ts:Date.now(),locked:Date.now(),
    betreff:'Storno zu Rechnung '+o.nr,intro:'hiermit stornieren wir unsere Rechnung '+o.nr+' vom '+de(o.datum)+' vollständig.',schluss:'',zahlung:'',
    pos:o.pos.map(p=>({...clone(p),id:uid(),ep:d2(-numIn(p.ep)),lo:p.lo?d2(-numIn(p.lo)):''}))};
   if(o.status==='storniert')return;let r;toast('Rechnungsnummer wird vergeben …');
   try{r=await takeNr('RE',s.datum)}catch(e){return nrFehler(e)}
   if(o.status==='storniert')return;
   s.nr=r.nr;s.sum=calc(s).brutto;o.status='storniert';o.stornoDurch=s.nr;
-  await put('rechnungen',o,0);await put('rechnungen',s,0);openDoc('rechnungen',s.id);pdfOut(s);toast('Stornorechnung '+s.nr+' erstellt.')},1]]);
+  await put('rechnungen',o,0);await put('rechnungen',s,0);prot('d','Rechnung',o.nr+' storniert mit Stornorechnung '+s.nr);openDoc('rechnungen',s.id);pdfOut(s);toast('Stornorechnung '+s.nr+' erstellt.')},1]]);
 }
 
 /* ================= PDF ================= */
@@ -1900,12 +1955,16 @@ async function connectHelper(){
  await loadHelper();renderSet();if(E)renderDock();
  toast(HX?'Verbunden mit dem Windows-Programm'+(HX.account?' ('+HX.account+')':'')+'.':'Windows-Programm nicht gefunden. Bitte die neue Siebenmorgen-Buero.exe einmal starten und dann erneut verbinden.')}
 function shareOk(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
-function logMail(o,mode,to,gesendet,wie,m){
+// mode: 'ZE' Mahnschreiben, 'NF' Nachfrage zum Angebot, sonst der Beleg selbst. mid: Kennung des Entwurfs in Outlook (mailPruef)
+function logMail(o,mode,to,gesendet,wie,m,mid){
  if(mode==='ZE'&&m)Object.assign(o,mahnMit(o,m));
- const ml=mode==='ZE'?m||mahnLetzte(o):null;
- o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art:mode==='ZE'?MST[ml?ml.st:1]:(o.kind==='AN'?'Angebot':'Rechnung'),gesendet:!!gesendet,...(wie?{wie}:{})}];
+ const ml=mode==='ZE'?m||mahnLetzte(o):null,art=mode==='ZE'?MST[ml?ml.st:1]:mode==='NF'?'Nachfrage':(o.kind==='AN'?'Angebot':'Rechnung');
+ o.mails=[...(o.mails||[]),{am:new Date().toISOString(),an:to||'',art,gesendet:!!gesendet,...(wie?{wie}:{}),...(!gesendet&&/^<[\w.~!*()@=+$\/-]{3,300}>$/.test(mid||'')?{mid}:{})}];
  if(mode==='ZE'&&!(o.mahn||[]).length)o.erinnert=today();
- put(o.kind==='AN'?'angebote':'rechnungen',o,0);if(E===o)renderEHead();if(mode==='ZE')refresh()}
+ if(mode==='NF')o.nach=[...(o.nach||[]),{d:today(),wie:'E-Mail'}];
+ put(o.kind==='AN'?'angebote':'rechnungen',o,0);
+ prot('d','E-Mail',(mode==='NF'?'Nachfrage zu Angebot '+fullNr(o):mode==='ZE'?art+' zu '+fullNr(o):(o.kind==='AN'?'Angebot':o.art||'Rechnung')+' '+fullNr(o))+(gesendet?' gesendet':wie==='geteilt'?' weitergegeben':wie==='Mailprogramm'?' an das Mailprogramm übergeben':' als Entwurf in Outlook gelegt'));
+ if(E===o)renderEHead();if(mode==='ZE'||view==='start')refresh()}
 function openMailto(to,cc,subject,body){const q=['subject='+encodeURIComponent(subject),'body='+encodeURIComponent(body.slice(0,1500))];if(cc)q.push('cc='+encodeURIComponent(cc));
  const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@')+'?'+q.join('&');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 async function helperMail(req){
@@ -1944,14 +2003,14 @@ $('#msLogin').onclick=async()=>{const r=await window.desktopStore.msLogin({clien
  clearInterval(msPoll);let n=0;msPoll=setInterval(async()=>{const st=await msUi();if((st&&st.connected)||++n>90){clearInterval(msPoll);if(st&&st.connected){toast('Verbunden mit '+st.account+'.');cloudInit().then(renderSync)}}},2000)};
 $('#msLogout').onclick=async()=>{await window.desktopStore.msLogout();msUi();toast('Abgemeldet.')};
 function anrede(k){const ln=(k.name||'').trim().split(/\s+/).pop();return k.anrede==='Frau'&&k.name?'Sehr geehrte Frau '+ln+',':k.anrede==='Herr'&&k.name?'Sehr geehrter Herr '+ln+',':'Sehr geehrte Damen und Herren,'}
-function mailFill(t,o,m){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{stufe\}/g,m?MST[m.st]:'Zahlungserinnerung').replace(/\{frist\}/g,m?de(m.frist):'').replace(/\{gesamt\}/g,eur(r2(c.brutto+(m?mahnKosten(o,m):0)))).replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
+function mailFill(t,o,m){const k=kunde(o),c=calc(o);return String(t||'').replace(/\{stufe\}/g,m?MST[m.st]:'Zahlungserinnerung').replace(/\{frist\}/g,m?de(m.frist):'').replace(/\{gesamt\}/g,eur(r2(c.brutto+(m?mahnKosten(o,m):0)))).replace(/\{anrede\}/g,anrede(k)).replace(/\{nr\}/g,fullNr(o)).replace(/\{datum\}/g,de(o.datum)).replace(/\{betreff\}/g,o.betreff||'').replace(/\{betrag\}/g,eur(c.brutto)).replace(/\{faellig\}/g,de(faellig(o))).replace(/\{gueltig\}/g,de(o.gueltig)).replace(/\{art\}/g,o.art||'Rechnung').replace(/\{firma\}/g,CFG.firma).replace(/\{inhaber\}/g,CFG.inhaber).replace(/ – $/,'')}
 const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
 function mailDialog(o,mode,m){if(mode==='ZE')m=m||mahnLetzte(o);else m=null;const oz=m?mahnMit(o,m):o;
  if(!window.jspdf)return toast('PDF-Baustein fehlt.');
  const ds=dsMail(),wb=!ds&&IS_WEB&&WEB.ready(),hx=!ds&&(!!HX||wb),sh=!ds&&!hx&&shareOk();
- const k=kunde(o),key=mode==='ZE'?(m&&m.st>1?'MA':'ZE'):o.kind==='AN'?'AN':'RE';
+ const k=kunde(o),key=mode==='ZE'?(m&&m.st>1?'MA':'ZE'):mode==='NF'?'NF':o.kind==='AN'?'AN':'RE';
  const sub=mailFill(CFG['mail'+key+'sub']||DEF['mail'+key+'sub'],oz,m),body=mailFill(CFG['mail'+key]||DEF['mail'+key],oz,m);
- const g=mailVia()==='graph',ttl=(mode==='ZE'?MST[m?m.st:1]+' zu':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
+ const g=mailVia()==='graph',ttl=(mode==='ZE'?MST[m?m.st:1]+' zu':mode==='NF'?'Nachfrage zu Angebot':o.kind==='AN'?'Angebot':(o.art||'Rechnung'))+' '+fullNr(o)+' per E-Mail';
  const form=`<label for="m_to">An</label><input id="m_to" type="email" value="${esc(k.email||'')}" style="margin-bottom:10px">
   <label for="m_cc">Kopie an (optional)</label><input id="m_cc" type="email" style="margin-bottom:10px">
   <label for="m_sub">Betreff</label><input id="m_sub" value="${esc(sub)}" style="margin-bottom:10px">
@@ -1975,10 +2034,10 @@ async function sendMail(o,mode,direct,m){
  const html=body.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
  toast(direct?'Outlook sendet die E-Mail …':'Outlook wird geöffnet …');
  const via=mailVia(),ds=dsMail();let r;try{const req={to,cc,subject,body,html,filename,pdf,send:direct,via};r=await(ds?window.desktopStore.mail(req):HX?helperMail(req):webMail(req))}catch(e){r={ok:false,error:e.message}}
- const fallback=()=>{if(m)logMail(o,mode,to,false,'Mailprogramm',m);   // Mahnung geht jetzt von Hand raus: Stufe merken
+ const fallback=()=>{logMail(o,mode,to,false,'Mailprogramm',m);   // geht jetzt von Hand raus: vermerken (bei Mahnungen mit Stufe)
   return ds?window.desktopStore.mailto({to,cc,subject,body,file:r&&r.file||''}):(openMailto(to,cc,subject,body),r&&r.file&&DK&&DK.shell&&DK.shell.showItemInFolder(r.file).catch(()=>{}))};
  if(r&&r.ok){
-  logMail(o,mode,to,direct,'',m);
+  logMail(o,mode,to,direct,'',m,r.mid);
   toast(direct?'E-Mail an '+to+' gesendet (liegt in „Gesendete Elemente“).':via==='graph'?'Entwurf liegt in Outlook unter „Entwürfe“ – dort prüfen und senden.':'E-Mail in Outlook geöffnet – bitte dort auf „Senden“ klicken.');
  }else if(via==='graph'){
   ask('E-Mail nicht gesendet',String(r&&r.error||'Unbekannter Fehler').slice(0,300)+' Die PDF liegt im Ordner „Belege“.',[['Schließen'],['Zu den Einstellungen',()=>go('einstellungen')],['E-Mail-Fenster öffnen und PDF zeigen',fallback,1]]);
@@ -2393,16 +2452,20 @@ function fSummen(){const sc=FSC,s=FE;if(!sc||!s)return;fWalk(sc,it=>{if(it.t!=='
  const sum=i=>r2((s.t[it.id]||[]).reduce((a,row)=>a+numIn(row[i]),0));
  for(const [l,i] of [['Summe Stunden',g],['Summe Fahrzeit',fz]]){const f=fByL(sc,l);if(!f||i<0)continue;const v=sum(i)?dez(sum(i)):'';s.v[f.id]=v;const el=$('#fv_'+f.id);if(el)el.value=v}})}
 $('#fmRe').onclick=()=>fZuRechnung();
-function fZuRechnung(){const f=FE,sc=FSC,it=fZeitTab(sc);if(!f||!it)return;flushAll();
- const ci=l=>it.cols.findIndex(c=>c.l===l),c={iD:ci('Datum'),iT:ci('Tätigkeit'),iG:ci('Std. gesamt'),iF:ci('Fahrzeit (Std.)'),iZ:ci('Zuschlag')};
- const rows=(f.t[it.id]||[]).map((r,i)=>({r,i})).filter(x=>numIn(x.r[c.iG])>0||(c.iF>=0&&numIn(x.r[c.iF])>0));
- if(!rows.length)return toast('Im Stundennachweis sind noch keine Stunden eingetragen.');
- const k=D.kunden.get(f.kundeId);if(!k)return toast('Zu diesem Formular gibt es keinen Kunden mehr.');
- const arts=[...D.artikel.values()].sort((a,b)=>String(a.nr||'').localeCompare(String(b.nr||'')));
- const aTxt=a=>(a.nr?a.nr+' – ':'')+String(a.text||'').split('\n')[0].slice(0,50)+' ('+(a.ep||'0')+' € / '+(a.einheit||'')+')';
+const fSpalten=it=>{const ci=l=>it.cols.findIndex(c=>c.l===l);return{iD:ci('Datum'),iT:ci('Tätigkeit'),iG:ci('Std. gesamt'),iF:ci('Fahrzeit (Std.)'),iZ:ci('Zuschlag')}};
+const fZeilen=(f,it,c)=>((f.t||{})[it.id]||[]).map((r,i)=>({r,i})).filter(x=>numIn(x.r[c.iG])>0||(c.iF>=0&&numIn(x.r[c.iF])>0));
+// Womit abrechnen? Zuletzt gewählte Artikel, sonst der erste passende aus der Artikelliste
+function zrVorgabe(){const arts=[...D.artikel.values()].sort((a,b)=>String(a.nr||'').localeCompare(String(b.nr||'')));
  const lohnA=arts.filter(a=>a.typ==='Lohn'&&fStd(a)),lohnL=lohnA.length?lohnA:arts.filter(a=>a.typ==='Lohn'),fahrtL=arts.filter(a=>a.typ==='Fahrt'||(a.typ==='Lohn'&&fStd(a)));
  const lohnV=CFG.zrLohn!=null&&(CFG.zrLohn===''||lohnL.some(a=>a.id===CFG.zrLohn))?CFG.zrLohn:((lohnL.find(fStd)||lohnL[0]||{}).id||'');
  const fahrtV=CFG.zrFahrt!=null&&(CFG.zrFahrt==='-'||CFG.zrFahrt===''||fahrtL.some(a=>a.id===CFG.zrFahrt))?CFG.zrFahrt:((fahrtL.find(a=>a.typ==='Fahrt'&&fStd(a))||{}).id||'-');
+ return{lohnL,fahrtL,lohnV,fahrtV}}
+function fZuRechnung(){const f=FE,sc=FSC,it=fZeitTab(sc);if(!f||!it)return;flushAll();
+ const c=fSpalten(it),rows=fZeilen(f,it,c);
+ if(!rows.length)return toast('Im Stundennachweis sind noch keine Stunden eingetragen.');
+ const k=D.kunden.get(f.kundeId);if(!k)return toast('Zu diesem Formular gibt es keinen Kunden mehr.');
+ const {lohnL,fahrtL,lohnV,fahrtV}=zrVorgabe();
+ const aTxt=a=>(a.nr?a.nr+' – ':'')+String(a.text||'').split('\n')[0].slice(0,50)+' ('+(a.ep||'0')+' € / '+(a.einheit||'')+')';
  const opts=(list,sel)=>list.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(aTxt(a))}</option>`).join('');
  const dr=[...D.rechnungen.values()].filter(r=>r.kundeId===k.id&&r.status==='entwurf').sort((a,b)=>(b.ts||0)-(a.ts||0));
  const extra=`<div class="zr"><table class="stack"><tbody>${rows.map(x=>`<tr><td><label class="chk"><input type="checkbox" data-zr="${x.i}" checked> ${esc(pDe(x.r[c.iD]||''))||'ohne Datum'}</label></td><td>${esc(x.r[c.iT]||'')}</td><td class="r">${esc(x.r[c.iG]||'0')} Std.${c.iF>=0&&numIn(x.r[c.iF])>0?' + '+esc(x.r[c.iF])+' Std. Fahrt':''}</td></tr>`).join('')}</tbody></table>
@@ -2412,18 +2475,21 @@ function fZuRechnung(){const f=FE,sc=FSC,it=fZeitTab(sc);if(!f||!it)return;flush
  ask('Zeiten in Rechnung übernehmen',(f.abger?'Achtung: Aus diesem Stundennachweis wurden am '+new Date(f.abger.zeit).toLocaleDateString('de-DE')+' schon Zeiten übernommen. ':'')
   +'Die ausgewählten Zeilen werden Positionen einer Rechnung für '+kName(k)+'. Die Rechnung bleibt ein Entwurf, bis du sie festschreibst.',
   [['Abbrechen'],['Übernehmen',()=>fZuRechnungJetzt(f,it,c),1]],extra)}
-function fZuRechnungJetzt(f,it,c){
- const sel=$$('#dlgX [data-zr]').filter(x=>x.checked).map(x=>+x.dataset.zr);if(!sel.length)return toast('Keine Zeile ausgewählt.');
- const lv=$('#zrLohn').value,fv=$('#zrFahrt')?$('#zrFahrt').value:'-',aL=D.artikel.get(lv)||null,aF=D.artikel.get(fv)||null;
- CFG.zrLohn=lv;CFG.zrFahrt=fv;saveCfg();
+function zeitPos(f,it,c,sel,lv,fv){const aL=D.artikel.get(lv)||null,aF=D.artikel.get(fv)||null;
  const P=(text,menge,a,typ)=>({id:uid(),text,menge:dez(r2(menge)),einheit:(a&&a.einheit)||'Std.',ep:(a&&a.ep)||'',typ:(a&&a.typ)||typ,lo:(a&&a.lo)||'',opt:false});
  const pos=[],dats=[];
  for(const i of sel){const r=(f.t[it.id]||[])[i];if(!r)continue;const d=r[c.iD]||'',t=String(r[c.iT]||'').trim(),z=c.iZ>=0?r[c.iZ]:'',h=numIn(r[c.iG]),fz=c.iF>=0?numIn(r[c.iF]):0;
   if(/^\d{4}-\d\d-\d\d$/.test(d))dats.push(d);
   if(h>0)pos.push(P('Arbeitszeit'+(d?' am '+pDe(d):'')+(t?': '+t:'')+(z&&z!=='keiner'?' ('+z+')':''),h,aL,'Lohn'));
   if(fz>0&&fv!=='-'){if(aF&&!fStd(aF))pos.push(P('Anfahrt'+(d?' am '+pDe(d):''),1,aF,'Fahrt'));else pos.push(P('Fahrzeit'+(d?' am '+pDe(d):''),fz,aF,'Fahrt'))}}
+ return{pos,dats:dats.sort()}}
+function fZuRechnungJetzt(f,it,c){
+ const sel=$$('#dlgX [data-zr]').filter(x=>x.checked).map(x=>+x.dataset.zr);if(!sel.length)return toast('Keine Zeile ausgewählt.');
+ const lv=$('#zrLohn').value,fv=$('#zrFahrt')?$('#zrFahrt').value:'-';
+ CFG.zrLohn=lv;CFG.zrFahrt=fv;saveCfg();
+ const {pos,dats}=zeitPos(f,it,c,sel,lv,fv);
  if(!pos.length)return toast('In den gewählten Zeilen stehen keine Stunden.');
- dats.sort();const ziel=$('#zrZiel').value;let o=ziel?D.rechnungen.get(ziel):null;
+ const ziel=$('#zrZiel').value;let o=ziel?D.rechnungen.get(ziel):null;
  if(o&&o.status==='entwurf'){o.pos=[...(o.pos||[]).filter(p=>String(p.text||'').trim()||numIn(p.ep)),...pos];o.ts=Date.now();put('rechnungen',o,0);openDoc('rechnungen',o.id)}
  else{newDoc('RE',f.kundeId);o=E;if(!o)return;o.pos=pos;o.betreff='Arbeiten laut Stundennachweis';o.lvon=dats[0]||f.datum;o.lbis=dats.length&&dats[dats.length-1]!==o.lvon?dats[dats.length-1]:'';
   const nr=fByL(fDef(f.code),'Projekt- / Auftragsnummer');if(nr&&f.v[nr.id])o.projekt=f.v[nr.id];o.ts=Date.now();put('rechnungen',o,0);fillEditor()}
@@ -2617,7 +2683,7 @@ async function datOrdner(f,k,foto){
  const kb=S.kb.id,re=new RegExp('^'+String(k.knr).toLowerCase().replace(/[^a-z0-9]/g,'')+'(?:[ _-]|$)','i');
  let kid=(S.ko||{})[k.knr];
  if(!kid){const hit=(await listChildren(kb)).find(x=>x.folder&&re.test(x.name||''));
-  kid=merk('ko',k.knr,hit?hit.id:(await folderAt('/me/drive/items/'+kb,kOrdner(k))).id)}
+  kid=merk('ko',k.knr,hit?hit.id:await kOrdnerNeu(k))}
  const vk=kid+'/'+vOrdner(f),vid=(S.vo||{})[vk]||merk('vo',vk,(await folderAt('/me/drive/items/'+kid,vOrdner(f))).id);
  if(!foto)return vid;
  return(S.vo||{})[vk+'/Fotos']||merk('vo',vk+'/Fotos',(await folderAt('/me/drive/items/'+vid,'Fotos')).id)}
@@ -2628,19 +2694,21 @@ async function kOrdnerId(k,liste){const base=String(CFG.kordner||DEF.kordner).tr
  let kid=(S.ko||{})[k.knr];if(kid)return kid;
  const re=new RegExp('^'+String(k.knr).toLowerCase().replace(/[^a-z0-9]/g,'')+'(?:[ _-]|$)','i');
  const l=liste?await liste():await listChildren(S.kb.id),hit=l.find(x=>x.folder&&re.test(x.name||''));
- return merk('ko',k.knr,hit?hit.id:(await folderAt('/me/drive/items/'+S.kb.id,kOrdner(k))).id)}
+ return merk('ko',k.knr,hit?hit.id:await kOrdnerNeu(k))}
+async function kOrdnerNeu(k){const x=await folderAt('/me/drive/items/'+S.kb.id,kOrdner(k));if(x.neu)prot('a','Ablage','Kundenordner für '+k.knr+' angelegt');return x.id}
 const docAblage=(col,o)=>!!(o&&o.nr&&!o.nrV&&o.status&&o.status!=='entwurf'&&!((S.abl||{})[col+'/'+o.id]&&(col!=='rechnungen'||(S.abl||{})['b:'+col+'/'+o.id])));
-async function kundenRun(){let ch=false,fehler='',l=null;const liste=async()=>l||(l=await listChildren(S.kb.id));
+async function kundenRun(){let ch=false,fehler='',l=null;if(fgSt('ablage')==='aus')return{ch,fehler};const liste=async()=>l||(l=await listChildren(S.kb.id));
  const sicher=async fn=>{try{return await fn()}catch(e){if(e&&e.again){S.kb=null;S.ko={};l=null;return await fn()}throw e}};
  for(const k of[...D.kunden.values()]){if(!k.knr||k.nrV||(S.ko||{})[k.knr])continue;
   try{await sicher(()=>kOrdnerId(k,liste))}catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Kundenordner',e)}}
  if(!window.jspdf)return{ch,fehler};
  // Ziele: Kundenordner (Angebote und Rechnungen) und <bordner>/<Jahr>/Ausgang (nur Rechnungen, nach Rechnungsdatum)
- const ablegen=async(key,o,name,ordner,mz)=>{if((S.abl||{})[key])return;
+ const ablegen=async(key,o,name,ordner,mz)=>{if((S.abl||{})[key])return;let neu=false;
   const r=await ordner(async dir=>{const g=await gr('GET','/me/drive/items/'+encodeURIComponent(dir)+':/'+encodeURIComponent(name));
    if(g.s===200)return g;if(g.s!==404)throw grErr(g);
-   const x=await putBin({dir},name,(mz?buildPdf(o,'ZE',false,mz):buildPdf(o,undefined,false)).output('blob'));if(x.s===404)throw{again:true,neu:1};if(x.s!==200&&x.s!==201)throw grErr(x);return x});
-  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};merk('abl',key,j.id)};
+   const x=await putBin({dir},name,(mz?buildPdf(o,'ZE',false,mz):buildPdf(o,undefined,false)).output('blob'));if(x.s===404)throw{again:true,neu:1};if(x.s!==200&&x.s!==201)throw grErr(x);neu=true;return x});
+  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};merk('abl',key,j.id);
+  if(neu)prot('a','Ablage',(mz?MST[mz.st]+' zu '+fullNr(o):(o.kind==='AN'?'Angebot':o.art||'Rechnung')+' '+fullNr(o))+' als PDF '+(key.startsWith('b:')?'in die Buchhaltung (Ausgang '+String(o.datum).slice(0,4)+')':'in den Kundenordner')+' gelegt')};
  for(const [col,kind] of[['angebote','AN'],['rechnungen','RE']])for(const o of[...D[col].values()]){if(!docAblage(col,o)||!o.datum)continue;
   const k=D.kunden.get(o.kundeId)||o.kunde||{},name=pdfName(o,undefined,false);
   if(k.knr&&!k.nrV)try{await ablegen(col+'/'+o.id,o,name,fn=>sicher(async()=>{try{return await fn(await kOrdnerId(k,liste))}catch(e){if(e&&e.neu)S.ko={};throw e}}))}
@@ -2668,13 +2736,14 @@ async function datHoch(f,k,j,blob){
   if(r.s===404&&i===0){S.kb=null;continue}   // Ordner verschoben oder gelöscht: Weg neu suchen
   throw grErr(r)}
  catch(e){if(e&&e.again&&i===0){S.kb=null;continue}throw e}}
-async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=false;if(!f)return false;
+async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=false,zahl=0;if(!f)return false;
  for(const od of[...(f.weg||[])]){const r=await gr('DELETE','/me/drive/items/'+encodeURIComponent(od));if(!(r.s===204||r.s===200||r.s===404))throw grErr(r);
   f=cur();if(!f)return ch;f.weg=(f.weg||[]).filter(x=>x!==od);if(!f.weg.length)delete f.weg;await put('formulare',f,0);ch=true}
  for(const j of datJobs(f,k)){let b=null;try{b=await FS.get(j.fid)}catch(e){}if(!b)continue;   // liegt auf einem anderen Gerät
   const r=await datHoch(f,k,j,b);f=cur();const e=f&&datEintrag(f,j.fid);
   if(!e){if(f&&r.neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(r.od)).catch(()=>{});if(!f)return ch;continue}   // inzwischen entfernt oder ersetzt
-  merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
+  merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true;zahl++}
+ if(zahl)prot('a','Ablage',zahl+(zahl>1?' Dateien':' Datei')+' vom Termin '+pDe(f.datum)+' ('+k.knr+', '+(f.anlass||'Termin')+') in den Kundenordner gelegt');
  return ch}
 async function dateienRun(){
  if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='',fehlerK='';
@@ -2686,6 +2755,7 @@ async function dateienRun(){
    try{if(await datForm(f0.id,k))ch=true}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
   if(ablageMoeglich()){const kz=await kundenRun();if(kz.ch)ch=true;if(kz.fehler)fehler=fehler||kz.fehler}
+  try{if(await mailPruef())ch=true}catch(e){if(e&&(e.net||e.status===401))throw e;console.warn('Outlook-Entwürfe prüfen',e)}
   try{if(await kontRun())ch=true}catch(e){if(e&&(e.net||e.status===401))throw e;fehlerK=String((e&&(e.error||e.message))||e);console.warn('Outlook-Kontakte',e)}
   const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler;
   const fz=await firmaRun();if(fz.ch)ch=true;datInfo.firma=fz.fehler;fehlerF=fz.fehler}
@@ -2900,16 +2970,16 @@ async function aHoch(id){const cur=()=>D.ausgaben.get(id);let a=cur(),ch=false;i
  catch(e){if(e&&e.again&&i===0){S.bb=null;continue}throw e}
  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
  a=cur();if(!a||!a.beleg||a.beleg.f!==b.f){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(j.id)).catch(()=>{});return ch}   // inzwischen ersetzt oder gelöscht
- merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a.beleg.od=j.id;a.beleg.on=j.name||'';a.beleg.up=b.f;await put('ausgaben',a,0);return true}
+ merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a.beleg.od=j.id;a.beleg.on=j.name||'';a.beleg.up=b.f;await put('ausgaben',a,0);prot('a','Ablage','Beleg „'+(j.name||a.belegnr||'Ausgabe')+'“ in die Buchhaltung gelegt');return true}
 // EG-Nummer holen; null, wenn gerade keine sichere Vergabe möglich ist (dann beim nächsten Abgleich)
 async function egVergeben(datum){try{return(await takeNr('EG',datum||today())).nr}catch(e){console.warn('EG-Nummer später',e);return null}}
 async function egNachholen(){let ch=false;
  for(const a0 of[...D.ausgaben.values()])if(a0.eigen&&!a0.eg&&a0.egWart&&!a0.exp){const z=await egVergeben(a0.datum);if(!z)break;
-  const a=D.ausgaben.get(a0.id);if(!a||a.eg)continue;a.eg=z;delete a.egWart;if(!a.belegnr)a.belegnr=z;
+  const a=D.ausgaben.get(a0.id);if(!a||a.eg)continue;a.eg=z;delete a.egWart;if(!a.belegnr)a.belegnr=z;prot('a','Nummer','Eigenbeleg-Nummer '+z+' nachträglich vergeben');
   if(a.beleg&&a.beleg.gen){const alt=a.beleg,id=uid()+'.pdf';await FS.put(id,eigenbelegPdf(a));if(alt.f)FS.del(alt.f).catch(()=>{});a.beleg={f:id,typ:'pdf',gen:true,od:alt.od||null}}
   a.ts=Date.now();await put('ausgaben',a,0);ch=true}
  for(const o0 of[...D.inventar.values()])if(o0.egWart&&!o0.belegnr){const z=await egVergeben(o0.zugang);if(!z)break;
-  const o=D.inventar.get(o0.id);if(!o||o.belegnr)continue;o.belegnr=z;delete o.egWart;o.ts=Date.now();await put('inventar',o,0);ch=true}
+  const o=D.inventar.get(o0.id);if(!o||o.belegnr)continue;o.belegnr=z;delete o.egWart;o.ts=Date.now();await put('inventar',o,0);prot('a','Nummer','Eigenbeleg-Nummer '+z+' für '+(o.nr||'ein Gerät')+' nachträglich vergeben');ch=true}
  for(const o0 of[...D.inventar.values()])if(o0.eb&&o0.eb.pdfWart&&o0.belegnr&&o0.nr&&!o0.nrV){
   const blob=await ebPdfBlob(o0);if(!blob)continue;const o=D.inventar.get(o0.id);if(!o||!o.eb||!o.eb.pdfWart)continue;
   const id=uid()+'.pdf';await FS.put(id,blob);o.eb.pdf={f:id,typ:'pdf'};delete o.eb.pdfWart;o.ts=Date.now();await put('inventar',o,0);ch=true}
@@ -3105,7 +3175,7 @@ async function anhDoc(col,id){const cur=()=>D[col].get(id);let o=cur(),ch=false;
   const k=r.j();if(!k.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
   o=cur();const e=o&&anhAlle(col,o).find(y=>y.x.f===fid);
   if(!e){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(k.id)).catch(()=>{});if(!o)return ch;continue}
-  merk('dat',fid,{od:k.id,on:k.name||'',t:Date.now()});e.x.od=k.id;e.x.on=k.name||'';e.x.up=fid;await put(col,o,0);ch=true}
+  merk('dat',fid,{od:k.id,on:k.name||'',t:Date.now()});e.x.od=k.id;e.x.on=k.name||'';e.x.up=fid;await put(col,o,0);prot('a','Ablage','„'+(k.name||'Datei')+'“ in die Firmenunterlagen gelegt');ch=true}
  return ch}
 async function firmaRun(){let ch=false,fehler='';
  for(const col of['inventar','fristen'])for(const o of[...D[col].values()]){if(!anhOffen(col,o))continue;
@@ -3380,7 +3450,7 @@ $('#v-fristen').addEventListener('click',e=>{const b=e.target.closest('[data-fra
 function frErledigt(id,cb){const o=D.fristen.get(id);if(!o)return;
  const w=+o.wdh,next=w?addMon(o.datum,w):'';
  ask('Erledigt',`„${o.titel}“ (fällig ${de(o.datum)}) als erledigt vermerken.`+(w?' Die nächste Frist wird auf den '+de(next)+' gesetzt.':''),[['Abbrechen'],['Erledigt',()=>{
-  const x=D.fristen.get(id);if(!x)return;x.erl=[...(x.erl||[]),{d:x.datum,am:$('#erlAm').value||today()}];if(w)x.datum=next;else x.erledigt=$('#erlAm').value||today();x.ts=Date.now();put('fristen',x,0);refresh();syncSoon(1500);cb&&cb()},1]],
+  const x=D.fristen.get(id);if(!x)return;x.erl=[...(x.erl||[]),{d:x.datum,am:$('#erlAm').value||today()}];if(w)x.datum=next;else x.erledigt=$('#erlAm').value||today();x.ts=Date.now();put('fristen',x,0);prot('d','Frist','„'+(x.titel||x.art||'Frist')+'“ erledigt');refresh();syncSoon(1500);cb&&cb()},1]],
   `<label for="erlAm">Erledigt am</label><input type="date" id="erlAm" value="${today()}" style="margin-bottom:16px">`)}
 let FR=null,frAlt=null,frNeu=false;
 function frDialog(id,vor){const o=id&&D.fristen.get(id);frNeu=!o;FR=o?clone(o):{id:uid(),titel:'',art:'Versicherung',datum:'',wdh:12,vorlauf:30,bezug:'',notiz:'',dok:[],ts:Date.now(),...(vor||{})};frAlt=o?clone(o):null;
@@ -3420,20 +3490,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-frneu]');i
 const kalOk=()=>!!(CFG.kal&&cloudTransport()&&(DS&&DS.drive?PCMS&&PCMS.calOk:IS_WEB&&/Calendars\.ReadWrite/i.test(WEB.cfg().sc||'')));
 const kalFrei=()=>DS&&DS.drive?!!(PCMS&&PCMS.calOk):IS_WEB&&/Calendars\.ReadWrite/i.test(WEB.cfg().sc||'');
 function kalEvent(x){const t=addDays(x.datum,1),v=Math.min(14,Math.max(1,x.vorlauf));
+ if(x.wv)return{subject:'Wiedervorlage: '+x.titel,body:{contentType:'text',content:x.info+' – in Siebenmorgen Büro auf der Startseite freigeben.'},   // Termin um 8 Uhr mit Erinnerung
+  start:{dateTime:x.datum+'T08:00:00',timeZone:'W. Europe Standard Time'},end:{dateTime:x.datum+'T08:15:00',timeZone:'W. Europe Standard Time'},isAllDay:false,showAs:'free',
+  isReminderOn:true,reminderMinutesBeforeStart:0,categories:['Siebenmorgen Büro']};
  return{subject:'Frist: '+x.titel,body:{contentType:'text',content:'Fällig am '+de(x.datum)+' ('+x.art+'). Eingetragen von Siebenmorgen Büro – erledigen und abhaken im Programm unter Firmenintern.'},
   start:{dateTime:x.datum+'T00:00:00',timeZone:'W. Europe Standard Time'},end:{dateTime:t+'T00:00:00',timeZone:'W. Europe Standard Time'},isAllDay:true,showAs:'free',
   isReminderOn:true,reminderMinutesBeforeStart:v*1440,categories:['Siebenmorgen Büro']}}
 async function kalRun(){if(!kalOk())return false;let ch=false;
  while((S.kw||[]).length){const id=S.kw[0];const r=await gr('DELETE','/me/events/'+encodeURIComponent(id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);S.kw=S.kw.slice(1);ch=true}
- const soll=new Map(fristenAlle().map(x=>[x.key,x]));
- for(const col of['inventar','fristen'])for(const o0 of[...D[col].values()]){const key=col+'/'+o0.id,x=soll.get(key),k=o0.kal;
+ const soll=new Map([...fristenAlle(),...fgWieder()].map(x=>[x.key,x]));
+ for(const col of['inventar','fristen','freigaben'])for(const o0 of[...D[col].values()]){const key=col+'/'+o0.id,x=soll.get(key),k=o0.kal;
   if(!x&&!(k&&k.id))continue;
-  if(!x){const r=await gr('DELETE','/me/events/'+encodeURIComponent(k.id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);const o=D[col].get(o0.id);if(o){delete o.kal;await put(col,o,0);ch=true}continue}
+  if(!x){const r=await gr('DELETE','/me/events/'+encodeURIComponent(k.id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);const o=D[col].get(o0.id);if(o){delete o.kal;await put(col,o,0);prot('a','Kalender','Termin am '+de(k.d)+' entfernt: '+k.t);ch=true}continue}
   if(k&&k.id&&k.d===x.datum&&k.t===x.titel&&k.v===x.vorlauf)continue;
-  let r=null,ev=kalEvent(x);
+  let r=null,neu=false,ev=kalEvent(x);
   if(k&&k.id){r=await gr('PATCH','/me/events/'+encodeURIComponent(k.id),ev);if(r.s===404)r=null;else if(r.s!==200)throw grErr(r)}
-  if(!r){r=await gr('POST','/me/events',{...ev,transactionId:('smb-'+key+'-'+x.datum).replace(/[^A-Za-z0-9-]/g,'-').slice(0,100)});if(r.s!==201&&r.s!==200)throw grErr(r)}
-  const j=r.j(),o=D[col].get(o0.id);if(!o)continue;o.kal={id:j.id||(k&&k.id),d:x.datum,t:x.titel,v:x.vorlauf};await put(col,o,0);ch=true}
+  if(!r){neu=true;r=await gr('POST','/me/events',{...ev,transactionId:('smb-'+key+'-'+x.datum).replace(/[^A-Za-z0-9-]/g,'-').slice(0,100)});if(r.s!==201&&r.s!==200)throw grErr(r)}
+  const j=r.j(),o=D[col].get(o0.id);if(!o)continue;o.kal={id:j.id||(k&&k.id),d:x.datum,t:x.titel,v:x.vorlauf};await put(col,o,0);prot('a','Kalender','Termin am '+de(x.datum)+(neu?' eingetragen: ':' geändert: ')+x.titel);ch=true}
  return ch}
 function kalZeigen(){const el=$('#kalSt');if(!el)return;const frei=kalFrei();
  el.innerHTML=!ablageMoeglich()?'In dieser Ansicht nicht verfügbar.':!cloudTransport()?'Erst mit Microsoft 365 anmelden (Einstellungen).'
@@ -3441,13 +3514,13 @@ function kalZeigen(){const el=$('#kalSt');if(!el)return;const frei=kalFrei();
   :CFG.kal?'Eingeschaltet, aber Microsoft 365 hat den Kalender noch nicht freigegeben. Bitte einmal neu anmelden und die Kalender-Freigabe bestätigen.'
   :'Aus. Wenn du es einschaltest, fragt Microsoft einmal nach der Freigabe für deinen Kalender.';
  $('#kalAn').hidden=!cloudTransport()||(CFG.kal&&frei);$('#kalAn').textContent=CFG.kal&&!frei?'Kalender freigeben':'Outlook-Kalender einschalten';$('#kalAus').hidden=!CFG.kal}
-$('#kalAn').onclick=async()=>{CFG.kal=true;saveCfg(0);await flushAll().catch(()=>{});
+$('#kalAn').onclick=async()=>{CFG.kal=true;saveCfg(0);refresh();await flushAll().catch(()=>{});
  if(kalFrei()){kalZeigen();toast('Kalender eingeschaltet – die Termine werden beim nächsten Abgleich eingetragen.');syncSoon(500);return}
  if(IS_WEB){WEB.save({...WEB.cfg(),cal:true});webLogin(false);return}
  if(DS&&DS.msLogin){const st=await DS.msStatus().catch(()=>({}));const r=await DS.msLogin({clientId:st.clientId,tenantId:st.tenantId,cal:true});
   if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung – bitte die Kalender-Freigabe bestätigen.');
   let n=0;const t=setInterval(async()=>{const s=await DS.msStatus().catch(()=>null);if((s&&s.calOk)||++n>90){clearInterval(t);if(s&&s.calOk){PCMS=s;kalZeigen();toast('Kalender freigegeben.');syncSoon(500)}}},2000)}};
-$('#kalAus').onclick=()=>ask('Outlook-Kalender ausschalten','Das Programm trägt keine neuen Termine mehr ein. Bereits eingetragene Termine bleiben in deinem Kalender.',[['Abbrechen'],['Ausschalten',()=>{CFG.kal=false;saveCfg(0);kalZeigen()},1]]);
+$('#kalAus').onclick=()=>ask('Outlook-Kalender ausschalten','Das Programm trägt keine neuen Termine mehr ein. Bereits eingetragene Termine bleiben in deinem Kalender.',[['Abbrechen'],['Ausschalten',()=>{CFG.kal=false;saveCfg(0);kalZeigen();refresh()},1]]);
 
 /* ---- Kunden als Outlook-Kontakte (nur auf Wunsch: Freigabe „Kontakte“) ----
    Jeder Kunde mit endgültiger Nummer wird ein Kontakt; Kennung in k.kt {id,h}. Der Kontakt trägt die Kunden-Kennung als
@@ -3476,12 +3549,12 @@ async function kontSuchen(k){
  if(r.s!==200)throw grErr(r);v=(r.j().value||[])[0];return v?v.id:null}
 async function kontRun(){if(!kontOk())return false;let ch=false;
  for(const k0 of[...D.kunden.values()]){if(!k0.knr||k0.nrV)continue;const c=kontDaten(k0),h=kontHash(c);if(k0.kt&&k0.kt.id&&k0.kt.h===h)continue;
-  const ep={singleValueExtendedProperties:[{id:KT_EP,value:k0.id}]};let id=k0.kt&&k0.kt.id,r=null;
+  const ep={singleValueExtendedProperties:[{id:KT_EP,value:k0.id}]};let id=k0.kt&&k0.kt.id,r=null,was='aktualisiert';
   if(id){r=await gr('PATCH','/me/contacts/'+encodeURIComponent(id),{...c,...ep});if(r.s===404){r=null;id=null}else if(r.s!==200)throw grErr(r)}
   if(!r){id=await kontSuchen(k0);
-   if(id){r=await gr('PATCH','/me/contacts/'+encodeURIComponent(id),{...c,...ep});if(r.s!==200)throw grErr(r)}
-   else{r=await gr('POST','/me/contacts',{...c,...ep,categories:['Kunde'],personalNotes:'Kunde '+k0.knr+' – angelegt von Siebenmorgen Büro'});if(r.s!==201&&r.s!==200)throw grErr(r);id=r.j().id}}
-  const k=D.kunden.get(k0.id);if(!k||!id)continue;k.kt={id,h};await put('kunden',k,0);ch=true}
+   if(id){was='mit dem vorhandenen Kontakt verknüpft';r=await gr('PATCH','/me/contacts/'+encodeURIComponent(id),{...c,...ep});if(r.s!==200)throw grErr(r)}
+   else{was='angelegt';r=await gr('POST','/me/contacts',{...c,...ep,categories:['Kunde'],personalNotes:'Kunde '+k0.knr+' – angelegt von Siebenmorgen Büro'});if(r.s!==201&&r.s!==200)throw grErr(r);id=r.j().id}}
+  const k=D.kunden.get(k0.id);if(!k||!id)continue;k.kt={id,h};await put('kunden',k,0);prot('a','Kontakt','Outlook-Kontakt für '+k.knr+' '+was);ch=true}
  return ch}
 function kontZeigen(){const el=$('#kontSt');if(!el)return;const frei=kontFrei(),n=[...D.kunden.values()].filter(k=>k.kt&&k.kt.id).length;
  el.innerHTML=!cloudTransport()?'Erst mit Microsoft 365 anmelden (Einstellungen).'
@@ -3489,13 +3562,13 @@ function kontZeigen(){const el=$('#kontSt');if(!el)return;const frei=kontFrei(),
   :CFG.kont?'Eingeschaltet, aber Microsoft 365 hat die Kontakte noch nicht freigegeben. Bitte einmal neu anmelden und die Freigabe bestätigen.'
   :'Aus. Wenn du es einschaltest, fragt Microsoft einmal nach der Freigabe für deine Kontakte. Danach legt das Programm jeden Kunden als Kontakt an – auch die bisherigen. Gibt es schon einen Kontakt mit derselben E-Mail-Adresse, wird dieser übernommen statt doppelt angelegt.';
  $('#kontAn').hidden=!cloudTransport()||(CFG.kont&&frei);$('#kontAn').textContent=CFG.kont&&!frei?'Kontakte freigeben':'Outlook-Kontakte einschalten';$('#kontAus').hidden=!CFG.kont;$('#kontHandy').hidden=!(CFG.kont&&frei)}
-$('#kontAn').onclick=async()=>{CFG.kont=true;saveCfg(0);await flushAll().catch(()=>{});
+$('#kontAn').onclick=async()=>{CFG.kont=true;saveCfg(0);refresh();await flushAll().catch(()=>{});
  if(kontFrei()){kontZeigen();toast('Kontakte eingeschaltet – die Kunden werden beim nächsten Abgleich eingetragen.');syncSoon(500);return}
  if(IS_WEB){WEB.save({...WEB.cfg(),kont:true});webLogin(false);return}
  if(DS&&DS.msLogin){const st=await DS.msStatus().catch(()=>({}));const r=await DS.msLogin({clientId:st.clientId,tenantId:st.tenantId,kont:true});
   if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung – bitte die Freigabe für die Kontakte bestätigen.');
   let n=0;const t=setInterval(async()=>{const s=await DS.msStatus().catch(()=>null);if((s&&s.kontOk)||++n>90){clearInterval(t);if(s&&s.kontOk){PCMS=s;kontZeigen();toast('Kontakte freigegeben.');syncSoon(500)}}},2000)}};
-$('#kontAus').onclick=()=>ask('Outlook-Kontakte ausschalten','Das Programm legt keine neuen Kontakte mehr an und ändert keine. Die vorhandenen Kontakte bleiben in deinem Outlook.',[['Abbrechen'],['Ausschalten',()=>{CFG.kont=false;saveCfg(0);kontZeigen()},1]]);
+$('#kontAus').onclick=()=>ask('Outlook-Kontakte ausschalten','Das Programm legt keine neuen Kontakte mehr an und ändert keine. Die vorhandenen Kontakte bleiben in deinem Outlook.',[['Abbrechen'],['Ausschalten',()=>{CFG.kont=false;saveCfg(0);kontZeigen();refresh()},1]]);
 
 /* ================= Fahrtenbuch ================= */
 const FT_ART={b:'betrieblich',p:'privat',w:'Wohnung – Betrieb'};
@@ -3736,6 +3809,203 @@ function lgStart(){if(D.lager.size||!booted||(cloudTransport()&&syncInfo.state!=
  return true}
 $('#lgCsv').onclick=()=>{const orte=lgOrte(1);csvOut('Lagerbestand_'+today()+'.csv',[['Material','Einheit',...orte.map(o=>o.n),'Gesamt','Mindestbestand','Lieferant','Bestell-Nr.','Notiz']]
  .concat(lgAktiv().map(m=>[m.text,m.einheit||'',...orte.map(o=>dez(lgBestand(m.id,o.id))),dez(lgBestand(m.id)),lgNum(m.min)?dez(lgNum(m.min)):'',m.lieferant||'',m.bestellnr||'',m.notiz||''])))};
+
+/* ================= Freigabe-Liste, Automatik und Protokoll =================
+   Das Programm bereitet die nächsten Schritte vor und zeigt sie auf der Startseite („Zum Freigeben“). fgAlle wertet nur die
+   vorhandenen Daten aus und speichert nichts. Nach draußen (E-Mail, Festschreiben, Bestellen, Zahlung) geht nur etwas auf Tippen.
+   Entscheidungen: Sammlung freigaben/<Schlüssel> {t,bis,nie,kw,kal,auto} – „Später“ (bis), „Nie“, Termin in Outlook (kw/kal),
+   auto = die Automatik hat den Entwurf schon einmal angelegt (kommt nach dem Löschen nicht wieder).
+   Schalter: CFG.auto={art:'aus'|'vor'|'auto'}, gespeichert nur beim Umschalten (nie im Hintergrund).
+   Protokoll: protokoll/<Monat>-<Gerät>-<Teil> {g,m,e:[[Zeit,'a'|'d',Bereich,Text],…]}; a = von allein, d = du. Je Gerät eigene
+   Einträge, darum kein Überschreiben. Nur Nummern statt Namen hineinschreiben; aufbewahrt werden 12 Monate. */
+const FG_ST={aus:'Aus',vor:'Vorschlagen',auto:'Automatisch'};
+const fgT=()=>Math.max(1,parseInt(CFG.nachT??DEF.nachT,10)||7);
+const FG={
+ send:{g:1,l:'Angebote und Rechnungen verschicken',h:()=>'Was fertig, aber noch nicht beim Kunden ist – auch E-Mails, die nur als Entwurf in Outlook liegen.',st:['aus','vor']},
+ nach:{g:1,l:'Angebote nachfassen',h:()=>'Ohne Antwort nach '+fgT()+' Tagen (änderbar in den Einstellungen) oder kurz vor Ablauf. Die Nachfrage ist fertig geschrieben, du prüfst und sendest sie.',st:['aus','vor']},
+ ablauf:{g:1,l:'Abgelaufene Angebote',h:()=>'Neu anbieten oder die Antwort des Kunden eintragen.',st:['aus','vor']},
+ mahn:{g:1,l:'Zahlungserinnerung und Mahnung',h:()=>'Nach den Fristen in den Einstellungen. Das Schreiben ist vorbereitet, du gibst es frei.',st:['aus','vor']},
+ rech:{g:2,l:'Rechnung zum angenommenen Angebot',h:()=>'Automatisch: Der Entwurf entsteht von allein. Eine Nummer bekommt er erst, wenn du ihn festschreibst.',st:['aus','vor','auto'],
+  frage:()=>{const n=[...D.angebote.values()].filter(a=>a.status==='angenommen'&&!reZuAn(a).length&&!fgFertig('rech-'+a.id)).length;return'Ab jetzt legt das Programm zu jedem angenommenen Angebot von allein einen Rechnungsentwurf an. Er hat keine Nummer und bleibt im Programm, bis du ihn prüfst und festschreibst.'+(n?' Für '+n+(n>1?' angenommene Angebote':' angenommenes Angebot')+' ohne Rechnung passiert das gleich.':'')}},
+ zeit:{g:2,l:'Stunden aus dem Stundennachweis abrechnen',h:()=>'Automatisch: Sobald das PDF des Nachweises erstellt ist, entsteht ein Rechnungsentwurf – nur wenn es für den Kunden keinen anderen Entwurf und kein offenes angenommenes Angebot gibt.',st:['aus','vor','auto'],
+  frage:()=>'Ab jetzt macht das Programm aus jedem fertigen Stundennachweis (PDF erstellt) von allein einen Rechnungsentwurf, mit den zuletzt gewählten Preisen für Arbeit und Fahrt. Er hat keine Nummer und bleibt im Programm, bis du ihn prüfst und festschreibst.'},
+ entw:{g:2,l:'Liegengebliebene Entwürfe',h:()=>'Angebote und Rechnungen, an denen du seit 2 Tagen nichts geändert hast.',st:['aus','vor']},
+ frist:{g:2,l:'Fristen und Prüfungen',h:()=>'Versicherungen, TÜV, Kalibrierung und alles andere aus „Dokumente und Fristen“.',st:['aus','vor']},
+ lager:{g:2,l:'Material nachbestellen',h:()=>'Sobald etwas unter dem Mindestbestand liegt. Bestellt wird nur, wenn du die Bestellliste sendest.',st:['aus','vor']},
+ beleg:{g:2,l:'Ausgaben ohne Beleg',h:()=>'Ausgaben, zu denen noch kein Foto oder PDF da ist.',st:['aus','vor']},
+ ablage:{g:3,l:'PDFs ablegen',h:()=>'Angebote, Rechnungen und Mahnungen kommen als PDF in den Kundenordner, Rechnungen auch in die Buchhaltung.',st:['aus','auto']},
+ pruef:{g:3,l:'Outlook-Entwürfe prüfen',h:()=>'Das Programm sieht nach, ob ein Entwurf, den es in Outlook angelegt hat, inzwischen verschickt ist, und trägt das ein. Andere E-Mails liest es nicht.',st:['aus','auto']},
+ kont:{g:3,l:'Kunden als Outlook-Kontakte',h:()=>CFG.kont&&!kontFrei()?'Eingeschaltet, aber Microsoft 365 hat die Freigabe noch nicht erteilt (Buchhaltung → Kunden).':'Jeder Kunde wird ein Kontakt in Outlook und auf dem Handy.',st:['aus','auto'],set:v=>$(v==='auto'?'#kontAn':'#kontAus').click()},
+ kal:{g:3,l:'Fristen im Outlook-Kalender',h:()=>CFG.kal&&!kalFrei()?'Eingeschaltet, aber Microsoft 365 hat die Freigabe noch nicht erteilt (Firmenintern → Dokumente und Fristen).':'Fristen und zurückgestellte Vorschläge stehen mit Erinnerung in deinem Kalender.',st:['aus','auto'],set:v=>$(v==='auto'?'#kalAn':'#kalAus').click()}};
+const fgSt=k=>{const a=FG[k];if(!a)return'aus';if(a.set)return CFG[k]?'auto':'aus';const v=(CFG.auto||{})[k];return a.st.includes(v)?v:a.g===3?'auto':'vor'};
+
+/* ---- Protokoll ---- */
+function geraetId(){if(!S.gid){let g='';try{g=localStorage.getItem('smb-geraet')||''}catch(e){}
+  if(!/^[a-z0-9]{4,12}$/.test(g)){g=uid().slice(-6);try{localStorage.setItem('smb-geraet',g)}catch(e){}}S.gid=g;if(mode==='lokal')saveNow(true)}return S.gid}
+const geraetName=()=>{const u=navigator.userAgent||'';return DS?'Windows-PC':/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android-Handy':'Android-Tablet'):'Browser'};
+function prot(wer,bereich,text){if(!booted)return;const m=today().slice(0,7),g=geraetId();let n=1,id,r;
+ for(;;n++){id=m+'-'+g+'-'+n;r=D.protokoll.get(id);if(!r||(r.e||[]).length<200)break}   // höchstens 200 Einträge je Datei
+ r=r||{id,g:geraetName(),m,e:[]};r.e=[...(r.e||[]),[Date.now(),wer,bereich,String(text).slice(0,240)]];put('protokoll',r,0);   // sofort, sonst verschiebt der Eintrag den Abgleich der eigentlichen Änderung
+ if(r.e.length===1){const alt=addMon(today(),-12).slice(0,7);for(const x of[...D.protokoll.values()].filter(x=>x.m&&x.m<alt).slice(0,10))remove('protokoll',x.id)}}
+function protListe(){const a=[];for(const r of D.protokoll.values())for(const e of r.e||[])a.push({z:e[0],w:e[1],b:e[2],t:e[3],g:r.g||''});return a.sort((x,y)=>y.z-x.z)}
+const protHeute=()=>{const h=today();return protListe().filter(x=>x.w==='a'&&isoTag(x.z)===h).length};
+
+/* ---- Versandstand eines Belegs (o.mails: gesendet, weitergegeben oder nur als Entwurf in Outlook) ---- */
+const isoTag=z=>{const d=new Date(z);return isNaN(d)?'':d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)};
+const vsEntw=o=>{const l=(o.mails||[])[(o.mails||[]).length-1];return l&&!l.gesendet&&!l.wie?l:null};
+// beim Kunden seit; ohne Versandvermerk zählt auch: schon gemahnt oder eine Antwort eingetragen
+const vsAm=o=>{const l=(o.mails||[]).filter(m=>m.gesendet||m.wie);return l.length?isoTag(l[l.length-1].am):((mahnLetzte(o)||(o.nach||[]).slice(-1)[0]||{}).d||'')};
+const vsWas=(o,e)=>(e&&(e.art==='Nachfrage'||MST.indexOf(e.art)>0)?e.art+' zu ':(o.kind==='AN'?'Angebot':o.art||'Rechnung')+' ')+fullNr(o);
+const belegCol=o=>o.kind==='AN'?'angebote':'rechnungen';
+function vsRaus(o,wer,am){const l=vsEntw(o);if(!l)return;l.gesendet=true;l.wie='aus Outlook gesendet';delete l.weg;if(am&&!isNaN(new Date(am)))l.am=am;
+ put(belegCol(o),o,0);prot(wer,'E-Mail',vsWas(o,l)+(wer==='a'?' wurde in Outlook verschickt – eingetragen':' als verschickt eingetragen'));if(E===o)renderEHead();refresh()}
+// Entwürfe, die das Programm in Outlook angelegt hat: inzwischen verschickt? Gefragt wird nur nach genau dieser Kennung (mid).
+const mpZeit=new Map();
+async function mailPruef(){if(fgSt('pruef')==='aus')return false;let ch=false;
+ for(const col of['angebote','rechnungen'])for(const o0 of[...D[col].values()]){const e0=vsEntw(o0);if(!e0||!e0.mid)continue;
+  const h=(Date.now()-new Date(e0.am))/36e5,min=h>720?720:e0.weg||h>24?30:h>2?5:.8;if(Date.now()-(mpZeit.get(e0.mid)||0)<min*60000)continue;   // frische Entwürfe jede Minute, alte seltener
+  mpZeit.set(e0.mid,Date.now());
+  const r=await gr('GET','/me/messages?$select=isDraft,sentDateTime&$top=5&$filter=internetMessageId%20eq%20'+odq(e0.mid));if(r.s!==200)throw grErr(r);
+  const v=r.j().value||[],raus=v.find(x=>x.isDraft===false),o=D[col].get(o0.id),e=o&&vsEntw(o);if(!e||e.mid!==e0.mid)continue;
+  if(raus){vsRaus(o,'a',raus.sentDateTime);ch=true}
+  else if(!v.length!==!!e.weg){if(v.length)delete e.weg;else{e.weg=1;prot('a','E-Mail','Der Entwurf zu '+vsWas(o,e)+' liegt nicht mehr in Outlook')}
+   await put(col,o,0);refresh();ch=true}}
+ return ch}
+
+/* ---- Vorschläge: art, key, rang (1 = zuerst), d (Datum zum Sortieren), t Titel, s Begründung, ok/alt [Beschriftung,Aktion], open, tage (Vorgabe „Später“) ---- */
+const fgVor=iso=>{const n=-(tageBis(iso)||0);return n<=0?'heute':n===1?'gestern':'vor '+n+' Tagen'};
+const fgZu=x=>{const d=D.freigaben.get(x.key);return!!d&&!!(d.nie||(d.bis&&d.bis>today()))};
+const fgFertig=k=>{const d=D.freigaben.get(k);return!!d&&!!(d.auto||d.nie||(d.bis&&d.bis>today()))};
+const fgRoll=id=>setTimeout(()=>{const e=document.getElementById(id);if(e&&!e.hidden)e.scrollIntoView({block:'start'})},150);
+function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);return!!(d&&d.nie)},geld=o=>kName(kunde(o))+' · '+eur(calc(o).brutto);
+ const add=(art,id,rang,d,t,s,ok,x)=>{if(fgSt(art)!=='aus')out.push({art,key:art+'-'+id,rang,d:d||'',t,s,ok,tage:7,...(x||{})})};
+ const je=(l,fn)=>{for(const o of l)try{fn(o)}catch(e){console.warn('Vorschlag',o&&o.id,e)}};   // ein unvollständiger Datensatz darf die Liste nicht verhindern
+ const neu=new Set([...D.angebote.values()].filter(a=>a.status==='entwurf'&&a.vorgaenger).map(a=>a.vorgaenger));   // davon gibt es schon eine neue Fassung in Arbeit
+ const beleg=isAN=>o=>{const open=()=>openDoc(belegCol(o),o.id),was=vsWas(o);
+  if(o.status==='entwurf'){const k=kunde(o);if(!(k.name||k.firma||(o.pos||[]).some(p=>String(p.text||'').trim()))||!(o.auto||Date.now()-(o.ts||0)>2*864e5))return;   // leere Entwürfe nicht vorschlagen
+   add('entw',o.id,o.auto?3:5,isoTag(o.auto||o.ts||0),(isAN?(o.nr?was:'Angebotsentwurf'):o.art&&o.art!=='Rechnung'?o.art:'Rechnungsentwurf')+(o.auto?' prüfen':' fertigstellen'),
+    (k.name||k.firma?kName(k):'noch kein Kunde')+' · '+eur(calc(o).brutto)+' · '+(o.auto?'vom Programm vorbereitet'+(o.angebotNr?' aus Angebot '+o.angebotNr:' aus dem Stundennachweis'):'zuletzt geändert '+fgVor(isoTag(o.ts||0))),['Öffnen',open],{tage:3});return}
+  if(o.status!=='offen'||!o.nr||o.nrV||o.art==='Stornorechnung'||neu.has(o.id))return;
+  const en=vsEntw(o),v=vsAm(o),g=isAN?o.gueltig||'':'',ue=!isAN&&faellig(o)<H,sk=o.id+(en?'-'+o.mails.length:'');
+  if(g&&g<H){add('ablauf',o.id,3,g,was+' ist abgelaufen',geld(o)+' · galt bis '+de(g)+(v?'':', kein Versand vermerkt'),['Neu anbieten',()=>newVersion(o)],{alt:['Antwort eintragen',()=>fgAntwort(o,1)],open});return}
+  if((en||!v)&&fgSt('send')!=='aus'&&!nie('send-'+sk)){   // erst klären, ob der Beleg beim Kunden ist – Nachfassen und Mahnen kommen danach
+   if(en){const zu=en.art==='Nachfrage'?'NF':MST.indexOf(en.art)>0?'ZE':undefined,seit=de(isoTag(en.am));
+    add('send',sk,ue?1:2,isoTag(en.am),vsWas(o,en)+(en.weg?': schon verschickt?':' liegt als Entwurf in Outlook'),geld(o)+(en.weg?' · Der Entwurf vom '+seit+' liegt nicht mehr in Outlook':' · seit '+seit)+(ue?' · Rechnung überfällig':''),
+     ['Ist verschickt',()=>{vsRaus(o,'d');toast('Als verschickt eingetragen.')}],{alt:['Jetzt senden',()=>{mailDialog(o,zu);if(!en.weg)toast('Der alte Entwurf in Outlook bleibt liegen – bitte dort löschen.')}],open,tage:1})}
+   else add('send',sk,ue?1:2,o.datum,was+' verschicken',geld(o)+' · fertig seit '+de(o.datum)+', kein Versand vermerkt',['E-Mail vorbereiten',()=>mailDialog(o)],{alt:['Schon übergeben',()=>fgUebergeben(o)],open,tage:1});
+   return}
+  if(isAN){const l=o.nach||[],ref=[v||o.datum,...l.map(x=>x.d)].filter(Boolean).sort().pop(),seit=-(tageBis(ref)||0),rest=g?tageBis(g):99;
+   if(l.filter(x=>x.wie==='E-Mail').length<2&&(seit>=fgT()||(rest<=3&&seit>=2)))
+    add('nach',o.id+'-'+(l.length+1),rest<=3?2:3,ref,was+' nachfassen',geld(o)+' · '+(l.length?'letzter Kontakt ':v?'verschickt ':'erstellt ')+fgVor(ref)+(g?', gültig bis '+de(g):''),['Nachfrage vorbereiten',()=>mailDialog(o,'NF')],{alt:['Antwort eintragen',()=>fgAntwort(o)],open});
+   return}
+  if(mahnFaellig(o)){const nx=mahnNext(o),l=mahnLetzte(o);
+   add('mahn',o.id+'-'+nx.st,1,nx.am,MST[nx.st]+' zu '+o.nr,geld(o)+' · fällig seit '+de(faellig(o))+(l?' · '+MST[l.st]+' am '+de(l.d):''),[nx.st>1?'Mahnung vorbereiten':'Erinnerung vorbereiten',()=>mahnDialog(o)],{alt:['Ist bezahlt',()=>markPaid(o)],open,tage:3})}};
+ je(D.angebote.values(),beleg(true));je(D.rechnungen.values(),beleg(false));
+ je(D.angebote.values(),an=>{if(an.status!=='angenommen')return;const re=reZuAn(an),ab=!!re.length&&re.every(r=>r.art==='Abschlagsrechnung'&&r.status!=='entwurf');if(re.length&&!ab)return;
+  add('rech',an.id+(ab?'-s':''),3,an.stAm||'',(ab?'Schlussrechnung':'Rechnung')+' zu '+fullNr(an)+' schreiben',geld(an)+' · angenommen'+(an.stAm?' am '+de(an.stAm):'')+(ab?', Abschlag ist berechnet':', noch keine Rechnung'),['Rechnung vorbereiten',()=>anToRe(an)],{open:()=>openDoc('angebote',an.id)})});
+ je(D.formulare.values(),f=>{const it=fZeitTab(fDef(f.code)),k=D.kunden.get(f.kundeId);if(!it||f.abger||!k||!((f.pdf&&f.pdf.f)||String(f.datum||'')<H))return;
+  const c=fSpalten(it),z=fZeilen(f,it,c);if(!z.length)return;
+  add('zeit',f.id,3,f.datum,'Stunden vom '+pDe(f.datum)+' abrechnen',kName(k)+' · '+dez(r2(z.reduce((s,x)=>s+numIn(x.r[c.iG]),0)))+' Std. laut Stundennachweis',['In Rechnung übernehmen',()=>{fOpen(f.id);fZuRechnung()}],{open:()=>fOpen(f.id),tage:3})});
+ je(fristenAlle(),x=>{const s=frStand(x);if(s==='ok')return;const inv=x.col==='inventar',id=x.o.id;
+  add('frist',x.key.replace('/','-')+'-'+x.datum.replace(/-/g,''),s==='ueber'?1:4,x.datum,x.titel,x.art+' · '+(s==='ueber'?'überfällig seit '+de(x.datum):'fällig am '+de(x.datum)),['Erledigt …',()=>{if(inv){invDialog(id);$('#ivPrAdd').click()}else frErledigt(id)}],{open:()=>{go(inv?'inventar':'fristen');if(inv)invDialog(id);else frDialog(id)}})});
+ je([lgNach()],nb=>{if(nb.length)add('lager','alle',4,'',nb.length+' Posten nachbestellen',nb.slice(0,3).map(m=>m.text).join(', ')+(nb.length>3?' …':''),['Bestellliste ansehen',()=>{go('lager');fgRoll('cardNach')}],{nie:false})});
+ je([[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen)],l=>{const e=l.length===1;
+  if(l.length)add('beleg','alle',5,'',e?'Beleg fehlt noch':l.length+' Ausgaben ohne Beleg',l.slice(0,3).map(a=>(a.lieferant||a.text||'Ausgabe')+(a.datum?' vom '+de(a.datum):'')).join(', ')+(l.length>3?' …':''),[e?'Beleg nachtragen':'Ansehen',()=>{go('ausgaben');if(e)aDialog(l[0].id)}],{nie:false})});
+ return out.sort((a,b)=>a.rang-b.rang||String(a.d).localeCompare(String(b.d))||a.key.localeCompare(b.key))}
+
+/* ---- Karte auf der Startseite ---- */
+let fgMehr=false,fgHtml=null;
+const fgZeile=x=>`<div class="fg" data-fg="${esc(x.key)}"><div class="fgt${x.rang===1?' eil':''}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div><div class="fgb"><button type="button" class="btn s p" data-fga="ok">${esc(x.ok[0])}</button>${x.alt?`<button type="button" class="btn s" data-fga="alt">${esc(x.alt[0])}</button>`:''}${x.open&&x.ok[0]!=='Öffnen'?'<button type="button" class="btn s" data-fga="open">Öffnen</button>':''}<button type="button" class="btn s" data-fga="spaeter">Später</button><button type="button" class="btn s" data-fga="nie">Nie</button></div></div>`;
+function renderFg(){const al=fgAlle(),l=al.filter(x=>!fgZu(x)),w=al.length-l.length,h=protHeute(),max=innerWidth<=600?2:5,c=$('#fgCard');
+ c.hidden=!(al.length||h||D.angebote.size||D.rechnungen.size);if(c.hidden)return;
+ $('#fgN').textContent=l.length?String(l.length):'';$('#fgN').hidden=!l.length;
+ const z=fgMehr?l:l.slice(0,max),html=(z.length?z.map(fgZeile).join(''):'<div class="fg"><div class="fgt"><b>Alles erledigt</b><span>Gerade gibt es nichts freizugeben.</span></div></div>')
+  +(l.length>max?`<button type="button" class="fgmehr" id="fgMehr">${fgMehr?'Weniger zeigen':'Alle '+l.length+' zeigen'}</button>`:'');
+ if(fgHtml!==html){$('#fgList').innerHTML=html;fgHtml=html}   // nur bei Änderung neu zeichnen, sonst geht ein Tippen ins Leere
+ const f=[];if(w)f.push(`<a href="#automatik" data-scroll="cardFgZu">${w} zurückgestellt</a>`);if(h)f.push(`<a href="#automatik" data-scroll="cardProt">heute ${h} ${h>1?'Dinge':'Sache'} von allein erledigt</a>`);f.push('<a href="#automatik">Automatik einstellen</a>');
+ $('#fgFuss').innerHTML=f.join('')}
+$('#fgCard').addEventListener('click',e=>{if(e.target.closest('#fgMehr')){fgMehr=!fgMehr;renderFg();return}
+ const b=e.target.closest('[data-fga]');if(!b)return;const x=fgAlle().find(y=>y.key===b.closest('[data-fg]').dataset.fg);if(!x){renderFg();return toast('Das ist schon erledigt.')}const a=b.dataset.fga;
+ if(a==='ok')x.ok[1]();else if(a==='alt')x.alt[1]();else if(a==='open')x.open();else if(a==='spaeter')fgSpaeter(x);else if(a==='nie')fgNie(x)});
+function fgMerk(x,o){const d=D.freigaben.get(x.key)||{},n={...d,id:x.key,art:x.art,t:x.t,am:Date.now(),bis:'',...o};if(!o.nie)delete n.nie;if(!o.kw)delete n.kw;put('freigaben',n,0);
+ // abgelaufene „Später“-Einträge aufräumen (wirken nicht mehr)
+ const alt=addDays(today(),-60);for(const y of[...D.freigaben.values()].filter(y=>y.id!==x.key&&!y.nie&&!y.auto&&!(y.kal&&y.kal.id)&&(y.bis||'')<alt).slice(0,5))remove('freigaben',y.id);
+ refresh();syncSoon(1500)}
+function fgSpaeter(x){const kal=kalOk(),T=[[1,'Morgen'],[3,'In 3 Tagen'],[7,'In 1 Woche'],[14,'In 2 Wochen'],[30,'In 1 Monat']];
+ const setzen=d=>{if(!d||d<=today())return toast('Bitte ein Datum ab morgen wählen.');const kw=!!($('#fgKal')&&$('#fgKal').checked);$('#dlg').style.display='none';
+  if(kal&&kw!==(CFG.wvKal!==false)){CFG.wvKal=kw;saveCfg(0)}   // Wahl merken
+  fgMerk(x,{bis:d,...(kw?{kw:1}:{})});prot('d','Später','„'+x.t+'“ zurückgestellt bis '+de(d));toast('Kommt am '+de(d)+' wieder'+(kw?' – mit Erinnerung in Outlook.':'.'))};
+ ask('Später','„'+x.t+'“ wieder zeigen:',[['Abbrechen'],['Datum übernehmen',()=>setzen($('#fgBis').value),1]],
+  (kal?`<label class="chk"><input type="checkbox" id="fgKal"${CFG.wvKal!==false?' checked':''}> Auch im Outlook-Kalender erinnern (um 8 Uhr)</label>`:'')
+  +`<div class="filt" id="fgTage" style="margin:6px 0 14px">${T.map(([n,l])=>`<button type="button" data-t="${n}">${l}</button>`).join('')}</div><label for="fgBis">oder ein Datum</label><input type="date" id="fgBis" value="${addDays(today(),x.tage)}" min="${addDays(today(),1)}" style="margin-bottom:16px">`);
+ $('#fgTage').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setzen(addDays(today(),+b.dataset.t))}}
+function fgNie(x){const a=FG[x.art],B=[['Abbrechen'],['Solche Vorschläge ausschalten',()=>{fgStufe(x.art,'aus');toast('Ausgeschaltet. Wieder einschalten unter Einstellungen → Automatik.')},x.nie===false]];
+ if(x.nie!==false)B.push(['Nur diesen',()=>{fgMerk(x,{nie:1});prot('d','Nie','„'+x.t+'“ wird nicht mehr vorgeschlagen');toast('Ausgeblendet. Zurückholen unter Einstellungen → Automatik.')},1]);
+ ask('Nicht mehr vorschlagen',x.nie===false?'Vorschläge der Art „'+a.l+'“ ganz ausschalten?':'„'+x.t+'“ nicht mehr zeigen – oder gleich alle Vorschläge der Art „'+a.l+'“ ausschalten?',B)}
+// Beleg ist ohne das Programm zum Kunden gekommen
+function fgUebergeben(o){const was=vsWas(o);
+ ask('Schon beim Kunden',was+' ist schon beim Kunden? Trage kurz ein, wie und wann.',[['Abbrechen'],['Eintragen',()=>{const d=$('#fgUeD').value||today(),wie=$('#fgUeW').value;
+  o.mails=[...(o.mails||[]),{am:new Date(d+'T12:00:00').toISOString(),an:'',art:o.kind==='AN'?'Angebot':'Rechnung',gesendet:true,wie}];put(belegCol(o),o,0);prot('d','Versand',was+' '+wie+' am '+de(d));if(E===o)renderEHead();refresh();toast('Eingetragen.')},1]],
+  `<label for="fgUeW">Wie</label><select id="fgUeW" style="margin-bottom:10px"><option>persönlich übergeben</option><option>per E-Mail ohne das Programm geschickt</option><option>per Post geschickt</option><option>per WhatsApp geschickt</option></select><label for="fgUeD">Wann</label><input type="date" id="fgUeD" value="${esc(o.datum||today())}" max="${today()}" style="margin-bottom:16px">`)}
+// Antwort des Kunden auf ein Angebot (Telefon, vor Ort …)
+function fgAntwort(o,ab){const nz=()=>String(($('#fgNotiz')||{}).value||'').trim().slice(0,200),
+ merk=wie=>{const n=nz();o.nach=[...(o.nach||[]),{d:today(),wie,...(n?{n}:{})}]};
+ const B=[['Abbrechen']];
+ if(!ab)B.push(['Überlegt noch',()=>{merk('überlegt noch');put('angebote',o,0);prot('d','Status','Antwort zu Angebot '+fullNr(o)+' eingetragen: überlegt noch');if(E===o)renderEHead();refresh();toast('Eingetragen. Der nächste Vorschlag kommt in '+fgT()+' Tagen.')}]);
+ B.push(['Abgelehnt',()=>{if(nz())merk('abgelehnt');setAnSt(o,'abgelehnt')}],['Angenommen',()=>{if(nz())merk('angenommen');setAnSt(o,'angenommen')},1]);
+ ask('Antwort zu '+fullNr(o),'Was hat '+kName(kunde(o))+' gesagt?',B,`<label for="fgNotiz">Notiz (optional)</label><input id="fgNotiz" autocomplete="off" placeholder="z. B. meldet sich nach dem Urlaub" style="margin-bottom:16px">`)}
+// Zurückgestellte Vorschläge mit Termin im Outlook-Kalender (kalRun)
+const fgWieder=()=>{const al=new Map(fgAlle().map(x=>[x.key,x]));return[...D.freigaben.values()].filter(d=>d.kw&&d.bis&&!d.nie&&al.has(d.id)).map(d=>({key:'freigaben/'+d.id,titel:d.t,datum:d.bis,vorlauf:0,art:'Wiedervorlage',wv:1,info:al.get(d.id).s}))};
+
+/* ---- Automatik: Entwürfe vorbereiten (nur wenn eingeschaltet) ---- */
+// Nur mit aktuellem Stand arbeiten, sonst entsteht doppelt, was ein anderes Gerät schon erledigt hat. Feste Kennungen (re-…, zr-…):
+// Machen zwei Geräte dasselbe gleichzeitig, bleibt es ein Entwurf. Vorhandene Rechnungen werden nie angefasst.
+const standSicher=()=>cloudTransport()?syncInfo.state==='ok':mode==='db'||(!!DS&&!S.delta);
+let autoB=false;
+async function autoLauf(){if(autoB||!booted||gesperrt||!standSicher())return;autoB=true;let n=0;
+ const merk=(k,art,t)=>put('freigaben',{...(D.freigaben.get(k)||{}),id:k,art,t,auto:Date.now(),am:Date.now()},0);
+ try{
+  if(fgSt('rech')==='auto')for(const an of[...D.angebote.values()]){const id='re-'+an.id,k='rech-'+an.id;
+   if(an.status!=='angenommen'||an.nrV||fgFertig(k)||reZuAn(an).length||D.rechnungen.has(id))continue;
+   const r=reAusAn(an,'Rechnung',id);r.lvon='';r.auto=Date.now();   // Leistungsdatum trägst du ein
+   await put('rechnungen',r,0);await merk(k,'rech','Rechnung zu '+fullNr(an)+' schreiben');prot('a','Entwurf','Rechnungsentwurf aus Angebot '+fullNr(an)+' vorbereitet');n++}
+  if(fgSt('zeit')==='auto')for(const f of[...D.formulare.values()]){const sc=fDef(f.code),it=fZeitTab(sc),id='zr-'+f.id,key='zeit-'+f.id,k=D.kunden.get(f.kundeId);
+   if(!it||!k||f.abger||!(f.pdf&&f.pdf.f)||fgFertig(key)||D.rechnungen.has(id)||(FE&&FE.id===f.id))continue;
+   if([...D.rechnungen.values()].some(r=>r.kundeId===k.id&&r.status==='entwurf')||[...D.angebote.values()].some(a=>a.kundeId===k.id&&a.status==='angenommen'&&!reZuAn(a).length))continue;   // unklar, wohin: nur vorschlagen
+   const c=fSpalten(it),z=fZeilen(f,it,c),V=zrVorgabe(),{pos,dats}=zeitPos(f,it,c,z.map(x=>x.i),V.lohnV,V.fahrtV);if(!pos.length)continue;
+   const nr=fByL(sc,'Projekt- / Auftragsnummer'),r={...belegLeer('RE',f.kundeId),id,pos,betreff:'Arbeiten laut Stundennachweis',lvon:dats[0]||f.datum,lbis:dats.length>1&&dats[dats.length-1]!==dats[0]?dats[dats.length-1]:'',auto:Date.now()};
+   if(nr&&f.v[nr.id])r.projekt=f.v[nr.id];
+   await put('rechnungen',r,0);f.abger={zeit:Date.now(),n:z.length,re:id};f.ts=Date.now();await put('formulare',f,0);await merk(key,'zeit','Stunden vom '+pDe(f.datum)+' abrechnen');
+   prot('a','Entwurf','Rechnungsentwurf für '+k.knr+' aus dem Stundennachweis vom '+pDe(f.datum)+' vorbereitet');n++}
+ }catch(e){console.warn('Automatik',e)}finally{autoB=false}
+ if(n){refresh();toast((n>1?n+' Rechnungsentwürfe':'Rechnungsentwurf')+' vorbereitet – zum Prüfen auf der Startseite.')}}
+
+/* ---- Seite „Automatik und Protokoll“ ---- */
+let prF='alle',prN=50;
+function fgStufe(k,v){const a=FG[k];if(!a||!a.st.includes(v)||fgSt(k)===v)return;
+ if(a.set)return cloudTransport()?a.set(v):toast('Bitte zuerst unter Einstellungen mit Microsoft 365 anmelden.');
+ const jetzt=()=>{CFG.auto={...(CFG.auto||{}),[k]:v};saveCfg(0);prot('d','Schalter','„'+a.l+'“ auf „'+FG_ST[v]+'“ gestellt');refresh();if(cloudTransport())syncSoon(1500);else autoLauf()};
+ if(v==='auto'&&a.frage)return ask(a.l,a.frage(),[['Abbrechen'],['Einschalten',jetzt,1]]);
+ if(k==='ablage'&&v==='aus')return ask('Ablage ausschalten','Neue PDFs kommen dann nicht mehr von allein in die Kundenordner und in die Buchhaltung. Was schon da ist, bleibt. Schaltest du es wieder ein, holt das Programm alles nach.',[['Abbrechen'],['Ausschalten',jetzt,1]]);
+ jetzt()}
+function renderAutomatik(){
+ const Z=k=>{const a=FG[k],s=fgSt(k);return`<div class="atr"><div><b>${esc(a.l)}</b><span>${esc(a.h())}</span></div><div class="fseg" role="group" aria-label="${esc(a.l)}">${a.st.map(v=>`<button type="button" data-at="${k}" data-v="${v}" class="${s===v?'on':''}" aria-pressed="${s===v}">${FG_ST[v]}</button>`).join('')}</div></div>`},
+  G=(n,t,s)=>`<div class="atg"><h3>${t}</h3><span>${s}</span></div>`+Object.keys(FG).filter(k=>FG[k].g===n).map(Z).join('');
+ const immer=(l,h)=>`<div class="atr"><div><b>${l}</b><span>${h}</span></div><span class="tag bezahlt">immer an</span></div>`;
+ $('#atList').innerHTML=G(1,'Für deine Kunden','Geht nie ohne dein Tippen raus.')+G(2,'Im Büro','Bleibt im Programm, bis du es freigibst.')+G(3,'Im Hintergrund','Läuft nach jedem Abgleich.')
+  +immer('Abgleich zwischen PC, iPhone und Tablet','Beim Öffnen, jede Minute und nach jeder Änderung.')+immer('Fotos, Formulare und Belege nach OneDrive','Sonst lägen sie nur auf dem Gerät, mit dem sie aufgenommen wurden.');
+ const al=fgAlle(),w=al.filter(fgZu);$('#cardFgZu').hidden=!w.length;
+ $('#fgZuL').innerHTML=w.map(x=>{const d=D.freigaben.get(x.key);return`<div class="atr"><div><b>${esc(x.t)}</b><span>${esc(x.s)} · ${d.nie?'nie mehr zeigen':'wieder ab '+de(d.bis)}</span></div><button type="button" class="btn s" data-fgz="${esc(x.key)}">Wieder zeigen</button></div>`}).join('');
+ $$('#prF button').forEach(b=>b.classList.toggle('on',b.dataset.f===prF));
+ const n=new Map([...D.kunden.values()].filter(k=>k.knr).map(k=>[k.knr,kName(k)])),l=protListe().filter(x=>prF==='alle'||x.w==='a'),H=today(),G1=addDays(H,-1);let tag='';
+ $('#prList').innerHTML=l.length?l.slice(0,prN).map(x=>{const d=isoTag(x.z),t=esc(x.t).replace(/\bK\d{4,}\b/g,k=>n.has(k)?k+' ('+esc(n.get(k))+')':k),kopf=d!==tag?`<div class="prd">${d===H?'Heute':d===G1?'Gestern':de(d)}</div>`:'';tag=d;
+   return kopf+`<div class="pr"><span class="prz">${new Date(x.z).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span><span class="prt"><b>${esc(x.b)}</b> ${t}</span><span class="prw">${x.w==='a'?'von allein':'du'} · ${esc(x.g)}</span></div>`}).join('')
+   +(l.length>prN?'<button type="button" class="fgmehr" id="prMehr">Mehr zeigen</button>':''):'<div class="empty">Noch keine Einträge.</div>'}
+$('#v-automatik').addEventListener('click',e=>{
+ const s=e.target.closest('[data-at]');if(s)return fgStufe(s.dataset.at,s.dataset.v);
+ const z=e.target.closest('[data-fgz]');if(z){const d=D.freigaben.get(z.dataset.fgz);if(d){const n={...d,bis:'',am:Date.now()};delete n.nie;delete n.kw;put('freigaben',n,0);prot('d','Wieder zeigen','„'+d.t+'“ steht wieder auf der Startseite');refresh();toast('Steht wieder auf der Startseite.');syncSoon(1500)}return}
+ const f=e.target.closest('#prF [data-f]');if(f){prF=f.dataset.f;prN=50;renderAutomatik();return}
+ if(e.target.closest('#prMehr')){prN+=100;renderAutomatik()}});
 
 const startHot=d=>{restore=d||null};
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}

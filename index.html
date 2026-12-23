@@ -268,6 +268,8 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <ul>
         <li><a href="#artikel"><span>Artikel und Preisliste</span><b class="n" id="cArt" hidden></b></a></li>
         <li><a href="#inventar"><span>Inventar, Werkzeug und Fahrzeuge</span><b class="n" id="cInv" hidden></b></a></li>
+        <li><a href="#lager"><span>Lager und Material</span><b class="n" id="cLag" hidden></b></a></li>
+        <li><a href="#lager" data-lgbu=""><span>Material buchen</span></a></li>
         <li><a href="#fristen"><span>Dokumente und Fristen</span><b class="n" id="cFr" hidden></b></a></li>
         <li><a href="#fahrten"><span>Fahrtenbuch</span><b class="n" id="cFt" hidden></b></a></li>
         <li><a href="#fahrten" data-ftneu=""><span>Fahrt eintragen</span></a></li>
@@ -392,6 +394,16 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   <div class="card"><div class="sec"><h2>Alle Dokumente und Fristen</h2><input id="frQ" placeholder="Suchen" style="width:auto;flex:1 1 200px;max-width:300px"></div><div id="frList"></div></div>
   <div class="card" id="cardKal"><div class="sec"><h2>Erinnerung im Outlook-Kalender</h2></div>
     <div class="dlgx"><p id="kalSt" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="kalAn" type="button">Outlook-Kalender einschalten</button><button class="btn" id="kalAus" type="button" hidden>Ausschalten</button></div></div></div>
+</section>
+
+<section class="view" id="v-lager">
+  <div class="page-h"><h1>Lager und Material</h1><div class="tools"><select id="lgOrt" aria-label="Lagerort"></select><button class="btn" data-lgneu="">+ Material</button><button class="btn p" data-lgbu="">Buchen</button></div></div>
+  <div class="card" id="cardNach" hidden><div class="sec"><h2>Nachbestellen</h2><span class="status">unter Mindestbestand</span></div><div id="lgNach"></div></div>
+  <div class="card"><div class="sec"><h2 id="lgCount">Bestand</h2><input id="lgQ" placeholder="Suchen: Material, Bestell-Nr., Lieferant" style="width:auto;flex:1 1 220px;max-width:340px"><div class="acts"><button class="btn s" id="lgCsv">CSV</button></div></div><div id="lgList"></div></div>
+  <div class="card"><div class="sec"><h2>Letzte Buchungen</h2></div><div id="lgBuch"></div>
+    <div class="note">Buchungen werden nicht gelöscht: Ein Fehler wird storniert, das Programm bucht dann die Gegenbuchung. Jede Buchung ist ein eigener Eintrag – PC, iPhone und Tablet können gleichzeitig (auch ohne Netz) buchen, ohne dass sich etwas überschreibt.</div></div>
+  <div class="card"><div class="sec"><h2>Lagerorte</h2></div><div id="lgOrte"></div>
+    <div class="quick" style="margin:10px 0 0"><input id="lgOrtNeu" placeholder="Neuer Lagerort, z. B. Keller oder Fahrzeug 2" style="flex:1 1 220px;max-width:340px"><button class="btn s" id="lgOrtAdd" type="button">Hinzufügen</button></div></div>
 </section>
 
 <section class="view" id="v-fahrten">
@@ -703,6 +715,37 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   </div>
   <div class="foot"><button class="btn d" id="ftStorno">Stornieren</button><span style="flex:1"></span><button class="btn" id="ftCancel">Abbrechen</button><button class="btn p" id="ftSave">Speichern</button></div>
 </div></div>
+<div class="dlg wide" id="lgdlg"><div>
+  <div class="sec"><h2 id="lgT">Material</h2><span class="status" id="lgBest"></span></div>
+  <div class="in">
+    <div class="w"><label for="lg_art">Aus Artikel und Preisliste übernehmen (optional)</label><select id="lg_art"></select></div>
+    <div class="w"><label for="lg_text">Bezeichnung</label><input id="lg_text" data-lg="text" autocomplete="off" placeholder="z. B. NYM-J 3x1,5 mm²"></div>
+    <div><label for="lg_einheit">Einheit</label><input id="lg_einheit" data-lg="einheit" autocomplete="off" list="lgEinh"></div>
+    <div><label for="lg_min">Mindestbestand (gesamt)</label><input id="lg_min" data-lg="min" inputmode="decimal" class="num"></div>
+    <div><label for="lg_soll">Auffüllen auf (für die Bestellliste)</label><input id="lg_soll" data-lg="soll" inputmode="decimal" class="num" placeholder="leer = 2 × Mindestbestand"></div>
+    <div><label for="lg_ort">Üblicher Lagerort</label><select id="lg_ort" data-lg="ort"></select></div>
+    <div><label for="lg_lief">Lieferant / Großhändler</label><input id="lg_lief" data-lg="lieferant" autocomplete="off" list="lgLiefL"></div>
+    <div><label for="lg_bnr">Bestell-Nr. beim Lieferanten</label><input id="lg_bnr" data-lg="bestellnr" autocomplete="off"></div>
+    <div class="w"><label for="lg_notiz">Notiz</label><input id="lg_notiz" data-lg="notiz" autocomplete="off"></div>
+    <div class="w" id="lgAnfBox"><label for="lg_anf">Anfangsbestand (am üblichen Lagerort)</label><input id="lg_anf" inputmode="decimal" class="num" placeholder="0"></div>
+  </div>
+  <datalist id="lgEinh"><option>Stk.</option><option>m</option><option>Rolle</option><option>Pkg.</option><option>kg</option><option>l</option></datalist><datalist id="lgLiefL"></datalist>
+  <div class="foot"><button class="btn d" id="lgDel">Löschen</button><button class="btn d" id="lgAus">Ausblenden</button><span style="flex:1"></span><button class="btn" id="lgCancel">Abbrechen</button><button class="btn p" id="lgSave">Speichern</button></div>
+</div></div>
+<div class="dlg wide" id="lbdlg"><div>
+  <div class="sec"><h2 id="lbT">Material buchen</h2><span class="status" id="lbStand"></span></div>
+  <div class="in">
+    <div class="w"><label>Was?</label><div class="seg" id="segLb"><button type="button" data-a="ab">Entnahme</button><button type="button" data-a="zu">Zugang</button><button type="button" data-a="um">Umbuchen</button><button type="button" data-a="kor">Bestand zählen</button></div></div>
+    <div class="w"><label for="lb_lid">Material</label><input id="lb_q" placeholder="Suchen …" autocomplete="off" style="margin-bottom:6px"><select id="lb_lid"></select></div>
+    <div><label for="lb_menge" id="lbMengeL">Menge</label><div class="quick" style="margin:0;flex-wrap:nowrap"><button type="button" class="btn" id="lbMinus" aria-label="weniger">−</button><input id="lb_menge" inputmode="decimal" class="num" style="text-align:center"><button type="button" class="btn" id="lbPlus" aria-label="mehr">+</button></div></div>
+    <div><label for="lb_ort" id="lbOrtL">Lagerort</label><select id="lb_ort"></select></div>
+    <div id="lbNachBox"><label for="lb_nach">nach</label><select id="lb_nach"></select></div>
+    <div><label for="lb_datum">Datum</label><input type="date" id="lb_datum"></div>
+    <div class="w" id="lbKdBox"><label for="lb_kunde">Für Kunde / Baustelle (optional)</label><select id="lb_kunde"></select></div>
+    <div class="w"><label for="lb_text">Vermerk (optional)</label><input id="lb_text" autocomplete="off" placeholder="z. B. Wallbox Garage, Lieferschein 4711"></div>
+  </div>
+  <div class="foot"><span style="flex:1"></span><button class="btn" id="lbCancel">Abbrechen</button><button class="btn p" id="lbSave">Buchen</button></div>
+</div></div>
 <input type="file" id="fiCam" accept="image/*" capture="environment" hidden><input type="file" id="fiPick" accept="image/*,application/pdf" hidden>
 
 <div class="dlg wide" id="audlg"><div>
@@ -795,7 +838,7 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten'];
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch'];
 const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
@@ -913,7 +956,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.6.0";
+const APP_VER="v1.7.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1349,7 +1392,7 @@ const tag=s=>`<span class="tag ${esc(s)}">${esc(ST_LABEL[s]||s)}</span>`;
 /* ================= Navigation ================= */
 // Bereiche der Startseite und ihre Seiten (Reiter in der Kopfzeile)
 const AREAS=[
- {t:'Firmenintern',v:[['artikel','Artikel und Preise'],['inventar','Inventar'],['fristen','Dokumente und Fristen'],['fahrten','Fahrtenbuch']]},
+ {t:'Firmenintern',v:[['artikel','Artikel und Preise'],['inventar','Inventar'],['lager','Lager'],['fristen','Dokumente und Fristen'],['fahrten','Fahrtenbuch']]},
  {t:'Buchhaltung',v:[['uebersicht','Übersicht'],['angebote','Angebote'],['rechnungen','Rechnungen'],['kunden','Kunden'],['ausgaben','Ausgaben'],['auswertung','Auswertung']]},
  {t:'Vor Ort',v:[['vorort','Formulare']]},
  {t:'Einstellungen',v:[['einstellungen','Einstellungen']]}];
@@ -1391,6 +1434,7 @@ function refresh(){
  if(view==='inventar')renderInv();
  if(view==='fristen')renderFr();
  if(view==='fahrten')renderFt();
+ if(view==='lager')renderLager();
  if(view==='formular')fStand();
 }
 try{window.claude?.hot?.snapshot?.(()=>({view,ed:E?{col:eCol,id:E.id}:null,fm:FE?FE.id:null}))}catch(e){}
@@ -1410,6 +1454,7 @@ function renderStart(){
  n('cFm',D.formulare.size?String(D.formulare.size):'');
  {const fr=fristenAlle(),ue=fr.filter(x=>frStand(x)==='ueber').length,ba=fr.filter(x=>frStand(x)==='bald').length,pi=fr.filter(x=>x.col==='inventar'&&frStand(x)!=='ok').length;
   n('cInv',pi?pi+' Prüfung'+(pi>1?'en':'')+' fällig':(D.inventar.size?String([...D.inventar.values()].filter(o=>o.status!=='ausgemustert').length):''),pi&&fr.some(x=>x.col==='inventar'&&frStand(x)==='ueber'));
+  {const nb=lgNach().length;n('cLag',nb?nb+' nachbestellen':(lgAktiv().length?String(lgAktiv().length):''),0)}
   n('cFr',ue?ue+' überfällig':ba?ba+' bald fällig':'',ue);n('cFt',D.fahrten.size?String([...D.fahrten.values()].filter(f=>!f.storno&&String(f.datum).startsWith(today().slice(0,4))).length):'')}
  {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
 }
@@ -3524,10 +3569,173 @@ $('#ftPdf').onclick=()=>{try{const g=D.inventar.get(FB.fz);if(!g)return;const l=
 $('#ftCsv').onclick=()=>{const g=D.inventar.get(FB.fz);if(!g)return;csvOut('Fahrtenbuch_'+FB.y+'_'+ascii(g.fz&&g.fz.kennz||g.nr)+'.csv',[['Datum','km Beginn','km Ende','km','Art','Ziel','Kunde','Zweck','Notiz','Storniert','Änderungen']].concat(ftListe(FB.fz,FB.y).map(f=>{const k=f.kundeId&&D.kunden.get(f.kundeId);
  return[de(f.datum),f.kmStart,f.kmEnde,f.storno?0:ftKm(f),FT_ART[f.art]||'',f.ziel||'',k?k.knr+' '+kName(k):'',f.zweck||'',f.notiz||'',f.storno?de(f.storno.d)+' '+f.storno.grund:'',(f.hist||[]).map(h=>new Date(h.t).toLocaleString('de-DE')+(h.grund?' ('+h.grund+')':'')).join('; ')]})))};
 
+/* ================= Lager ================= */
+// Material (lager/<id>) und Buchungen (lagerbuch/<id>, je Buchung ein Eintrag: {lid,ort,menge(+/-),art,d,text,kundeId,grp}).
+// Bestand = Summe der Buchungen je Material und Ort – so kann jedes Gerät auch ohne Netz buchen, ohne etwas zu überschreiben.
+// Lagerorte in CFG.lagerOrte [{id,n,aus}], E-Mail-Adressen der Lieferanten in CFG.lagerLief {Name: E-Mail}. Nichts wird gelöscht:
+// Material wird ausgeblendet, Buchungen werden storniert (Gegenbuchung).
+const LB_ART={ab:'Entnahme',zu:'Zugang',um:'Umbuchung',kor:'Bestand gezählt',st:'Storno'};
+let LG={ort:'',q:''};
+function lgOrte(alle){let o=Array.isArray(CFG.lagerOrte)&&CFG.lagerOrte.length?CFG.lagerOrte:null;if(!o){o=[{id:'werkstatt',n:'Werkstatt'},{id:'fahrzeug',n:'Fahrzeug'}];CFG.lagerOrte=o}
+ return alle?o:o.filter(x=>!x.aus)}
+const lgOrtN=id=>(lgOrte(1).find(x=>x.id===id)||{n:id||'–'}).n;
+const lgAktiv=()=>[...D.lager.values()].filter(m=>!m.aus&&!m.merker).sort((a,b)=>String(a.text).localeCompare(String(b.text),'de',{numeric:true}));
+const lgNum=v=>r2(numIn(v||0));
+function lgBestand(lid,ort){let n=0;for(const b of D.lagerbuch.values())if(b.lid===lid&&(!ort||b.ort===ort))n+=numIn(b.menge||0);return Math.round(n*1000)/1000}
+const lgSoll=m=>lgNum(m.soll)>0?lgNum(m.soll):2*lgNum(m.min);
+const lgGezaehlt=id=>{for(const b of D.lagerbuch.values())if(b.lid===id)return true;return false};   // ohne Buchung: Bestand noch nicht erfasst
+const lgNach=()=>lgAktiv().filter(m=>lgNum(m.min)>0&&lgGezaehlt(m.id)&&lgBestand(m.id)<lgNum(m.min));
+const lgBestellMenge=m=>Math.max(0,Math.ceil((lgSoll(m)-lgBestand(m.id))*1000)/1000);
+const lgMenge=(v,m)=>dez(v)+' '+(m&&m.einheit||'');
+function renderLager(){lgStart();const orte=lgOrte();
+ if(LG.ort&&!orte.some(o=>o.id===LG.ort))LG.ort='';
+ $('#lgOrt').innerHTML='<option value="">Alle Lagerorte</option>'+orte.map(o=>`<option value="${esc(o.id)}"${o.id===LG.ort?' selected':''}>${esc(o.n)}</option>`).join('');
+ // Nachbestellen, nach Lieferant
+ const nb=lgNach(),gr=new Map();for(const m of nb){const l=(m.lieferant||'').trim()||'ohne Lieferant';if(!gr.has(l))gr.set(l,[]);gr.get(l).push(m)}
+ $('#cardNach').hidden=!nb.length;
+ $('#lgNach').innerHTML=[...gr].map(([l,ms])=>`<div style="margin-bottom:12px"><div class="sec" style="padding:0 0 6px;border:0"><h3 style="margin:0;font-size:15px">${esc(l)}</h3><div class="acts"><button class="btn s" data-lgpdf="${esc(l)}">Bestellliste PDF</button>${canMail()?`<button class="btn s p" data-lgmail="${esc(l)}">Per E-Mail bestellen</button>`:''}</div></div>
+  <table class="stack"><thead><tr><th>Material</th><th>Bestell-Nr.</th><th class="r">Bestand</th><th class="r">Mindest</th><th class="r">Bestellen</th></tr></thead><tbody>${ms.map(m=>`<tr class="click" data-lg="${esc(m.id)}"><td><b>${esc(m.text)}</b></td><td>${esc(m.bestellnr||'')}</td><td class="r">${esc(lgMenge(lgBestand(m.id),m))}</td><td class="r">${esc(dez(lgNum(m.min)))}</td><td class="r"><b>${esc(lgMenge(lgBestellMenge(m),m))}</b></td></tr>`).join('')}</tbody></table></div>`).join('');
+ // Bestand
+ const q=($('#lgQ').value||'').toLowerCase(),list=lgAktiv().filter(m=>!q||[m.text,m.bestellnr,m.lieferant,m.notiz].join(' ').toLowerCase().includes(q))
+  .filter(m=>!LG.ort||lgBestand(m.id,LG.ort)!==0||m.ort===LG.ort);
+ $('#lgCount').textContent='Bestand'+(LG.ort?' – '+lgOrtN(LG.ort):'')+' ('+list.length+')';
+ const zeig=LG.ort?[orte.find(o=>o.id===LG.ort)]:orte;
+ $('#lgList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Material</th>${zeig.map(o=>`<th class="r">${esc(o.n)}</th>`).join('')}${LG.ort?'':'<th class="r">Gesamt</th>'}<th class="r">Mindest</th><th>Buchen</th></tr></thead><tbody>${list.map(m=>{const g=lgBestand(m.id),gz=lgGezaehlt(m.id),un=gz&&lgNum(m.min)>0&&g<lgNum(m.min);
+  return`<tr class="click" data-lg="${esc(m.id)}"><td><b>${esc(m.text)}</b>${m.lieferant||m.bestellnr?'<br><span style="font-size:13px">'+esc([m.lieferant,m.bestellnr].filter(Boolean).join(' · '))+'</span>':''}</td>${zeig.map(o=>`<td class="r">${esc(dez(lgBestand(m.id,o.id)))}</td>`).join('')}${LG.ort?'':`<td class="r"><b>${esc(lgMenge(g,m))}</b>${un?' <span class="tag ueber">nachbestellen</span>':gz?'':' <span class="tag">noch nicht gezählt</span>'}</td>`}<td class="r">${lgNum(m.min)?esc(dez(lgNum(m.min))):'–'}</td><td><div class="acts"><button class="btn s" data-lbq="ab" aria-label="Entnahme">−</button><button class="btn s" data-lbq="zu" aria-label="Zugang">+</button></div></td></tr>`}).join('')}</tbody></table>`
+  :`<div class="empty">${D.lager.size?'Keine Treffer.':'Noch kein Material angelegt. Lege mit „+ Material“ die Dinge an, die du auf Lager hast – zum Beispiel Kabel, Schalter, Dosen und Sicherungen.'}</div>`;
+ // Buchungen
+ const bu=[...D.lagerbuch.values()].filter(b=>!LG.ort||b.ort===LG.ort).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(b.ts||0)-(a.ts||0)).slice(0,40);
+ $('#lgBuch').innerHTML=bu.length?`<table class="stack"><thead><tr><th>Datum</th><th>Material</th><th>Ort</th><th class="r">Menge</th><th>Art / Vermerk</th><th></th></tr></thead><tbody>${bu.map(b=>{const m=D.lager.get(b.lid)||{text:'(unbekannt)'},k=b.kundeId&&D.kunden.get(b.kundeId);
+  return`<tr${b.storno?' class="storno"':''}><td>${de(b.d)}</td><td>${esc(m.text)}</td><td>${esc(lgOrtN(b.ort))}</td><td class="r"><b>${numIn(b.menge)>0?'+':''}${esc(dez(numIn(b.menge)))}</b> ${esc(m.einheit||'')}</td><td>${esc(LB_ART[b.art]||b.art)}${k?' · '+esc(k.knr+' '+kName(k)):''}${b.text?'<br><span style="font-size:13px">'+esc(b.text)+'</span>':''}${b.storno?'<br><span style="font-size:13px">storniert am '+de(b.storno)+'</span>':''}</td><td>${b.storno||b.art==='st'?'':`<button class="btn s" data-lbst="${esc(b.id)}">Stornieren</button>`}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Noch keine Buchungen.</div>';
+ // Orte
+ $('#lgOrte').innerHTML=lgOrte(1).map(o=>{const n=[...D.lager.values()].filter(m=>lgBestand(m.id,o.id)!==0).length;
+  return`<div class="quick" style="margin:0 0 8px;align-items:center${o.aus?';opacity:.55':''}"><input data-lgon="${esc(o.id)}" value="${esc(o.n)}" style="flex:1 1 180px;max-width:260px"${o.aus?' disabled':''}><span class="status" style="flex:1 1 140px">${o.aus?'ausgeblendet':n?n+' Material mit Bestand':'leer'}</span>${o.aus?`<button class="btn s" data-lgoa="${esc(o.id)}">Wieder anzeigen</button>`:n||lgOrte().length<2?'':`<button class="btn s" data-lgoa="${esc(o.id)}">Ausblenden</button>`}</div>`}).join('');
+ $('#lgLiefL').innerHTML=[...new Set([...D.lager.values()].filter(m=>!m.merker).map(m=>(m.lieferant||'').trim()).concat([...D.ausgaben.values()].map(a=>(a.lieferant||'').trim())).filter(Boolean))].sort().map(l=>`<option>${esc(l)}</option>`).join('')}
+$('#lgOrt').onchange=e=>{LG.ort=e.target.value;renderLager()};$('#lgQ').oninput=()=>renderLager();
+$('#lgOrtAdd').onclick=()=>{const n=$('#lgOrtNeu').value.trim();if(!n)return toast('Bitte einen Namen für den Lagerort eintragen.');
+ if(lgOrte(1).some(o=>o.n.toLowerCase()===n.toLowerCase()))return toast('Diesen Lagerort gibt es schon.');
+ CFG.lagerOrte=[...lgOrte(1),{id:'o'+uid().slice(-8),n}];saveCfg(0);$('#lgOrtNeu').value='';renderLager();toast('Lagerort „'+n+'“ angelegt.')};
+$('#lgOrte').addEventListener('change',e=>{const i=e.target.closest('[data-lgon]');if(!i)return;const n=i.value.trim();if(!n){renderLager();return}
+ CFG.lagerOrte=lgOrte(1).map(o=>o.id===i.dataset.lgon?{...o,n}:o);saveCfg(0);renderLager()});
+$('#lgOrte').addEventListener('click',e=>{const b=e.target.closest('[data-lgoa]');if(!b)return;CFG.lagerOrte=lgOrte(1).map(o=>o.id===b.dataset.lgoa?{...o,aus:!o.aus}:o);saveCfg(0);renderLager()});
+$('#v-lager').addEventListener('click',e=>{
+ const q=e.target.closest('[data-lbq]');if(q){e.stopPropagation();const tr=q.closest('tr[data-lg]');lbDialog(tr&&tr.dataset.lg,q.dataset.lbq);return}
+ const st=e.target.closest('[data-lbst]');if(st)return lbStorno(st.dataset.lbst);
+ const pd=e.target.closest('[data-lgpdf]');if(pd)return lgBestellPdf(pd.dataset.lgpdf,true);
+ const ml=e.target.closest('[data-lgmail]');if(ml)return lgBestellMail(ml.dataset.lgmail);
+ const tr=e.target.closest('tr[data-lg]');if(tr)lgDialog(tr.dataset.lg)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lgneu],[data-lgbu]');if(!b||b.closest('#v-lager tr'))return;e.preventDefault();if(view!=='lager')go('lager');if(b.hasAttribute('data-lgneu'))lgDialog(null);else lbDialog(null,'ab')});
+// Material anlegen/ändern
+let LGM=null;
+function lgDialog(id){const m=id&&D.lager.get(id),orte=lgOrte();
+ LGM=m?clone(m):{id:uid(),text:'',einheit:'Stk.',min:'',soll:'',ort:(orte[0]||{}).id||'',lieferant:'',bestellnr:'',notiz:'',ts:Date.now()};
+ $('#lg_ort').innerHTML=orte.map(o=>`<option value="${esc(o.id)}">${esc(o.n)}</option>`).join('');
+ $('#lg_art').innerHTML='<option value="">– frei eingeben –</option>'+[...D.artikel.values()].filter(a=>a.typ!=='Lohn'&&a.text).sort((a,b)=>String(a.nr||'').localeCompare(String(b.nr||''),'de',{numeric:true})).map(a=>`<option value="${esc(a.id)}">${esc((a.nr?a.nr+' ':'')+a.text.split('\n')[0].slice(0,70))}</option>`).join('');
+ $('#lg_art').value=LGM.artikelId||'';
+ $$('#lgdlg [data-lg]').forEach(el=>el.value=LGM[el.dataset.lg]??'');$('#lg_anf').value='';$('#lgAnfBox').hidden=!!m;
+ $('#lgT').textContent=m?m.text:'Neues Material';$('#lgBest').textContent=m?'Bestand: '+lgOrte().map(o=>o.n+' '+dez(lgBestand(m.id,o.id))).join(' · '):'';
+ const hatB=m&&[...D.lagerbuch.values()].some(b=>b.lid===m.id);$('#lgDel').hidden=!m||hatB;$('#lgAus').hidden=!m||!hatB&&!m.aus;$('#lgAus').textContent=m&&m.aus?'Wieder anzeigen':'Ausblenden';$('#lgdlg').style.display='flex';setTimeout(()=>$(m?'#lg_min':'#lg_text').focus(),30)}
+$('#lgdlg').addEventListener('input',e=>{const el=e.target;if(!LGM)return;if(el.dataset.lg)LGM[el.dataset.lg]=el.value;
+ if(el.id==='lg_art'){const a=D.artikel.get(el.value);LGM.artikelId=el.value||'';if(a){LGM.text=a.text.split('\n')[0];LGM.einheit=a.einheit||LGM.einheit;$('#lg_text').value=LGM.text;$('#lg_einheit').value=LGM.einheit}}});
+$('#lgCancel').onclick=()=>{LGM=null;$('#lgdlg').style.display='none'};
+$('#lgSave').onclick=()=>{const m=LGM;if(!m)return;m.text=String(m.text||'').trim();if(!m.text)return toast('Bitte eine Bezeichnung eintragen.');
+ for(const k of['min','soll'])if(String(m[k]||'').trim()&&!(numIn(m[k])>=0))return toast('Bitte beim Mindestbestand eine Zahl eintragen.');
+ const neu=!D.lager.has(m.id),anf=numIn($('#lg_anf').value||0);m.ts=Date.now();put('lager',m,0);
+ if(neu&&anf)put('lagerbuch',{id:uid(),lid:m.id,ort:m.ort||(lgOrte()[0]||{}).id,menge:anf,art:'kor',d:today(),text:'Anfangsbestand',ts:Date.now()},0);
+ toast(neu?'Material angelegt.':'Gespeichert.');LGM=null;$('#lgdlg').style.display='none';refresh();syncSoon(1500)};
+$('#lgDel').onclick=()=>{const m=D.lager.get(LGM&&LGM.id);if(!m)return;if([...D.lagerbuch.values()].some(b=>b.lid===m.id))return toast('Dieses Material hat Buchungen – bitte ausblenden statt löschen.');
+ ask('Material löschen','„'+m.text+'“ aus dem Lager entfernen? Es gibt noch keine Buchungen dazu.',[['Abbrechen'],['Löschen',()=>{remove('lager',m.id);LGM=null;$('#lgdlg').style.display='none';toast('Gelöscht.');refresh()},1]])};
+$('#lgAus').onclick=()=>{const m=D.lager.get(LGM&&LGM.id);if(!m)return;m.aus=!m.aus;m.ts=Date.now();put('lager',m,0);toast(m.aus?'Ausgeblendet – Buchungen bleiben erhalten.':'Wieder sichtbar.');LGM=null;$('#lgdlg').style.display='none';refresh()};
+// Buchen
+let LB=null;
+function lbDialog(lid,art){const ms=lgAktiv();if(!ms.length){lgDialog(null);return toast('Bitte zuerst Material anlegen.')}
+ const m=lid&&D.lager.get(lid),orte=lgOrte();
+ LB={art:art||'ab',lid:m?m.id:'',ort:LG.ort||(m&&m.ort)||(orte[0]||{}).id};
+ const oo=orte.map(o=>`<option value="${esc(o.id)}">${esc(o.n)}</option>`).join('');$('#lb_ort').innerHTML=oo;$('#lb_nach').innerHTML=oo;$('#lb_ort').value=LB.ort;
+ const anderer=orte.find(o=>o.id!==LB.ort);if(anderer)$('#lb_nach').value=anderer.id;
+ $('#lb_kunde').innerHTML='<option value="">– ohne –</option>'+[...D.kunden.values()].filter(k=>k.knr).sort((a,b)=>kName(a).localeCompare(kName(b),'de')).map(k=>`<option value="${esc(k.id)}">${esc(k.knr+' '+kName(k))}</option>`).join('');
+ $('#lb_q').value='';lbListe();$('#lb_menge').value=art==='kor'?'':'1';$('#lb_datum').value=today();$('#lb_text').value='';lbSeg();$('#lbdlg').style.display='flex';
+ setTimeout(()=>$(LB.lid?'#lb_menge':'#lb_q').focus(),30)}
+function lbListe(){const q=($('#lb_q').value||'').toLowerCase(),ms=lgAktiv().filter(m=>!q||[m.text,m.bestellnr,m.lieferant].join(' ').toLowerCase().includes(q));
+ if(!ms.some(m=>m.id===LB.lid)){LB.lid=(ms[0]||{}).id||'';lbOrtVon()}
+ $('#lb_lid').innerHTML=ms.map(m=>`<option value="${esc(m.id)}"${m.id===LB.lid?' selected':''}>${esc(m.text)}${m.einheit?' ('+esc(m.einheit)+')':''}</option>`).join('')||'<option value="">keine Treffer</option>';lbStand()}
+function lbStand(){const m=D.lager.get(LB.lid);LB.ort=$('#lb_ort').value;$('#lbStand').textContent=m?'Bestand '+lgOrtN(LB.ort)+': '+lgMenge(lgBestand(m.id,LB.ort),m)+' · gesamt '+lgMenge(lgBestand(m.id),m):''}
+function lbSeg(){$$('#segLb button').forEach(b=>b.classList.toggle('on',b.dataset.a===LB.art));$('#lbNachBox').hidden=LB.art!=='um';$('#lbKdBox').hidden=LB.art!=='ab';
+ $('#lbOrtL').textContent=LB.art==='um'?'von':'Lagerort';$('#lbMengeL').textContent=LB.art==='kor'?'Gezählte Menge':'Menge';$('#lbT').textContent=LB.art==='kor'?'Bestand zählen':LB_ART[LB.art]+' buchen'}
+$('#segLb').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!LB)return;LB.art=b.dataset.a;lbSeg()};
+function lbOrtVon(){const m=D.lager.get(LB.lid);if(!LG.ort&&m&&m.ort&&lgOrte().some(o=>o.id===m.ort)){$('#lb_ort').value=m.ort;const a=lgOrte().find(o=>o.id!==m.ort);if(a)$('#lb_nach').value=a.id}}
+$('#lb_q').oninput=()=>lbListe();$('#lb_lid').onchange=e=>{LB.lid=e.target.value;lbOrtVon();lbStand()};$('#lb_ort').onchange=()=>lbStand();
+const lbStep=d=>{const v=Math.max(0,numIn($('#lb_menge').value||0)+d);$('#lb_menge').value=dez(v)};
+$('#lbMinus').onclick=()=>lbStep(-1);$('#lbPlus').onclick=()=>lbStep(1);
+$('#lbCancel').onclick=()=>{LB=null;$('#lbdlg').style.display='none'};
+$('#lbSave').onclick=()=>{if(!LB)return;const m=D.lager.get(LB.lid);if(!m)return toast('Bitte das Material wählen.');
+ const raw=$('#lb_menge').value.trim(),v=numIn(raw||0),ort=$('#lb_ort').value,d=$('#lb_datum').value||today(),text=$('#lb_text').value.trim(),ts=Date.now();
+ if(!raw||!(v>=0)||(LB.art!=='kor'&&!(v>0)))return toast('Bitte eine Menge eintragen.');
+ const b=(o)=>({id:uid(),lid:m.id,d,text,ts,...o});let msg;
+ if(LB.art==='ab'){put('lagerbuch',b({ort,menge:-v,art:'ab',kundeId:$('#lb_kunde').value||''}),0);msg=lgMenge(v,m)+' '+m.text+' entnommen.'}
+ else if(LB.art==='zu'){put('lagerbuch',b({ort,menge:v,art:'zu'}),0);msg=lgMenge(v,m)+' '+m.text+' zugebucht.'}
+ else if(LB.art==='um'){const nach=$('#lb_nach').value;if(nach===ort)return toast('Bitte zwei verschiedene Lagerorte wählen.');const grp=uid();
+  put('lagerbuch',b({ort,menge:-v,art:'um',grp,text:text||'nach '+lgOrtN(nach)}),0);put('lagerbuch',b({id:uid(),ort:nach,menge:v,art:'um',grp,text:text||'von '+lgOrtN(ort)}),0);msg=lgMenge(v,m)+' von '+lgOrtN(ort)+' nach '+lgOrtN(nach)+' umgebucht.'}
+ else{const diff=Math.round((v-lgBestand(m.id,ort))*1000)/1000;if(!diff){LB=null;$('#lbdlg').style.display='none';return toast('Bestand stimmt – nichts zu buchen.')}
+  put('lagerbuch',b({ort,menge:diff,art:'kor',text:text||'Gezählt: '+dez(v)}),0);msg='Bestand auf '+lgMenge(v,m)+' korrigiert ('+(diff>0?'+':'')+dez(diff)+').'}
+ const g=lgBestand(m.id);if(lgNum(m.min)>0&&g<lgNum(m.min))msg+=' Unter Mindestbestand – steht auf der Bestellliste.';else if(lgBestand(m.id,ort)<0)msg+=' Achtung: Bestand in '+lgOrtN(ort)+' ist jetzt negativ.';
+ toast(msg);LB=null;$('#lbdlg').style.display='none';refresh();syncSoon(1500)};
+function lbStorno(id){const b=D.lagerbuch.get(id);if(!b||b.storno)return;const m=D.lager.get(b.lid)||{text:''};
+ const gl=b.grp?[...D.lagerbuch.values()].filter(x=>x.grp===b.grp&&!x.storno&&x.art!=='st'):[b];
+ ask('Buchung stornieren',LB_ART[b.art]+' vom '+de(b.d)+': '+m.text+' '+dez(numIn(b.menge))+(gl.length>1?' (mit der Gegenbuchung der Umbuchung)':'')+'. Das Programm bucht die Menge zurück, die Buchung bleibt sichtbar.',[['Abbrechen'],['Stornieren',()=>{
+  for(const x of gl){put('lagerbuch',{id:uid(),lid:x.lid,ort:x.ort,menge:-numIn(x.menge),art:'st',d:today(),text:'Storno der '+LB_ART[x.art]+' vom '+de(x.d),zu:x.id,ts:Date.now()},0);x.storno=today();x.ts=Date.now();put('lagerbuch',x,0)}
+  toast('Storniert.');refresh()},1]])}
+// Bestellliste
+function lgBestellDoc(lief){const ms=lgNach().filter(m=>((m.lieferant||'').trim()||'ohne Lieferant')===lief),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+ doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Bestellung'+(lief!=='ohne Lieferant'?' bei '+lief:''),20,22);
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text([CFG.firma,CFG.inhaber,CFG.strasse,CFG.plzort,[CFG.tel&&'Tel. '+CFG.tel,CFG.mail].filter(Boolean).join(' · ')].filter(Boolean),20,30);
+ doc.text('Datum: '+de(today()),190,30,{align:'right'});
+ doc.autoTable({startY:56,margin:{left:20,right:20},styles:{font:'helvetica',fontSize:9.5,cellPadding:2},headStyles:{fillColor:[0,109,184]},
+  head:[['Pos.','Bestell-Nr.','Material','Menge','Einheit']],body:ms.map((m,i)=>[String(i+1),m.bestellnr||'',m.text,dez(lgBestellMenge(m)),m.einheit||'']),columnStyles:{3:{halign:'right'}}});
+ let y=doc.lastAutoTable.finalY+10;doc.setFontSize(10);doc.text(doc.splitTextToSize('Bitte bestätigen Sie uns Liefertermin und Preise. Vielen Dank!',170),20,y);y+=14;doc.text(['Mit freundlichen Grüßen',CFG.inhaber||'',CFG.firma||''].filter(Boolean),20,y);
+ return{doc,ms,name:'Bestellung_'+(ascii(lief)||'Lieferant')+'_'+today()+'.pdf'}}
+function lgBestellPdf(lief){if(!window.jspdf)return toast('PDF-Baustein fehlt.');try{const x=lgBestellDoc(lief);if(!x.ms.length)return toast('Nichts zu bestellen.');saveFile(x.name,x.doc.output('blob'))}catch(e){console.error(e);toast('PDF-Fehler: '+e.message)}}
+function lgBestellMail(lief){if(!window.jspdf)return toast('PDF-Baustein fehlt.');const x=lgBestellDoc(lief);if(!x.ms.length)return toast('Nichts zu bestellen.');
+ const to=((CFG.lagerLief||{})[lief])||'',sub='Bestellung '+(CFG.firma||'')+' vom '+de(today()),body='Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Bestellung ('+x.ms.length+' Position'+(x.ms.length===1?'':'en')+'). Bitte bestätigen Sie uns Liefertermin und Preise.\n\n'+x.ms.map(m=>'- '+dez(lgBestellMenge(m))+' '+(m.einheit||'')+' '+m.text+(m.bestellnr?' (Bestell-Nr. '+m.bestellnr+')':'')).join('\n')+'\n\nMit freundlichen Grüßen\n'+(CFG.inhaber||'')+'\n'+(CFG.firma||'');
+ const ds=dsMail(),wb=!ds&&IS_WEB&&WEB.ready(),hx=!ds&&!!HX;
+ const form=`<label for="m_to">An (${esc(lief)})</label><input id="m_to" type="email" value="${esc(to)}" style="margin-bottom:10px"><input id="m_cc" type="hidden" value="">
+  <label for="m_sub">Betreff</label><input id="m_sub" value="${esc(sub)}" style="margin-bottom:10px"><label for="m_body">Text</label><textarea id="m_body" rows="10" style="margin-bottom:16px">${esc(body)}</textarea>`;
+ const merk=()=>{const t=$('#m_to').value.trim();if(t&&lief!=='ohne Lieferant'&&t!==to){CFG.lagerLief={...(CFG.lagerLief||{}),[lief]:t};saveCfg(0)}};
+ const senden=direct=>async()=>{const v=mailVals();$('#dlg>div').style.maxWidth='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.to))return toast('Bitte eine gültige E-Mail-Adresse eintragen.');merk();
+  const pdf=await blobB64(x.doc.output('blob')),html=v.body.split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join(''),req={to:v.to,cc:'',subject:v.subject,body:v.body,html,filename:x.name,pdf,send:direct,via:mailVia()};
+  let r;try{r=await(ds?window.desktopStore.mail(req):hx?helperMail(req):webMail(req))}catch(e){r={ok:false,error:e.message}}
+  if(r&&r.ok)toast(direct?'Bestellung an '+v.to+' gesendet.':'Entwurf liegt in Outlook.');else ask('E-Mail nicht gesendet',String(r&&r.error||'Unbekannter Fehler').slice(0,300),[['Schließen'],['PDF speichern',()=>saveFile(x.name,x.doc.output('blob')),1]])};
+ if(!ds&&!wb&&!hx){ask('Bestellung per E-Mail','Die PDF wird gespeichert und dein E-Mail-Programm geöffnet – dort die PDF anhängen.',[['Abbrechen'],['PDF speichern + Mailprogramm',async()=>{const v=mailVals();$('#dlg>div').style.maxWidth='';merk();if(await saveFile(x.name,x.doc.output('blob')))openMailto(v.to,'',v.subject,v.body)},1]],form);$('#dlg>div').style.maxWidth='640px';return}
+ ask('Bestellung per E-Mail','Die Bestellliste geht als PDF im Anhang mit. Die Adresse des Lieferanten merkt sich das Programm.',[['Abbrechen'],[mailVia()==='graph'?'Als Entwurf in Outlook':'In Outlook öffnen',senden(false)],['Sofort senden',senden(true),1]],form);$('#dlg>div').style.maxWidth='640px'}
+// Startliste: typisches Material eines Elektrobetriebs, Bestand 0. Beim ersten Öffnen des Lagers, wenn noch gar nichts darin ist
+// (nach dem Abgleich), feste Kennungen (st-…) gegen doppeltes Anlegen; Merker st--merker, damit Gelöschtes nicht wiederkommt.
+const LG_START=[
+ ['nym3x15','NYM-J 3x1,5 mm²','m',100],['nym5x15','NYM-J 5x1,5 mm²','m',50],['nym3x25','NYM-J 3x2,5 mm²','m',50],['nym5x25','NYM-J 5x2,5 mm²','m',50],
+ ['nym5x6','NYM-J 5x6 mm²','m',20],['nym5x10','NYM-J 5x10 mm²','m',0],['h07vk15sw','H07V-K 1,5 mm² schwarz','Rolle',1],['h07vk15bl','H07V-K 1,5 mm² blau','Rolle',1],
+ ['h07vk15gnge','H07V-K 1,5 mm² grün-gelb','Rolle',1],['h07vk16gnge','H07V-K 16 mm² grün-gelb (Potentialausgleich)','m',10],['h07rnf325','H07RN-F 3x2,5 mm² (Gummileitung)','m',25],
+ ['jystyfm','J-Y(St)Y 2x2x0,8 (Fernmelde)','m',50],['cat7','Datenkabel Cat.7','m',50],
+ ['geraetedose','Unterputz-Gerätedose 60 mm','Stk.',50],['hohlwanddose','Hohlwand-Gerätedose 68 mm','Stk.',20],['abzwup','Abzweigdose Unterputz','Stk.',20],['abzwap','Abzweigdose Aufputz IP65','Stk.',10],
+ ['wago412','Verbindungsklemme 2-fach (z. B. WAGO 221-412)','Stk.',100,'fahrzeug'],['wago413','Verbindungsklemme 3-fach (z. B. WAGO 221-413)','Stk.',100,'fahrzeug'],['wago415','Verbindungsklemme 5-fach (z. B. WAGO 221-415)','Stk.',50,'fahrzeug'],
+ ['rohrm20','Installationsrohr flexibel M20','m',25],['rohrm25','Installationsrohr flexibel M25','m',25],['nagelschelle','Nagelschellen 7–11 mm','Pkg.',2],
+ ['kabelbinder','Kabelbinder 200 mm','Pkg.',2,'fahrzeug'],['isoband','Isolierband','Rolle',5,'fahrzeug'],['aderend15','Aderendhülsen 1,5 mm²','Pkg.',1,'fahrzeug'],['aderend25','Aderendhülsen 2,5 mm²','Pkg.',1,'fahrzeug'],
+ ['schrumpf','Schrumpfschlauch-Sortiment','Pkg.',1],['gips','Schnellgips','Sack',1],['duebel6','Dübel 6 mm mit Schrauben','Pkg.',1,'fahrzeug'],
+ ['schuko','Schuko-Steckdose Unterputz','Stk.',10],['schukoap','Schuko-Steckdose Aufputz Feuchtraum','Stk.',4],['wechsel','Wechselschalter Unterputz','Stk.',5],['serie','Serienschalter Unterputz','Stk.',3],
+ ['taster','Taster Unterputz','Stk.',3],['rahmen1','Abdeckrahmen 1-fach','Stk.',10],['rahmen2','Abdeckrahmen 2-fach','Stk.',5],['rahmen3','Abdeckrahmen 3-fach','Stk.',3],
+ ['lsb10','LS-Schalter B10 1-polig','Stk.',3],['lsb16','LS-Schalter B16 1-polig','Stk.',6],['lsb163p','LS-Schalter B16 3-polig','Stk.',2],['fils','FI/LS-Schalter B16 30 mA','Stk.',2],
+ ['fi40','FI-Schalter 40 A 30 mA 4-polig Typ A','Stk.',1],['phasenschiene','Phasenschiene 3-polig','Stk.',2],['reihenkl','Reihenklemme N/PE','Stk.',20],
+ ['led27','LED-Leuchtmittel E27','Stk.',5],['rauchmelder','Rauchwarnmelder','Stk.',3]];
+function lgStart(){if(D.lager.size||!booted||(cloudTransport()&&syncInfo.state!=='ok'))return false;const orte=lgOrte(),o0=(orte[0]||{}).id||'werkstatt',ts=Date.now();
+ put('lager',{id:'st--merker',merker:1,aus:1,text:'',ts},0);   // Startliste angelegt – kommt nach dem Löschen nicht wieder
+ for(const [k,text,einheit,min,ort] of LG_START){const id='st-'+k;if(!D.lager.has(id))put('lager',{id,text,einheit,min:min?String(min):'',soll:'',ort:ort&&orte.some(o=>o.id===ort)?ort:o0,lieferant:'',bestellnr:'',notiz:'',start:1,ts},0)}
+ return true}
+$('#lgCsv').onclick=()=>{const orte=lgOrte(1);csvOut('Lagerbestand_'+today()+'.csv',[['Material','Einheit',...orte.map(o=>o.n),'Gesamt','Mindestbestand','Lieferant','Bestell-Nr.','Notiz']]
+ .concat(lgAktiv().map(m=>[m.text,m.einheit||'',...orte.map(o=>dez(lgBestand(m.id,o.id))),dez(lgBestand(m.id)),lgNum(m.min)?dez(lgNum(m.min)):'',m.lieferant||'',m.bestellnr||'',m.notiz||''])))};
+
 const startHot=d=>{restore=d||null};
 try{const h=window.claude?.hot;if(h&&h.ready)h.ready(startHot);else startHot(h?.data)}catch(e){}
 route();connect();
 }
+
 </script>
 </body>
 </html>

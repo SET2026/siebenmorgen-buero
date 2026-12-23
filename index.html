@@ -332,6 +332,9 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <div class="sec"><h2 id="kCount">Kundenliste</h2><input id="kQ" placeholder="Suchen: Name, Firma, Ort, Nummer" style="width:auto;flex:1 1 240px;max-width:360px"></div>
     <div id="kList"></div>
   </div>
+  <div class="card" id="cardKont"><div class="sec"><h2>Kunden als Outlook-Kontakte</h2></div>
+    <div class="dlgx"><p id="kontSt" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="kontAn" type="button">Outlook-Kontakte einschalten</button><button class="btn" id="kontAus" type="button" hidden>Ausschalten</button></div>
+    <p class="note" id="kontHandy" style="border:0;padding:8px 0 0">Damit die Kontakte auch im iPhone-Adressbuch erscheinen: iPhone-Einstellungen › Apps › Kontakte › Accounts › dein Microsoft-/Exchange-Konto › „Kontakte“ einschalten (in der Outlook-App: Einstellungen › Konto › „Kontakte speichern“). Am Android-Tablet in der Outlook-App: Einstellungen › Konto › „Kontakte synchronisieren“.</p></div></div>
 </section>
 
 <!-- Angebote -->
@@ -901,7 +904,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.5.4";
+const APP_VER="v1.5.5";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1177,8 +1180,10 @@ async function webLogin(silent){
  const q=new URLSearchParams({client_id:c.clientId,response_type:'code',redirect_uri:WEB.redirect(),response_mode:'query',scope:webScope(c),state:st,code_challenge:ch,code_challenge_method:'S256'});
  if(silent)q.set('prompt','none');if(c.account)q.set('login_hint',c.account);
  location.href=WEB.authority(c)+'authorize?'+q}
-const webScope=c=>MS_SCOPE+(c.cal||/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':'');   // Kalender nur, wenn eingeschaltet
-async function webToken(form){const c=WEB.cfg();form.set('client_id',c.clientId);form.set('scope',form.get('grant_type')==='refresh_token'?MS_SCOPE+(/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':''):webScope(c));
+// Kalender und Kontakte nur, wenn eingeschaltet oder schon einmal freigegeben
+const webScope=c=>MS_SCOPE+(c.cal||/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':'')+(c.kont||/Contacts\.ReadWrite/i.test(c.sc||'')?' Contacts.ReadWrite':'');
+const webFrei=c=>MS_SCOPE+(/Calendars\.ReadWrite/i.test(c.sc||'')?' Calendars.ReadWrite':'')+(/Contacts\.ReadWrite/i.test(c.sc||'')?' Contacts.ReadWrite':'');
+async function webToken(form){const c=WEB.cfg();form.set('client_id',c.clientId);form.set('scope',form.get('grant_type')==='refresh_token'?webFrei(c):webScope(c));
  const r=await fetch(WEB.authority(c)+'token',{method:'POST',body:form});const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.access_token)throw{error:(j.error||'Anmeldung fehlgeschlagen')+(j.error_description?': '+j.error_description.split('\r\n')[0]:''),status:401};
  WEB.tok=j.access_token;WEB.exp=Date.now()+((+j.expires_in||3600)-120)*1000;if(j.refresh_token)WEB.save({...WEB.cfg(),rt:j.refresh_token});if(j.scope)WEB.save({...WEB.cfg(),sc:j.scope});return j}
@@ -1204,7 +1209,8 @@ async function webBoot(){
  const h=location.hash.match(/setup=([^&]+)/);if(h){const [cid,tid]=decodeURIComponent(h[1]).split('~');WEB.save({...WEB.cfg(),clientId:cid||'',tenantId:tid||''});history.replaceState(null,'',location.pathname);toast('Einrichtung übernommen – jetzt mit Microsoft 365 anmelden.');go('einstellungen')}
  const u=new URLSearchParams(location.search);
  if(u.get('code')||u.get('error')){const pk=JSON.parse(sessionStorage.getItem('smb-pkce')||'{}');history.replaceState(null,'',location.pathname);sessionStorage.removeItem('smb-pkce');
-  if(u.get('error')){if(WEB.cfg().cal&&!/Calendars/i.test(WEB.cfg().sc||'')){WEB.save({...WEB.cfg(),cal:false});CFG.kal=false;toast('Die Kalender-Freigabe wurde nicht erteilt – das Programm erinnert nur auf der Startseite.')}if(u.get('error')!=='login_required'&&u.get('error')!=='interaction_required')toast('Anmeldung nicht möglich: '+(u.get('error_description')||u.get('error')).slice(0,160));setSync('fehler','Bitte bei Microsoft 365 anmelden (Einstellungen).')}
+  if(u.get('error')){if(WEB.cfg().cal&&!/Calendars/i.test(WEB.cfg().sc||'')){WEB.save({...WEB.cfg(),cal:false});CFG.kal=false;toast('Die Kalender-Freigabe wurde nicht erteilt – das Programm erinnert nur auf der Startseite.')}
+   if(WEB.cfg().kont&&!/Contacts/i.test(WEB.cfg().sc||'')){WEB.save({...WEB.cfg(),kont:false});CFG.kont=false;toast('Die Kontakte-Freigabe wurde nicht erteilt – es werden keine Outlook-Kontakte angelegt.')}if(u.get('error')!=='login_required'&&u.get('error')!=='interaction_required')toast('Anmeldung nicht möglich: '+(u.get('error_description')||u.get('error')).slice(0,160));setSync('fehler','Bitte bei Microsoft 365 anmelden (Einstellungen).')}
   else if(pk.st===u.get('state')){try{await webToken(new URLSearchParams({grant_type:'authorization_code',code:u.get('code'),redirect_uri:WEB.redirect(),code_verifier:pk.v}));
     sessionStorage.removeItem('smb-auto');const me=await(await gx('GET','/me?$select=mail,userPrincipalName')).json().catch(()=>({}));WEB.save({...WEB.cfg(),account:me.mail||me.userPrincipalName||''});toast('Angemeldet als '+(WEB.cfg().account||'Microsoft 365')+'.')}
    catch(e){toast(String(e.error||e.message).slice(0,200))}}}
@@ -1423,7 +1429,7 @@ document.addEventListener('click',e=>{
 /* ================= Kunden ================= */
 function kStats(id){const AN=[...D.angebote.values()].filter(o=>o.kundeId===id),RE=[...D.rechnungen.values()].filter(o=>o.kundeId===id);
  return{AN,RE,umsatz:r2(RE.filter(o=>o.status==='bezahlt').reduce((s,o)=>s+calc(o).brutto,0)),offen:r2(RE.filter(o=>o.status==='offen').reduce((s,o)=>s+calc(o).brutto,0))}}
-function renderKunden(){
+function renderKunden(){kontZeigen();
  const q=($('#kQ').value||'').toLowerCase();
  const all=[...D.kunden.values()].sort((a,b)=>(a.knr||'').localeCompare(b.knr||''));
  const list=all.filter(k=>!q||[k.knr,k.firma,k.name,k.plzort,k.strasse,k.email,k.tel].join(' ').toLowerCase().includes(q));
@@ -2566,7 +2572,7 @@ async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=fa
   merk('dat',j.fid,{od:r.od,on:r.on,t:Date.now()});e.od=r.od;e.on=r.on;e.up=j.fid;await put('formulare',f,0);ch=true}
  return ch}
 async function dateienRun(){
- if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='';
+ if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='',fehlerK='';
  try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
@@ -2575,10 +2581,11 @@ async function dateienRun(){
    try{if(await datForm(f0.id,k))ch=true}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
   if(ablageMoeglich()){const kz=await kundenRun();if(kz.ch)ch=true;if(kz.fehler)fehler=fehler||kz.fehler}
+  try{if(await kontRun())ch=true}catch(e){if(e&&(e.net||e.status===401))throw e;fehlerK=String((e&&(e.error||e.message))||e);console.warn('Outlook-Kontakte',e)}
   const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler;
   const fz=await firmaRun();if(fz.ch)ch=true;datInfo.firma=fz.fehler;fehlerF=fz.fehler}
  catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}
- finally{datBusy=false;datInfo={fehler,aus:fehlerA,firma:fehlerF};await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen();if(view==='ausgaben')renderAus();if(view==='inventar')renderInv();if(view==='fristen')renderFr()}}
+ finally{datBusy=false;datInfo={fehler,aus:fehlerA,firma:fehlerF,kont:fehlerK};if(view==='kunden')kontZeigen();await saveNow(true);if(ch)syncSoon(800);if(view==='vorort')renderVorort();else datZeigen();if(view==='ausgaben')renderAus();if(view==='inventar')renderInv();if(view==='fristen')renderFr()}}
 function datZeigen(){const n=ablageMoeglich()?datZahl():0,el=$('#fmInfo');
  if(el){const t=datInfo.fehler?'Ablage in OneDrive gerade nicht möglich: '+datInfo.fehler.slice(0,160)+' – die Dateien bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
    :n?n+(n>1?' Dateien warten':' Datei wartet')+' auf das Ablegen in OneDrive. Das passiert beim Abgleich von selbst, sobald Internet da ist.':'';el.hidden=!t;el.textContent=t}
@@ -3334,6 +3341,54 @@ $('#kalAn').onclick=async()=>{CFG.kal=true;saveCfg(0);await flushAll().catch(()=
   if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung – bitte die Kalender-Freigabe bestätigen.');
   let n=0;const t=setInterval(async()=>{const s=await DS.msStatus().catch(()=>null);if((s&&s.calOk)||++n>90){clearInterval(t);if(s&&s.calOk){PCMS=s;kalZeigen();toast('Kalender freigegeben.');syncSoon(500)}}},2000)}};
 $('#kalAus').onclick=()=>ask('Outlook-Kalender ausschalten','Das Programm trägt keine neuen Termine mehr ein. Bereits eingetragene Termine bleiben in deinem Kalender.',[['Abbrechen'],['Ausschalten',()=>{CFG.kal=false;saveCfg(0);kalZeigen()},1]]);
+
+/* ---- Kunden als Outlook-Kontakte (nur auf Wunsch: Freigabe „Kontakte“) ----
+   Jeder Kunde mit endgültiger Nummer wird ein Kontakt; Kennung in k.kt {id,h}. Der Kontakt trägt die Kunden-Kennung als
+   eigene Eigenschaft (findet ihn auch von einem anderen Gerät). Gibt es schon einen Kontakt mit derselben E-Mail, wird er
+   verknüpft und gepflegt (Name, Firma, Adresse, Telefon, E-Mail); eigene Notizen und Kategorien darin bleiben. Gelöschte
+   Kunden bleiben als Kontakt erhalten. */
+const KT_EP='String {8a3c5d2e-6b41-4f7a-9c1d-5e2f7a9b3c64} Name SiebenmorgenKunde';
+const kontOk=()=>!!(CFG.kont&&cloudTransport()&&kontFrei());
+const kontFrei=()=>DS&&DS.drive?!!(PCMS&&PCMS.kontOk):IS_WEB&&/Contacts\.ReadWrite/i.test(WEB.cfg().sc||'');
+function kontDaten(k){const nm=String(k.name||'').trim(),t=nm?nm.split(/\s+/):[];let firma=String(k.firma||'').trim();
+ const m=/^\s*(\d{4,5})\s+(.+)$/.exec(k.plzort||''),adr={street:String(k.strasse||'').trim(),postalCode:m?m[1]:'',city:m?m[2].trim():String(k.plzort||'').trim(),countryOrRegion:'Deutschland'};
+ const privat=k.typ==='privat'||!firma;if(privat)firma='';
+ const tel=String(k.tel||'').trim(),mobil=/^(\+49\s*|0049\s*|0)1[5-7]/.test(tel.replace(/[\s\/-]/g,''));
+ const c={givenName:t.length>1?t.slice(0,-1).join(' '):'',surname:t.length?t[t.length-1]:'',displayName:privat?(nm||firma):firma+(nm?' ('+nm+')':''),
+  fileAs:privat?(t.length>1?t[t.length-1]+', '+t.slice(0,-1).join(' '):nm):firma,companyName:firma,title:k.anrede&&k.anrede!=='keine'?k.anrede:'',
+  emailAddresses:k.email?[{address:String(k.email).trim(),name:nm||firma}]:[],mobilePhone:mobil?tel:'',businessPhones:!mobil&&tel&&!privat?[tel]:[],homePhones:!mobil&&tel&&privat?[tel]:[],
+  homeAddress:privat?adr:{},businessAddress:privat?{}:adr};
+ return c}
+const kontHash=c=>{const s=JSON.stringify(c);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)};
+const odq=v=>encodeURIComponent("'"+String(v).replace(/'/g,"''")+"'");
+async function kontSuchen(k){
+ let r=await gr('GET','/me/contacts?$filter='+encodeURIComponent("singleValueExtendedProperties/Any(ep: ep/id eq '"+KT_EP+"' and ep/value eq ")+odq(k.id)+encodeURIComponent(')')+'&$select=id&$top=1');
+ if(r.s!==200)throw grErr(r);let v=(r.j().value||[])[0];if(v)return v.id;
+ if(!k.email)return null;
+ r=await gr('GET','/me/contacts?$filter='+encodeURIComponent('emailAddresses/any(a: a/address eq ')+odq(String(k.email).trim())+encodeURIComponent(')')+'&$select=id&$top=1');
+ if(r.s!==200)throw grErr(r);v=(r.j().value||[])[0];return v?v.id:null}
+async function kontRun(){if(!kontOk())return false;let ch=false;
+ for(const k0 of[...D.kunden.values()]){if(!k0.knr||k0.nrV)continue;const c=kontDaten(k0),h=kontHash(c);if(k0.kt&&k0.kt.id&&k0.kt.h===h)continue;
+  const ep={singleValueExtendedProperties:[{id:KT_EP,value:k0.id}]};let id=k0.kt&&k0.kt.id,r=null;
+  if(id){r=await gr('PATCH','/me/contacts/'+encodeURIComponent(id),{...c,...ep});if(r.s===404){r=null;id=null}else if(r.s!==200)throw grErr(r)}
+  if(!r){id=await kontSuchen(k0);
+   if(id){r=await gr('PATCH','/me/contacts/'+encodeURIComponent(id),{...c,...ep});if(r.s!==200)throw grErr(r)}
+   else{r=await gr('POST','/me/contacts',{...c,...ep,categories:['Kunde'],personalNotes:'Kunde '+k0.knr+' – angelegt von Siebenmorgen Büro'});if(r.s!==201&&r.s!==200)throw grErr(r);id=r.j().id}}
+  const k=D.kunden.get(k0.id);if(!k||!id)continue;k.kt={id,h};await put('kunden',k,0);ch=true}
+ return ch}
+function kontZeigen(){const el=$('#kontSt');if(!el)return;const frei=kontFrei(),n=[...D.kunden.values()].filter(k=>k.kt&&k.kt.id).length;
+ el.innerHTML=!cloudTransport()?'Erst mit Microsoft 365 anmelden (Einstellungen).'
+  :CFG.kont&&frei?'Eingeschaltet ✓ – jeder Kunde steht als Kontakt in deinem Outlook ('+n+' von '+[...D.kunden.values()].filter(k=>k.knr&&!k.nrV).length+'). Änderungen am Kunden übernimmt das Programm beim Abgleich.'+(datInfo.kont?' <span class="tag ueber">'+esc(String(datInfo.kont).slice(0,120))+'</span>':'')
+  :CFG.kont?'Eingeschaltet, aber Microsoft 365 hat die Kontakte noch nicht freigegeben. Bitte einmal neu anmelden und die Freigabe bestätigen.'
+  :'Aus. Wenn du es einschaltest, fragt Microsoft einmal nach der Freigabe für deine Kontakte. Danach legt das Programm jeden Kunden als Kontakt an – auch die bisherigen. Gibt es schon einen Kontakt mit derselben E-Mail-Adresse, wird dieser übernommen statt doppelt angelegt.';
+ $('#kontAn').hidden=!cloudTransport()||(CFG.kont&&frei);$('#kontAn').textContent=CFG.kont&&!frei?'Kontakte freigeben':'Outlook-Kontakte einschalten';$('#kontAus').hidden=!CFG.kont;$('#kontHandy').hidden=!(CFG.kont&&frei)}
+$('#kontAn').onclick=async()=>{CFG.kont=true;saveCfg(0);await flushAll().catch(()=>{});
+ if(kontFrei()){kontZeigen();toast('Kontakte eingeschaltet – die Kunden werden beim nächsten Abgleich eingetragen.');syncSoon(500);return}
+ if(IS_WEB){WEB.save({...WEB.cfg(),kont:true});webLogin(false);return}
+ if(DS&&DS.msLogin){const st=await DS.msStatus().catch(()=>({}));const r=await DS.msLogin({clientId:st.clientId,tenantId:st.tenantId,kont:true});
+  if(!r.ok)return toast(r.error||'Anmeldung nicht möglich.');toast('Der Browser öffnet die Microsoft-Anmeldung – bitte die Freigabe für die Kontakte bestätigen.');
+  let n=0;const t=setInterval(async()=>{const s=await DS.msStatus().catch(()=>null);if((s&&s.kontOk)||++n>90){clearInterval(t);if(s&&s.kontOk){PCMS=s;kontZeigen();toast('Kontakte freigegeben.');syncSoon(500)}}},2000)}};
+$('#kontAus').onclick=()=>ask('Outlook-Kontakte ausschalten','Das Programm legt keine neuen Kontakte mehr an und ändert keine. Die vorhandenen Kontakte bleiben in deinem Outlook.',[['Abbrechen'],['Ausschalten',()=>{CFG.kont=false;saveCfg(0);kontZeigen()},1]]);
 
 /* ================= Fahrtenbuch ================= */
 const FT_ART={b:'betrieblich',p:'privat',w:'Wohnung – Betrieb'};

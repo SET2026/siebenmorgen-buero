@@ -244,7 +244,7 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 .scE{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;background:none;touch-action:none;cursor:move}.scE::after{content:'';position:absolute;inset:12px;border-radius:50%;border:3px solid #fff;background:#0070BA;box-shadow:0 1px 5px rgba(0,0,0,.5)}.scE:focus-visible{outline:3px solid #fff;border-radius:50%}
 #scLupe{position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;pointer-events:none}#scLupe.lure{left:auto;right:8px}#scLupe[hidden]{display:none}
 .scfuss{padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}.scfuss>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scfuss .chk{color:#fff;margin:0}.scfuss .btn:not(.p){background:none;border-color:#7F9BB5;color:#fff}.scfuss>div:last-child{margin-inline-start:auto}
-.aubel{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:320px;margin-bottom:8px;background:var(--field)}
+.aulese{font-size:14px;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--field);line-height:1.5}.aulese .btn{margin-left:6px}#audlg .gelesen{box-shadow:inset 4px 0 0 #0070BC}.aubel{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:320px;margin-bottom:8px;background:var(--field)}
 .aubel img{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff}
 .aubel.leer{padding:12px;font-size:14px;max-width:none}
 .aubtn{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -823,7 +823,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   <div class="sec"><h2 id="auT">Ausgabe</h2><span class="status" id="auNr"></span></div>
   <div class="in">
     <div class="w note" id="auMail" hidden></div>
-    <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s" id="auSchn" hidden>Zuschneiden</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div>
+    <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s" id="auSchn" hidden>Zuschneiden</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div><div class="aulese" id="auLese" role="status" hidden></div>
       <label class="chk" id="auEigenBox"><input type="checkbox" id="au_eigen" data-au="eigen"> Kein Beleg vorhanden – Eigenbeleg erstellen</label></div>
     <div><label for="au_datum">Belegdatum</label><input type="date" id="au_datum" data-au="datum"></div>
     <div><label for="au_brutto">Betrag brutto in €</label><input id="au_brutto" data-au="brutto" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
@@ -1035,7 +1035,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.11.1";
+const APP_VER="v1.12.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -2898,7 +2898,7 @@ $('#auList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-au]
 /* ---- Ausgaben: Dialog ---- */
 let AU=null,auNeu=false,auURL=null,auAlt=null;
 function aLeer(){return{id:uid(),datum:today(),lieferant:'',text:'',kat:'material',brutto:'',satz:'19',zahlart:'bank',bezahltAm:today(),belegnr:'',eigen:false,beleg:null,ts:Date.now()}}
-function aDialog(id,blob,vor){const a=id&&D.ausgaben.get(id);auNeu=!a;auOrig=null;AU=a?clone(a):{...aLeer(),...(vor||{})};auAlt=a?clone(a):null;
+function aDialog(id,blob,vor){const a=id&&D.ausgaben.get(id);auNeu=!a;auOrig=null;auHand=new Set(vor?[...Object.keys(vor),...(vor.zahlart?['zahl']:[])]:[]);auVor=null;bsLauf++;bsInfo('');Object.values(BS_F).forEach(s=>$(s).classList.remove('gelesen'));AU=a?clone(a):{...aLeer(),...(vor||{})};auAlt=a?clone(a):null;
  $('#auT').textContent=auNeu?'Neue Ausgabe':'Ausgabe';
  $('#au_kat').innerHTML=KATS.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('');
  $('#auLief').innerHTML=[...new Set([...D.ausgaben.values()].map(x=>x.lieferant).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).map(x=>`<option value="${esc(x)}">`).join('');
@@ -3050,18 +3050,18 @@ let auOrig=null;   // Originalfoto zum Nachschneiden, nur solange der Dialog off
 async function aBelegNeu(file,q0){const a=AU;if(!a)return;$('#auRech').textContent='Beleg wird verarbeitet …';
  try{let blob,typ,w,h;
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name||'')){if(file.size>20*1048576)throw new Error('Die PDF-Datei ist größer als 20 MB.');blob=file;typ='pdf'}
-  else{const s=await scScan(file,q0);if(AU!==a)return;if(!s){auStand();return}({b:blob,w,h}=s);typ='jpg';auOrig={a,file,q:s.q,dreh:s.dreh}}
+  else{if(auNeu&&bsAn())bsWerk().catch(()=>{});const s=await scScan(file,q0);if(AU!==a)return;if(!s){auStand();return}({b:blob,w,h}=s);typ='jpg';auOrig={a,file,q:s.q,dreh:s.dreh}}
   const id=uid()+'.'+typ;await FS.put(id,blob);if(AU!==a){FS.del(id);return}
   const alt=a.beleg;if(alt&&alt.f&&alt.f!==id&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===alt.f))FS.del(alt.f).catch(()=>{});   // ungespeicherter Zwischenstand
   a.beleg={f:id,typ,w,h,od:alt&&alt.od&&alt.typ===typ?alt.od:null};   // gleiche Dateiart: dieselbe Datei in OneDrive überschreiben
   if(alt&&alt.od&&alt.typ!==typ)a.weg=[...(a.weg||[]),alt.od];
-  a.eigen=false;$('#au_eigen').checked=false;auBeleg();auStand();
+  a.eigen=false;$('#au_eigen').checked=false;auBeleg();auStand();bsStart(a,blob,typ);
   if(!FS.dauerhaft())toast('Hinweis: In dieser Ansicht bleiben Belege nur bis zum Schließen erhalten.')}
  catch(e){console.error(e);toast('Beleg konnte nicht übernommen werden: '+((e&&e.message)||e));auStand()}}
-$('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!AU)return;
+$('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!AU)return;{const h=k||(el.id==='au_zahl'?'zahl':'');if(h){auHand.add(h);el.classList.remove('gelesen')}}
  if(k){AU[k]=el.type==='checkbox'?el.checked:el.value;
   if(k==='lieferant'&&auNeu){const v=el.value.trim().toLowerCase(),alt=v&&[...D.ausgaben.values()].filter(x=>(x.lieferant||'').trim().toLowerCase()===v).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
-   if(alt){AU.kat=alt.kat;AU.satz=alt.satz;AU.zahlart=alt.zahlart==='offen'?'bank':alt.zahlart;$('#au_kat').value=AU.kat;$('#au_satz').value=AU.satz;if($('#au_zahl').value!=='offen')$('#au_zahl').value=AU.zahlart}}   // wie beim letzten Mal
+   if(alt&&!auVor){AU.kat=alt.kat;AU.satz=alt.satz;AU.zahlart=alt.zahlart==='offen'?'bank':alt.zahlart;$('#au_kat').value=AU.kat;$('#au_satz').value=AU.satz;if($('#au_zahl').value!=='offen')$('#au_zahl').value=AU.zahlart}}   // wie beim letzten Mal
   if(k==='eigen')auBeleg();
   if(k==='datum'&&auNeu&&$('#au_zahl').value!=='offen'){AU.bezahltAm=el.value;$('#au_bez').value=el.value}}
  if(el.id==='au_zahl'){if(el.value!=='offen'){AU.zahlart=el.value;if(!AU.bezahltAm){AU.bezahltAm=AU.datum||today();$('#au_bez').value=AU.bezahltAm}}}
@@ -3069,7 +3069,7 @@ $('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!A
 $('#auSchn').onclick=async()=>{const a=AU;if(!a)return;if(auOrig&&auOrig.a===a)return aBelegNeu(auOrig.file,auOrig);const b=await aBelegBlob(a);if(AU!==a)return;if(b)aBelegNeu(b);else toast('Der Beleg ist auf diesem Gerät noch nicht da.')};
 $('#auCamB').onclick=()=>$('#auCam').click();$('#auPickB').onclick=()=>$('#auPick').click();
 ['#auCam','#auPick'].forEach(s=>$(s).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)aBelegNeu(f)}));
-$('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];if(a.xml){if(a.xml.od)a.weg=[...(a.weg||[]),a.xml.od];if(!(auAlt&&auAlt.xml))FS.del(a.xml.f).catch(()=>{});a.xml=null}
+$('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;bsLauf++;bsZurueck();bsInfo('');const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];if(a.xml){if(a.xml.od)a.weg=[...(a.weg||[]),a.xml.od];if(!(auAlt&&auAlt.xml))FS.del(a.xml.f).catch(()=>{});a.xml=null}
  if(!(auAlt&&auAlt.beleg&&auAlt.beleg.f===b.f))FS.del(b.f).catch(()=>{});a.beleg=null;auBeleg();auStand()};
 function auZu(){$('#audlg').style.display='none';if(auURL){URL.revokeObjectURL(auURL);auURL=null}
  if(AU&&AU.beleg&&AU.beleg.f&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===AU.beleg.f)&&!D.ausgaben.has(AU.id))FS.del(AU.beleg.f).catch(()=>{});if(AU&&AU.xml&&!D.ausgaben.has(AU.id))FS.del(AU.xml.f).catch(()=>{});AU=null}
@@ -4096,6 +4096,117 @@ function erLief(T,k){const n=erNorm(T),ich=erNorm(CFG.firma),alt=[...new Set([..
  if(v&&!/@|no-?reply|^(rechnung|buchhaltung|invoice|billing|service|info|kundenservice|support)/i.test(v))return v.slice(0,60);
  return(l[0]||(!frei&&dom?dom[0].toUpperCase()+dom.slice(1):v)||'').slice(0,60)}
 
+/* ---- Beleg lesen: Texterkennung auf dem Gerät (Tesseract, lib/ocr), danach Vorschläge für die Felder ---- */
+// Häufige Geschäfte: Schreibweise auf dem Bon, Name, Kategorie
+const BS_LADEN=[[/\bbauhaus\b/i,'Bauhaus','material'],[/\bhornbach\b/i,'Hornbach','material'],[/\bobi\b/i,'OBI','material'],[/\btoom\b/i,'toom Baumarkt','material'],[/\bhagebau/i,'hagebaumarkt','material'],[/\bglobus\s?baumarkt/i,'Globus Baumarkt','material'],[/\braiffeisen/i,'Raiffeisen','material'],[/\bw(?:ü|u|ii)rth\b/i,'Würth','material'],[/\bsonepar\b/i,'Sonepar','material'],[/\brexel\b/i,'Rexel','material'],[/\bconrad\b/i,'Conrad Electronic','material'],[/\breichelt\b/i,'reichelt elektronik','material'],[/\bmedia\s?markt\b/i,'MediaMarkt','buero'],[/\bsaturn\b/i,'Saturn','buero'],
+ [/\baral\b/i,'Aral','kfz'],[/\bshell\b/i,'Shell','kfz'],[/\besso\b/i,'Esso','kfz'],[/\bjet[- ]tankstelle/i,'JET','kfz'],[/\btotal\s?energies\b/i,'TotalEnergies','kfz'],[/\bavia\b/i,'AVIA','kfz'],[/\bagip\b|\beni\b/i,'Eni','kfz'],[/\ba\.?t\.?u\b/i,'A.T.U','kfz'],[/\bdeutsche\s?post\b/i,'Deutsche Post','porto'],[/\bdhl\b/i,'DHL','porto'],[/\bstaples\b/i,'Staples','buero'],[/\bikea\b/i,'IKEA','buero'],
+ [/\brewe\b/i,'REWE',''],[/\bedeka\b/i,'EDEKA',''],[/\bkaufland\b/i,'Kaufland',''],[/\blidl\b/i,'Lidl',''],[/\baldi\b/i,'ALDI',''],[/\bpenny\b/i,'PENNY',''],[/\brossmann\b/i,'Rossmann',''],[/\bdm[- ]drogerie/i,'dm-drogerie markt','']];
+// Typische Lesefehler in Zahlen und Datumsangaben glätten
+function bsGlatt(z){return String(z).replace(/[’`´]/g,"'").replace(/[—–]/g,'-').replace(/(\d)[oO](?=[\d.,])/g,'$10').replace(/([.,]\s?)[oO](?=[oO\d]\b)/g,'$10').replace(/([.,]\d)[oO]\b/g,'$10').replace(/([.,])0[oO]\b/g,'$100').replace(/(\d)[lI|](?=[.,]\d)/g,'$11')
+ .replace(/(\d)\s*([.,])\s*(\d\d)(?![\d.,]|\s?[.]\s?\d)/g,(m,a,b,c)=>a+b+c).replace(/\b(\d\d)\s?[.,:]{1,2}\s?(\d\d)\s?[.,:]{1,2}\s?(20\d\d)\b/g,'$1.$2.$3').replace(/\b(\d\d)[.,:]{1,2}(\d\d)[.,:]{1,2}(\d\d)(?=\s+\d\d:\d\d\b)/g,'$1.$2.$3').replace(/\b(\d{1,2})\s?[.\/-]\s?(\d{1,2})\s?[.\/-]\s?(20\d\d|\d\d)\b(?![.,]?\d)/g,'$1.$2.$3')}
+function bsLesen(text,k){k=k||{};const Z=String(text||'').split('\n').map(s=>bsGlatt(s).trim()).filter(s=>/[A-Za-z0-9]{2}/.test(s)),T=Z.join('\n'),hin=[],o={datum:'',brutto:null,satz:null,lief:'',nr:'',zahl:'',kat:'',teile:null,sicher:false,hin};
+ if(T.length<20)return o;const am=k.am||today();
+ const G=Z.map(z=>erGeld(z).map(v=>Math.round(v*100))),alle=new Set(G.flat().map(Math.abs).filter(v=>v>0));
+ const SUM=/zu\s?zahlen|[s5]u[mnh]{1,3}e\b|gesamt|\btotal\b|end-?\s?betrag|rechnungs-?\s?betrag|zahl-?\s?betrag|kauf-?\s?betrag|\bbal(?:ance)?\b/i,NICHT=/zwischen|netto|rabatt|r(?:ü|u|ii)ck|gespart|punkte|skonto|menge|artikel(?:anzahl)?\s*:/i,STEU=/m(?:w|vv|u)st|ust\b|steuer/i,KARTE=/girocard|giro\s?card|\bec\b|ec-?\s?(?:karte|cash)|kartenzahlung|mastercard|maestro|\bvisa\b|v\s?pay|kontaktlos|contactless|lastschrift|american express|apple pay|google pay/i,BAR=/^\W*(?:bar(?:geld|zahlung)?|gegeben)\b/i;
+ // Steuer: netto + Steuer = brutto, zuerst innerhalb einer Zeile
+ const st={};for(let i=0;i<Z.length;i++){const g=[...new Set(G[i].map(Math.abs))];for(const s of[19,7])for(const b of g)for(const u of g)if(b>u&&u>1&&Math.abs(u-b*s/(100+s))<=1.01&&g.includes(b-u)&&!(st[s]>b))st[s]=b}
+ const P=new Map(),plus=(c,n,w)=>{c=Math.abs(c);if(c>0){const x=P.get(c)||{n:0,w:new Set()};if(!x.w.has(w)){x.w.add(w);x.n+=n}P.set(c,x)}};
+ for(const [s,b] of Object.entries(st))plus(b,5,'steuer');
+ if(st[19]&&st[7]&&st[19]!==st[7])plus(st[19]+st[7],alle.has(st[19]+st[7])?7:2,'beide');
+ let erst=-1;
+ Z.forEach((z,i)=>{let g=G[i];if(SUM.test(z)&&!NICHT.test(z)){if(!g.length&&G[i+1]&&!STEU.test(Z[i+1]))g=G[i+1];if(g.length){const steuerzeile=STEU.test(z);if(!steuerzeile){if(erst<0)erst=i;plus(g[g.length-1],5,'summe')}else plus(Math.max(...g.map(Math.abs)),1,'summe2')}}
+  else if(KARTE.test(z)||/^\W*betrag\b/i.test(z)){if(!g.length&&G[i+1])g=G[i+1];if(g.length)plus(g[g.length-1],3,'karte')}
+  else if(BAR.test(z)&&g.length)plus(g[g.length-1],1,'bar')});
+ // bar gegeben minus Rückgeld, Summe der Posten, Steuer passt zum Betrag
+ const rz=Z.findIndex(z=>/r(?:ü|u|ii)ck/i.test(z)),bz=Z.findIndex(z=>BAR.test(z)||/gegeben/i.test(z));if(rz>=0&&bz>=0&&G[rz].length&&G[bz].length){const d=Math.abs(G[bz][G[bz].length-1])-Math.abs(G[rz][G[rz].length-1]);if(d>0&&alle.has(d))plus(d,4,'rueck')}
+ if(erst>0){let s=0;for(let i=0;i<erst;i++)if(G[i].length&&!/zwischen|\bx\b|\*|€\/|\/(?:kg|l|st)|summe/i.test(Z[i]))s+=G[i][G[i].length-1];if(alle.has(s))plus(s,3,'posten')}
+ for(const [c,x] of P)for(const s of[19,7]){const u=[...alle].find(u=>u>4&&Math.abs(u-c*s/(100+s))<=1.01);if(u&&!st[s]&&Z.some((z,i)=>G[i].some(v=>Math.abs(v)===u)&&(STEU.test(z)||new RegExp('^\\W*[A-E]?\\W*'+s+'\\b').test(z)||new RegExp('\\b'+s+'(?:[.,]0{1,2})?\\s?%').test(z)))){x.n+=3;x.s=s}}
+ for(const [c,x] of P)if(G.flat().filter(v=>Math.abs(v)===c).length>1)x.n+=1;
+ const R=[...P].sort((a,b)=>b[1].n-a[1].n||b[0]-a[0]);let b=0;
+ if(R.length&&R[0][1].n>=4){b=R[0][0];o.brutto=b/100;o.sicher=R[0][1].n>=8&&(R.length<2||R[0][1].n-R[1][1].n>=2)}
+ // Steuersatz. Zwei Sätze, aber nur eine Steuerzeile lesbar: der Rest muss zum anderen Satz passen
+ for(const [s,t] of[[19,7],[7,19]])if(b&&st[s]&&!(st[t]>0&&Math.abs(st[s]+st[t]-b)<=1)&&st[s]<b){const x=b-st[s];if(new RegExp('\\b'+t+'(?:[.,]\\s?0{1,2})?\\s?%').test(T)&&[...alle].some(u=>Math.abs(u-x*t/(100+t))<=1.01))st[t]=x}
+ const S=s=>new RegExp('\\b'+s+'(?:[.,]\\s?0{1,2})?\\s?%').test(T);
+ if(st[19]&&st[7]&&Math.abs(st[19]+st[7]-b)<=1){o.teile={19:st[19]/100,7:st[7]/100}}
+ else if(st[19]===b&&b)o.satz=19;else if(st[7]===b&&b)o.satz=7;else if(b&&P.get(b).s&&!S(P.get(b).s===19?7:19))o.satz=P.get(b).s;
+ else if(S(19)&&!S(7))o.satz=19;else if(S(7)&&!S(19))o.satz=7;else if(S(7)&&S(19))hin.push(BS_BEIDE);
+ o.beide=S(19)&&S(7);if(o.beide&&!o.teile){o.satz=null;if(b&&(st[19]===b||st[7]===b))o.sicher=false}   // sonst gälte ein Teilbetrag als Summe
+ if(o.satz===null&&!o.teile&&!S(19)&&!S(7)&&/(?:umsatz)?steuerfrei|steuerbefreit|§\s?4\s?(?:nr\.?\s?\w+\s?)?ustg/i.test(T))o.satz=0;
+ if(o.satz===null&&!o.teile&&/kleinunternehmer|§\s?19\s?(?:abs\.?\s?1\s?)?ustg/i.test(T)){o.satz=0;hin.push('Kleinunternehmer – keine Umsatzsteuer')}
+ // Datum: das am häufigsten genannte, eine Uhrzeit oder „Datum“ daneben zählt mehr
+ const dz=new Map();for(const z of Z)for(const m of z.matchAll(new RegExp(ER_DAT,'g'))){const d=erDatum(m[0]);if(!d||d>am||d<addDays(am,-730))continue;dz.set(d,(dz.get(d)||0)+1+(/\d\d:\d\d/.test(z)?2:0)+(/datum|date/i.test(z)?2:0)-(/liefer|bestell|geboren|seit/i.test(z)?1:0))}
+ o.datum=([...dz].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0]||[''])[0];
+ // Geschäft: schon einmal erfasst, bekannte Kette, Firma mit Rechtsform, sonst die erste richtige Zeile
+ const n=erNorm(T),ich=erNorm(CFG.firma),alt=[...new Set([...D.ausgaben.values()].map(a=>(a.lieferant||'').trim()).filter(Boolean))].filter(l=>erNorm(l).length>=4&&erNorm(l)!==ich&&n.includes(erNorm(l))).sort((a,b)=>b.length-a.length)[0];
+ const lad=BS_LADEN.map(l=>({l,i:T.search(l[0])})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i)[0];
+ if(alt)o.lief=alt;else if(lad){o.lief=lad.l[1]}else{o.lief=erLief(T,{});if(!o.lief){const z=Z.slice(0,5).find(z=>(z.match(/[A-Za-zÄÖÜäöüß]/g)||[]).length>=5&&!/\d{5}|stra(?:ß|ss)e|str\.|tel|www|@|rechnung|quittung|kassenbon|beleg|willkommen|datum/i.test(z)&&(z.match(/[A-Za-zÄÖÜäöüß\s&.\-]/g)||[]).length>z.length*.8&&/[A-Za-zÄÖÜäöüß]{4}/.test(z)&&z.length/z.split(/\s+/).length>=4);if(z)o.lief=z.replace(/^[^A-Za-zÄÖÜäöü]+|[^A-Za-zÄÖÜäöüß.]+$/g,'').slice(0,60)}}
+ if(lad)o.kat=lad.l[2];else if(o.lief){const x=erKat({lief:o.lief,betreff:''});if(x!=='material')o.kat=x;else if(/\bdiesel\b|super\s?(?:e10|e5|95)|zapfs(?:ä|a)ule|kraftstoff/i.test(T))o.kat='kfz'}
+ const m=/(?:bon|beleg|rechnungs?|quittungs?)\s?-?\s?(?:nr|nummer|no)\b\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9\/\-]{2,24})/i.exec(T);if(m&&/\d/.test(m[1])&&!erDatum(m[1]))o.nr=m[1].replace(/[-\/]+$/,'');
+ if(KARTE.test(T))o.zahl='bank';else if(Z.some((z,i)=>BAR.test(z)&&G[i].length))o.zahl='kasse';
+ return o}
+
+// Lesungen vergleichen: die Mehrheit gilt; steht ein Wert allein gegen einen anderen, kommt ein Hinweis
+function bsEinig(l){const o={hin:[],zwei:[],beide:l.some(x=>x.beide)},z={};
+ for(const k of['datum','brutto','satz','lief','nr','zahl','kat','teile','faellig']){const m=new Map();for(const x of l){if(leerOder(x[k]))continue;const s=JSON.stringify(x[k]),y=m.get(s)||{v:x[k],n:0,g:0};y.n++;if(k==='brutto'&&x.sicher)y.g=.5;if(k==='lief'&&[...D.ausgaben.values()].some(a=>a.lieferant===x[k]))y.g=5;m.set(s,y)}
+  const r=[...m.values()].sort((a,b)=>b.n+b.g-a.n-a.g),w=r[0];o[k]=w?w.v:k==='brutto'||k==='satz'||k==='teile'?null:'';z[k]=w?w.n:0;if(r.length>1&&w.n<2)o.zwei.push(k)}
+ if(o.zwei.includes('nr'))o.nr='';
+ const t=l.map(x=>x.teile).filter(x=>x&&Math.abs(x[19]+x[7]-(o.brutto||0))<=.02);o.teile=t[0]||null;
+ o.hin=[...new Set(l.flatMap(x=>x.hin))].filter(h=>!(o.teile&&/19 und 7/.test(h)));
+ if(o.beide&&!o.teile){o.satz=null;if(!o.hin.some(h=>/19 und 7/.test(h)))o.hin.push(BS_BEIDE)}else if(o.teile)o.satz=null;
+ o.sicher=o.brutto!==null&&!o.zwei.includes('brutto')&&z.brutto>=Math.min(2,l.length)&&l.some(x=>x.brutto===o.brutto&&x.sicher);
+ o.klar=o.sicher&&!!o.datum&&z.datum>=2&&(o.teile!==null||(o.satz!==null&&!o.zwei.includes('satz')));return o}
+const BS_BEIDE='Auf dem Beleg stehen 19 und 7 % – bitte Betrag und Steuersatz prüfen';
+const leerOder=v=>v===null||v===undefined||v==='';
+// Aus dem Text eines Belegs die Angaben: förmliche Rechnungen liest erLesen, Kassenbons bsLesen
+function bsAuswerten(text){const o=bsLesen(text),x=erLesen(text,{});if(x.ist){if(o.brutto===null&&x.brutto!==null){o.brutto=Math.abs(x.brutto);o.sicher=x.sicher;if(o.satz===null)o.satz=x.satz}
+  if(x.nr)o.nr=x.nr;if(o.datum)o.datum=/rechnungs-?\s?datum|invoice date/i.test(text)&&x.datum<=today()?x.datum:o.datum;o.faellig=x.faellig||'';o.hin.push(...x.hin.filter(h=>/13 ?b|Dollar|Franken|Pfund|Gutschrift/.test(h)));if(x.hin.some(h=>/Dollar|Franken|Pfund/.test(h)))o.brutto=null;if(x.hin.some(h=>/13 ?b/.test(h)))o.satz=0;
+  if(x.gut&&o.brutto!==null)o.brutto=-Math.abs(o.brutto);
+  if(!o.zahl&&!x.hin.some(h=>/abgebucht|schon bezahlt/.test(h))&&(x.faellig||/zahlbar|zahlungsziel|(?:ü|ue)berweisen/i.test(text)))o.zahl='offen'}
+ return o}
+let bsW=null,bsT=null;
+const bsAn=()=>(IS_WEB||!!DS)&&fgSt('lesen')!=='aus';
+function bsEnde(){clearTimeout(bsT);const w=bsW;bsW=null;if(w)w.then(x=>x.terminate()).catch(()=>{})}
+// Die Texterkennung wird erst beim ersten Foto geladen und nach zwei Minuten Pause wieder freigegeben
+function bsWerk(){clearTimeout(bsT);bsT=setTimeout(bsEnde,120000);if(bsW)return bsW;const B=new URL('lib/ocr/',document.baseURI).href;
+ const p=(window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=B+'tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('nicht geladen'))};document.head.appendChild(s)}))
+  .then(()=>new Promise((ok,no)=>{Tesseract.createWorker('deu',1,{workerPath:B+'worker.min.js',corePath:B+'tesseract-core-simd-lstm.js',langPath:B.slice(0,-1),workerBlobURL:false,cacheMethod:'none',errorHandler:no}).then(ok,no)}))
+  .then(async w=>{await w.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300'});return w});
+ bsW=p;p.catch(()=>{if(bsW===p)bsW=null});return p}
+async function bsFoto(blob){const u=URL.createObjectURL(blob);let im;try{im=await bildLaden(u)}finally{URL.revokeObjectURL(u)}
+ const w=await bsWerk(),W=im.naturalWidth,H=im.naturalHeight,l=[];
+ for(const br of H<W*1.6&&H>W*1.25?[800,1000,1200]:[700,900,600]){if(l.length===2&&bsEinig(l).klar)break;const k=br/W,c=document.createElement('canvas');c.width=br;c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const r=await w.recognize(c);c.width=0;l.push(bsAuswerten(r.data.text))}
+ clearTimeout(bsT);bsT=setTimeout(bsEnde,120000);return bsEinig(l)}
+async function bsPdf(blob){const t=await erPdfText(new Uint8Array(await blob.arrayBuffer())),x=t.xml&&erXml(t.xml);if(x){const v=erAusXml(x);return{datum:v.datum,brutto:v.brutto,satz:v.satz,lief:v.lief,nr:v.nr,zahl:'offen',faellig:v.faellig,kat:'',teile:null,sicher:true,zwei:[],hin:v.hin||[]}}
+ return t.text.length>40?{...bsAuswerten(t.text),zwei:[]}:null}
+// Vorschläge eintragen: nur bei neuen Ausgaben und nur in Felder, die niemand von Hand geändert hat
+let auHand=new Set(),auVor=null,bsLauf=0;
+const BS_F={datum:'#au_datum',brutto:'#au_brutto',lieferant:'#au_lief',kat:'#au_kat',satz:'#au_satz',belegnr:'#au_nr',zahl:'#au_zahl',bezahltAm:'#au_bez',faellig:'#au_fae'},BS_N={datum:'Datum',brutto:'Betrag',lieferant:'Geschäft',satz:'Umsatzsteuer',belegnr:'Belegnummer',zahl:'Zahlung'};
+function bsInfo(h){const el=$('#auLese');el.hidden=!h;el.innerHTML=h||''}
+function bsSetz(k,v){const el=$(BS_F[k]);if(k==='zahl'){el.value=v;if(v!=='offen')AU.zahlart=v}else{AU[k]=v;el.value=v}}
+function bsZurueck(){if(auVor)for(const k in auVor)if(!auHand.has(k))bsSetz(k,auVor[k]);auVor=null;Object.values(BS_F).forEach(s=>$(s).classList.remove('gelesen'));auStand()}
+function bsEintragen(x){const alt=x.lief&&[...D.ausgaben.values()].filter(a=>erNorm(a.lieferant)===erNorm(x.lief)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0],n=[],hin=[...x.hin];auVor={};
+ const setz=(k,v)=>{if(leerOder(v)||auHand.has(k))return;auVor[k]=k==='zahl'?$('#au_zahl').value:AU[k]??'';bsSetz(k,v);$(BS_F[k]).classList.add('gelesen');if(BS_N[k])n.push(BS_N[k])};
+ setz('datum',x.datum);if(!x.teile)setz('brutto',x.brutto===null?'':d2(x.brutto));setz('lieferant',alt?alt.lieferant:x.lief);setz('kat',alt?alt.kat:x.kat);
+ if(!CFG.klein)setz('satz',x.satz===null||x.satz===undefined?(alt&&!x.teile?String(alt.satz):''):String(x.satz));setz('belegnr',x.nr);
+ setz('zahl',x.zahl==='kasse'||x.zahl==='offen'?x.zahl:alt&&alt.zahlart!=='offen'&&alt.zahlart!=='kasse'?alt.zahlart:x.zahl);
+ if($('#au_zahl').value==='offen')setz('faellig',x.faellig);else if(x.datum)setz('bezahltAm',AU.datum);
+ if(x.teile)hin.unshift('Auf dem Beleg stehen zwei Steuersätze: '+eur(x.teile[19])+' mit 19 % und '+eur(x.teile[7])+' mit 7 %. Bitte je Satz eine eigene Ausgabe anlegen');
+ else if(x.brutto===null)hin.unshift('Der Betrag war nicht lesbar – bitte eintragen');else if(!x.sicher)hin.unshift('Der Betrag ist nicht sicher gelesen – bitte genau vergleichen');
+ if(!x.datum)hin.push('Das Datum war nicht lesbar – bitte eintragen');else if(x.zwei.includes('datum'))hin.push('Das Datum ist nicht sicher gelesen – bitte genau vergleichen');
+ if(!CFG.klein&&!x.teile&&leerOder(x.satz)&&!x.hin.some(h=>/19 und 7/.test(h)))hin.push('Die Umsatzsteuer war nicht zu erkennen – bitte prüfen');
+ if(x.zwei.includes('satz'))hin.push('Der Steuersatz ist nicht sicher gelesen');
+ const dop=x.brutto!==null&&x.datum&&erDoppelt({id:'',brutto:x.brutto,datum:x.datum});if(dop&&dop.id!==AU.id)hin.push('Vielleicht schon erfasst: '+(dop.lieferant||'Ausgabe')+' vom '+de(dop.datum)+' über '+eur(aCalc(dop).brutto));
+ const W=hin.length?'<span class="warn" style="display:block;margin-top:8px">'+hin.map(h=>esc(h[0].toUpperCase()+h.slice(1).replace(/\.$/,''))).join('.<br>')+'.</span>':'';
+ bsInfo(n.length?'Vom Beleg abgelesen: '+n.join(', ')+'. Bitte mit dem Beleg vergleichen. <button type="button" class="btn s" id="auLeseWeg">Verwerfen</button>'+W:x.teile?'Vom Beleg abgelesen.'+W:'Auf dem Beleg war nichts sicher zu lesen – bitte selbst eintragen.');auStand()}
+async function bsStart(a,blob,typ){const nr=++bsLauf,gilt=()=>AU===a&&nr===bsLauf;if(!auNeu||!bsAn()||a.er||a.xml)return;bsZurueck();bsInfo('Der Beleg wird gelesen …');let t;
+ try{const x=await Promise.race([typ==='pdf'?bsPdf(blob):bsFoto(blob),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('Zeit')),60000)})]);if(!gilt())return;
+  if(x)bsEintragen(x);else bsInfo('Diese PDF enthält keinen lesbaren Text – bitte selbst eintragen.')}
+ catch(e){console.warn('Beleg nicht gelesen',e&&(e.message||e.error)||e);bsEnde();if(gilt())bsInfo('Der Beleg konnte nicht gelesen werden – bitte selbst eintragen.'+(navigator.onLine?'':' Beim ersten Mal braucht das Ablesen Internet.'))}
+ finally{clearTimeout(t)}}
+$('#auLese').addEventListener('click',e=>{if(e.target.id==='auLeseWeg'){bsZurueck();bsInfo('Vorschläge verworfen.')}});
+// Web-App: Texterkennung einmal im Hintergrund laden, damit sie auch ohne Netz da ist
+if(IS_WEB&&'serviceWorker'in navigator)setTimeout(async()=>{try{if(!navigator.onLine||!navigator.serviceWorker.controller||!bsAn())return;for(const f of['tesseract.min.js','worker.min.js','tesseract-core-simd-lstm.js','tesseract-core-simd-lstm.wasm','deu.traineddata.gz'])await(await fetch('lib/ocr/'+f)).blob()}catch(e){}},20000);
+
 /* ---- Posteingang durchsuchen ---- */
 const erIso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
 const erNr=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^0+/,'');
@@ -4435,6 +4546,7 @@ const FG={
  lager:{g:2,l:'Material nachbestellen',h:()=>'Sobald etwas unter dem Mindestbestand liegt. Bestellt wird nur, wenn du die Bestellliste sendest.',st:['aus','vor']},
  einr:{g:2,l:'Eingangsrechnungen aus Outlook',h:()=>'Das Programm sucht im Posteingang nach Rechnungen im Anhang (PDF oder E-Rechnung) und bereitet die Ausgabe vor. Gezählt wird sie erst, wenn du sie speicherst.',st:['aus','vor'],def:'aus',
   frage:()=>'Das Programm liest dann die E-Mails mit Anhang in deinem Posteingang, beim ersten Mal die der letzten '+ER_TAGE+' Tage. Ausgewertet wird nur auf deinen Geräten, nichts geht an andere Dienste. In Outlook wird nichts geändert oder gelöscht. Ordner neben dem Posteingang und Rechnungen, die nur als Link in der E-Mail stehen, findet es nicht. Der Schalter gilt für alle deine Geräte.'},
+ lesen:{g:2,l:'Belege vom Foto ablesen',h:()=>'Datum, Betrag, Umsatzsteuer und Geschäft werden vom Foto oder PDF abgelesen und in die neue Ausgabe eingetragen. Das passiert nur auf deinem Gerät. Gespeichert wird erst, wenn du es bestätigst.',st:['aus','vor'],def:'vor'},
  zahl:{g:2,l:'Offene Eingangsrechnungen',h:()=>'Erinnert, wenn eine Ausgabe, die noch nicht bezahlt ist, fällig wird. Überweisen musst du selbst.',st:['aus','vor']},
  bank:{g:2,l:'Kontoumsätze zuordnen',h:()=>'Zeigt nach dem Einlesen der Umsatzdatei, welche Zahlungen zu Rechnungen und Ausgaben passen, und erinnert nach einer Woche an die nächste Datei.',st:['aus','vor']},
  ustva:{g:2,l:'Umsatzsteuer-Voranmeldung',h:()=>'Erinnert nach jedem Zeitraum an die Abgabe, und wenn sich danach noch Zahlen ändern. Übermittelt wird nichts.',st:['aus','vor']},

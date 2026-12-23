@@ -390,7 +390,8 @@ tr.storno td{text-decoration:line-through;opacity:.6}
 </section>
 
 <section class="view" id="v-ausgaben">
-  <div class="page-h"><h1>Ausgaben</h1><div class="tools"><button class="btn" data-aneu="neu">+ Ausgabe von Hand</button><button class="btn p" data-aneu="foto">Beleg fotografieren</button></div></div>
+  <div class="page-h"><h1>Ausgaben</h1><div class="tools"><button class="btn" id="erBtn" hidden></button><button class="btn" data-aneu="neu">+ Ausgabe von Hand</button><button class="btn p" data-aneu="foto">Beleg fotografieren</button></div></div>
+  <div class="note" id="erInfo" hidden style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px"></div>
   <div class="note" id="auInfo" hidden style="margin-bottom:12px;border:1px solid var(--line);border-radius:8px"></div>
   <div class="card">
     <div class="sec"><div class="filt" id="auF"></div><select id="auY" aria-label="Jahr"></select><input id="auQ" placeholder="Suchen: Lieferant, Beschreibung, Betrag" style="width:auto;flex:1 1 220px;max-width:340px"></div>
@@ -793,6 +794,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
 <div class="dlg wide" id="audlg"><div>
   <div class="sec"><h2 id="auT">Ausgabe</h2><span class="status" id="auNr"></span></div>
   <div class="in">
+    <div class="w note" id="auMail" hidden></div>
     <div class="w"><label>Beleg</label><div id="auBel"></div><div class="aubtn"><button type="button" class="btn s" id="auCamB">Foto aufnehmen</button><button type="button" class="btn s" id="auPickB">Datei wählen (Foto oder PDF)</button><button type="button" class="btn s d" id="auBelDel" hidden>Beleg entfernen</button></div>
       <label class="chk" id="auEigenBox"><input type="checkbox" id="au_eigen" data-au="eigen"> Kein Beleg vorhanden – Eigenbeleg erstellen</label></div>
     <div><label for="au_datum">Belegdatum</label><input type="date" id="au_datum" data-au="datum"></div>
@@ -804,6 +806,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
     <div class="w"><label for="au_text">Beschreibung, z. B. „Kabel für Baustelle“</label><input id="au_text" data-au="text" autocomplete="off"></div>
     <div><label for="au_zahl">Bezahlt</label><select id="au_zahl"><option value="bank">per Bank oder Karte</option><option value="kasse">bar</option><option value="privat">privat ausgelegt</option><option value="offen">noch nicht bezahlt</option></select></div>
     <div id="auBezBox"><label for="au_bez">Bezahlt am</label><input type="date" id="au_bez" data-au="bezahltAm"></div>
+    <div id="auFaeBox"><label for="au_fae">Zahlbar bis (optional)</label><input type="date" id="au_fae" data-au="faellig"></div>
     <div class="w"><span class="status" id="auRech"></span></div>
     <div class="w note" id="auExp" hidden>Diese Ausgabe ist schon beim Steuerberater. Wenn du sie änderst, gib ihm bitte Bescheid.</div>
   </div>
@@ -882,8 +885,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','freigaben','protokoll'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),freigaben:new Map(),protokoll:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','eingang','freigaben','protokoll'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),eingang:new Map(),freigaben:new Map(),protokoll:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -1000,7 +1003,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.8.0";
+const APP_VER="v1.9.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1477,7 +1480,7 @@ function refresh(){
  if(view==='einstellungen'&&!$('#v-einstellungen').contains(document.activeElement))renderSet();
  if(view==='beleg'&&E){renderKSel();renderArtPick()}
  if(view==='vorort')renderVorort();
- if(view==='ausgaben')renderAus();
+ if(view==='ausgaben'){renderAus();erZeigen()}
  if(view==='auswertung')renderAusw();
  if(view==='inventar')renderInv();
  if(view==='fristen')renderFr();
@@ -2746,7 +2749,7 @@ async function datForm(id,k){const cur=()=>D.formulare.get(id);let f=cur(),ch=fa
  if(zahl)prot('a','Ablage',zahl+(zahl>1?' Dateien':' Datei')+' vom Termin '+pDe(f.datum)+' ('+k.knr+', '+(f.anlass||'Termin')+') in den Kundenordner gelegt');
  return ch}
 async function dateienRun(){
- if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='',fehlerK='';
+ if(datBusy||!cloudTransport()||!(D.kunden.size||D.formulare.size||D.ausgaben.size||D.inventar.size||D.fristen.size||(S.kw||[]).length||erAn()))return;datBusy=true;let ch=false,fehler='',fehlerA='',fehlerF='',fehlerK='';
  try{const alt=Date.now()-60*864e5;for(const k in S.dat||{})if((S.dat[k].t||0)<alt)delete S.dat[k];
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
@@ -2757,6 +2760,7 @@ async function dateienRun(){
   if(ablageMoeglich()){const kz=await kundenRun();if(kz.ch)ch=true;if(kz.fehler)fehler=fehler||kz.fehler}
   try{if(await mailPruef())ch=true}catch(e){if(e&&(e.net||e.status===401))throw e;console.warn('Outlook-Entwürfe prüfen',e)}
   try{if(await kontRun())ch=true}catch(e){if(e&&(e.net||e.status===401))throw e;fehlerK=String((e&&(e.error||e.message))||e);console.warn('Outlook-Kontakte',e)}
+  if(await erRun())ch=true;
   const bz=await belegeRun();if(bz.ch)ch=true;fehlerA=bz.fehler;
   const fz=await firmaRun();if(fz.ch)ch=true;datInfo.firma=fz.fehler;fehlerF=fz.fehler}
  catch(e){fehler=e&&e.net?'':String((e&&(e.error||e.message))||e)}
@@ -2767,7 +2771,7 @@ function datZeigen(){const n=ablageMoeglich()?datZahl():0,el=$('#fmInfo');
  if(view==='formular')fStand();if(view==='start')renderStart()}
 // Aufräumen: Dateien auf dem Gerät, die zu keinem Formular mehr gehören (gelöscht oder ersetzt). Nur wenn sie in OneDrive
 // liegen oder älter als 30 Tage sind – die Kennung beginnt mit der Anlegezeit.
-async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);for(const a of D.ausgaben.values())if(a.beleg&&a.beleg.f)used.add(a.beleg.f);for(const f of firmaDateien())used.add(f);
+async function fAufraeumen(){try{if(mode!=='lokal')return;const used=new Set();for(const f of D.formulare.values())for(const x of fDateien(f))used.add(x.f);for(const a of D.ausgaben.values())for(const x of[a.beleg,a.xml])if(x&&x.f)used.add(x.f);for(const f of firmaDateien())used.add(f);
  const alt=Date.now()-30*864e5;for(const k of await FS.keys()){if(used.has(k))continue;const t=parseInt(String(k).slice(0,8),36);if((S.dat&&S.dat[k])||!(t>alt))await FS.del(k)}}catch(e){console.warn(e)}}
 
 setTimeout(fAufraeumen,30000);
@@ -2828,7 +2832,7 @@ const summe=(l,k)=>r2(l.reduce((s,x)=>s+x[k],0));
 /* ---- Ausgaben: Liste ---- */
 let auF='alle';
 const aOhneBeleg=a=>!(a.beleg&&a.beleg.f)&&!a.eigen;
-const aOffenOD=a=>!!(a.beleg&&a.beleg.f&&a.beleg.up!==a.beleg.f)||!!(a.weg&&a.weg.length);
+const aOffenOD=a=>[a.beleg,a.xml].some(x=>x&&x.f&&x.up!==x.f)||!!(a.weg&&a.weg.length);
 function renderAus(){
  const ys=jahre();if(!ys.includes(AW.y))AW.y=ys[0];
  $('#auY').innerHTML=ys.map(y=>`<option${y===AW.y?' selected':''}>${y}</option>`).join('');
@@ -2840,11 +2844,11 @@ function renderAus(){
   .sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||(b.ts||0)-(a.ts||0));
  const sum=list.reduce((s,a)=>{const c=aCalc(a);s.b+=c.brutto;s.v+=c.vst;return s},{b:0,v:0});
  $('#auList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Lieferant / Beschreibung</th><th>Kategorie</th><th class="r">Brutto</th>${CFG.klein?'':'<th class="r">Vorsteuer</th>'}<th>Beleg</th><th>Bezahlt</th></tr></thead><tbody>${list.map(a=>{const c=aCalc(a);
-  return`<tr class="click" data-au="${esc(a.id)}"><td>${de(a.datum)}</td><td><b>${esc(a.lieferant||'—')}</b>${a.text?'<br><span style="font-size:13px">'+esc(a.text)+'</span>':''}</td><td>${esc(katDef(a.kat)[1])}</td><td class="r">${eur(c.brutto)}</td>${CFG.klein?'':`<td class="r">${c.vst?eur(c.vst):'–'}</td>`}<td>${aBelegTag(a)}</td><td>${aPaid(a)?de(a.bezahltAm)+' · '+esc(ZAHLART[a.zahlart]||''):'<span class="tag offen">offen</span>'}${a.exp?'<br><span style="font-size:13px">an Steuerberater '+de(a.exp.d)+'</span>':''}</td></tr>`}).join('')}</tbody></table>
+  return`<tr class="click" data-au="${esc(a.id)}"><td>${de(a.datum)}</td><td><b>${esc(a.lieferant||'—')}</b>${a.text?'<br><span style="font-size:13px">'+esc(a.text)+'</span>':''}</td><td>${esc(katDef(a.kat)[1])}</td><td class="r">${eur(c.brutto)}</td>${CFG.klein?'':`<td class="r">${c.vst?eur(c.vst):'–'}</td>`}<td>${aBelegTag(a)}</td><td>${aPaid(a)?de(a.bezahltAm)+' · '+esc(ZAHLART[a.zahlart]||''):'<span class="tag offen">offen</span>'+(a.faellig?'<br><span style="font-size:13px">bis '+de(a.faellig)+'</span>':'')}${a.exp?'<br><span style="font-size:13px">an Steuerberater '+de(a.exp.d)+'</span>':''}</td></tr>`}).join('')}</tbody></table>
   <div class="sec" style="justify-content:flex-end"><span class="status">${list.length} ${list.length===1?'Ausgabe':'Ausgaben'} · ${eur(r2(sum.b))}${CFG.klein?'':' · Vorsteuer '+eur(r2(sum.v))}</span></div>`
   :`<div class="empty">${D.ausgaben.size?'Keine Treffer.':'Noch keine Ausgaben. Fotografiere den ersten Beleg über „Beleg fotografieren“ oder lege eine Ausgabe von Hand an.'}</div>`;
  auInfo()}
-function aBelegTag(a){if(a.beleg&&a.beleg.f)return ablageMoeglich()&&aOffenOD(a)?'<span class="tag entwurf" title="noch nicht in OneDrive">⇡ wartet</span>':`<span class="tag bezahlt">${a.eigen?'Eigenbeleg':a.beleg.typ==='pdf'?'PDF':'Foto'}${ablageMoeglich()&&a.beleg.od?' in OneDrive':''}</span>`;
+function aBelegTag(a){if(a.beleg&&a.beleg.f)return ablageMoeglich()&&aOffenOD(a)?'<span class="tag entwurf" title="noch nicht in OneDrive">⇡ wartet</span>':`<span class="tag bezahlt">${a.eigen?'Eigenbeleg':a.beleg.typ==='pdf'?'PDF':a.beleg.typ==='xml'?'E-Rechnung':'Foto'}${ablageMoeglich()&&a.beleg.od?' in OneDrive':''}</span>`;
  return a.eigen?'<span class="tag">Eigenbeleg</span>':'<span class="tag ueber">fehlt</span>'}
 function auInfo(){const el=$('#auInfo');if(!el)return;const n=ablageMoeglich()?[...D.ausgaben.values()].filter(aOffenOD).length:0,o=[...D.ausgaben.values()].filter(aOhneBeleg).length;
  const t=[datInfo.aus?'Ablage der Belege in OneDrive gerade nicht möglich: '+datInfo.aus.slice(0,160)+' – die Belege bleiben auf dem Gerät und werden beim nächsten Abgleich erneut versucht.'
@@ -2859,19 +2863,21 @@ $('#auList').addEventListener('click',e=>{const tr=e.target.closest('tr[data-au]
 /* ---- Ausgaben: Dialog ---- */
 let AU=null,auNeu=false,auURL=null,auAlt=null;
 function aLeer(){return{id:uid(),datum:today(),lieferant:'',text:'',kat:'material',brutto:'',satz:'19',zahlart:'bank',bezahltAm:today(),belegnr:'',eigen:false,beleg:null,ts:Date.now()}}
-function aDialog(id,blob){const a=id&&D.ausgaben.get(id);auNeu=!a;AU=a?clone(a):aLeer();auAlt=a?clone(a):null;
+function aDialog(id,blob,vor){const a=id&&D.ausgaben.get(id);auNeu=!a;AU=a?clone(a):{...aLeer(),...(vor||{})};auAlt=a?clone(a):null;
  $('#auT').textContent=auNeu?'Neue Ausgabe':'Ausgabe';
  $('#au_kat').innerHTML=KATS.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('');
  $('#auLief').innerHTML=[...new Set([...D.ausgaben.values()].map(x=>x.lieferant).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).map(x=>`<option value="${esc(x)}">`).join('');
  $$('#audlg [data-au]').forEach(el=>{const k=el.dataset.au;if(el.type==='checkbox')el.checked=!!AU[k];else el.value=AU[k]??''});
  $('#au_zahl').value=aPaid(AU)?AU.zahlart:'offen';
  $('#auDel').hidden=auNeu;$('#auSatzBox').hidden=!!CFG.klein;
+ {const e=AU.er&&D.eingang.get(AU.er),h=e?[...(e.hin||[])]:[],m=$('#auMail');if(e&&auNeu&&erNeu(e.lief))h.push('von diesem Lieferanten gab es noch keine Ausgabe – bitte prüfen, ob die Rechnung echt ist');
+  m.hidden=!e;m.innerHTML=e?'Aus der E-Mail von '+esc(e.von)+' vom '+de(e.am)+': „'+esc(e.betreff)+'“.'+(auNeu?' Bitte mit der Rechnung vergleichen, dann speichern.'+(h.length?'<span class="warn" style="display:block;margin-top:8px">'+h.map(x=>esc(x[0].toUpperCase()+x.slice(1))).join('.<br>')+'.</span>':''):''):''}
  auStand();auBeleg();$('#audlg').style.display='flex';
  if(blob)aBelegNeu(blob);else if(auNeu)setTimeout(()=>$('#au_brutto').focus(),30)}
 function auStand(){const a=AU;if(!a)return;const c=aCalc(a),k=katDef(a.kat);
  $('#auSatzBox').hidden=!!CFG.klein||!k[4];
  $('#auRech').textContent=c.brutto?(c.vst?'netto '+eur(c.netto)+' · Vorsteuer '+eur(c.vst):CFG.klein?'Kleinunternehmer: kein Vorsteuerabzug':'ohne Vorsteuer'):'';
- $('#auBezBox').hidden=$('#au_zahl').value==='offen';
+ $('#auBezBox').hidden=$('#au_zahl').value==='offen';$('#auFaeBox').hidden=$('#au_zahl').value!=='offen';
  $('#auNr').textContent=a.exp?'an Steuerberater übergeben am '+de(a.exp.d):'';
  $('#auExp').hidden=!a.exp}
 async function auBeleg(){const a=AU,b=a&&a.beleg,el=$('#auBel');if(!el)return;
@@ -2882,8 +2888,9 @@ async function auBeleg(){const a=AU,b=a&&a.beleg,el=$('#auBel');if(!el)return;
  const blob=await aBelegBlob(a);if(AU!==a)return;
  if(!blob){el.innerHTML='<div class="aubel leer">Der Beleg liegt auf einem anderen Gerät und ist noch nicht in OneDrive.</div>';return}
  auURL=URL.createObjectURL(blob);
- el.innerHTML=b.typ==='pdf'?`<div class="aubel leer"><a href="${auURL}" target="_blank" rel="noopener">${b.gen?'Eigenbeleg':'PDF-Beleg'} öffnen</a></div>`:`<a class="aubel" href="${auURL}" target="_blank" rel="noopener"><img src="${auURL}" alt="Beleg"></a>`}
-async function aBelegBlob(a){const b=a.beleg;if(!b||!b.f)return null;let x=null;try{x=await FS.get(b.f)}catch(e){}
+ if(b.typ==='xml'){const x=erXml(await blob.text());if(AU!==a)return;el.innerHTML=`<div class="aubel leer" style="text-align:start"><b>E-Rechnung (XML)</b>${x?' '+esc(x.nr)+' · '+esc(x.lief)+x.pos.slice(0,30).map(p=>'<br>'+esc(p[0])+(p[1]?' · Menge '+dez(+p[1]):'')+(p[2]?' · '+eur(+p[2])+' netto':'')).join('')+'<br>Gesamt '+d2(x.brutto)+' '+esc(x.wae||'EUR'):''}<br><a href="${auURL}" download="${esc(aBelegName(a,'xml'))}">Originaldatei speichern</a></div>`;return}
+ el.innerHTML=b.typ==='pdf'?`<div class="aubel leer"><a href="${auURL}" target="_blank" rel="noopener">${b.gen?'Eigenbeleg':'PDF-Beleg'} öffnen</a>${a.xml?' · dazu die E-Rechnung (XML)':''}</div>`:`<a class="aubel" href="${auURL}" target="_blank" rel="noopener"><img src="${auURL}" alt="Beleg"></a>`}
+async function aBelegBlob(a,k='beleg'){const b=a[k];if(!b||!b.f)return null;let x=null;try{x=await FS.get(b.f)}catch(e){}
  if(!x&&b.od&&cloudTransport())try{x=await getBin(b.od);if(x)await FS.put(b.f,x).catch(()=>{})}catch(e){}
  return x}
 async function aBelegNeu(file){const a=AU;if(!a)return;$('#auRech').textContent='Beleg wird verarbeitet …';
@@ -2907,10 +2914,10 @@ $('#audlg').addEventListener('input',e=>{const el=e.target,k=el.dataset.au;if(!A
  auStand()});
 $('#auCamB').onclick=()=>$('#auCam').click();$('#auPickB').onclick=()=>$('#auPick').click();
 ['#auCam','#auPick'].forEach(s=>$(s).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)aBelegNeu(f)}));
-$('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];
+$('#auBelDel').onclick=()=>{const a=AU;if(!a||!a.beleg)return;const b=a.beleg;if(b.od)a.weg=[...(a.weg||[]),b.od];if(a.xml){if(a.xml.od)a.weg=[...(a.weg||[]),a.xml.od];if(!(auAlt&&auAlt.xml))FS.del(a.xml.f).catch(()=>{});a.xml=null}
  if(!(auAlt&&auAlt.beleg&&auAlt.beleg.f===b.f))FS.del(b.f).catch(()=>{});a.beleg=null;auBeleg();auStand()};
 function auZu(){$('#audlg').style.display='none';if(auURL){URL.revokeObjectURL(auURL);auURL=null}
- if(AU&&AU.beleg&&AU.beleg.f&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===AU.beleg.f)&&!D.ausgaben.has(AU.id))FS.del(AU.beleg.f).catch(()=>{});AU=null}
+ if(AU&&AU.beleg&&AU.beleg.f&&!(auAlt&&auAlt.beleg&&auAlt.beleg.f===AU.beleg.f)&&!D.ausgaben.has(AU.id))FS.del(AU.beleg.f).catch(()=>{});if(AU&&AU.xml&&!D.ausgaben.has(AU.id))FS.del(AU.xml.f).catch(()=>{});AU=null}
 $('#auCancel').onclick=()=>{const a=AU;if(a&&auAlt&&a.beleg&&a.beleg.f&&a.beleg.f!==(auAlt.beleg&&auAlt.beleg.f))FS.del(a.beleg.f).catch(()=>{});auZu()};
 $('#auSave').onclick=async()=>{const a=AU;if(!a)return;
  a.lieferant=(a.lieferant||'').trim();a.text=(a.text||'').trim();
@@ -2926,12 +2933,13 @@ $('#auSave').onclick=async()=>{const a=AU;if(!a)return;
  if(!a.eigen&&a.beleg&&a.beleg.gen){if(a.beleg.od)a.weg=[...(a.weg||[]),a.beleg.od];FS.del(a.beleg.f).catch(()=>{});a.beleg=null}
  a.ts=Date.now();const alt=auAlt;
  if(alt&&alt.beleg&&alt.beleg.f&&(!a.beleg||a.beleg.f!==alt.beleg.f))FS.del(alt.beleg.f).catch(()=>{});   // ersetzt oder entfernt
- auAlt=clone(a);put('ausgaben',a,0);toast((a.eigen&&a.eg?'Eigenbeleg '+a.eg+' gespeichert.':'Ausgabe gespeichert.')+(a.eigen&&a.egWart?' Die EG-Nummer wird vergeben, sobald wieder Internet da ist.':'')+(aOhneBeleg(a)?' Es fehlt noch der Beleg.':''));AU=null;auAlt=null;$('#audlg').style.display='none';
+ if(alt&&alt.xml&&alt.xml.f&&!a.xml)FS.del(alt.xml.f).catch(()=>{});
+ auAlt=clone(a);put('ausgaben',a,0);if(a.er)erGespeichert(a);toast((a.eigen&&a.eg?'Eigenbeleg '+a.eg+' gespeichert.':'Ausgabe gespeichert.')+(a.eigen&&a.egWart?' Die EG-Nummer wird vergeben, sobald wieder Internet da ist.':'')+(aOhneBeleg(a)?' Es fehlt noch der Beleg.':''));AU=null;auAlt=null;$('#audlg').style.display='none';
  if(auURL){URL.revokeObjectURL(auURL);auURL=null}refresh();syncSoon(1500)};
 $('#auDel').onclick=()=>{const a=AU;if(!a)return;const cur=D.ausgaben.get(a.id)||a;
  if(cur.exp)return ask('Ausgabe löschen','Diese Ausgabe wurde am '+de(cur.exp.d)+' schon an den Steuerberater übergeben und kann deshalb nicht mehr gelöscht werden. Wenn sie falsch ist, ändere sie und gib dem Steuerberater Bescheid.',[['OK',null,1]]);
  ask('Ausgabe löschen',(cur.lieferant||'Ausgabe')+' vom '+de(cur.datum)+' über '+eur(aCalc(cur).brutto)+' wird auf allen Geräten gelöscht.'+(cur.beleg&&cur.beleg.od?' Der Beleg in OneDrive bleibt erhalten.':''),
-  [['Abbrechen'],['Löschen',()=>{if(cur.beleg&&cur.beleg.f)FS.del(cur.beleg.f).catch(()=>{});if(a.beleg&&a.beleg.f&&a.beleg.f!==(cur.beleg&&cur.beleg.f))FS.del(a.beleg.f).catch(()=>{});
+  [['Abbrechen'],['Löschen',()=>{if(cur.xml&&cur.xml.f)FS.del(cur.xml.f).catch(()=>{});if(cur.beleg&&cur.beleg.f)FS.del(cur.beleg.f).catch(()=>{});if(a.beleg&&a.beleg.f&&a.beleg.f!==(cur.beleg&&cur.beleg.f))FS.del(a.beleg.f).catch(()=>{});
    remove('ausgaben',a.id);AU=null;auAlt=null;$('#audlg').style.display='none';refresh()},1]])};
 // Schnell: Beleg fotografieren → neue Ausgabe mit Foto
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aneu]');if(!b)return;e.preventDefault();
@@ -2959,7 +2967,10 @@ async function bOrdner(a){const base=bBasis(),sub=a.datum.slice(0,4)+'/'+(a.ausg
 async function aHoch(id){const cur=()=>D.ausgaben.get(id);let a=cur(),ch=false;if(!a)return false;
  for(const od of[...(a.weg||[])]){const r=await gr('DELETE','/me/drive/items/'+encodeURIComponent(od));if(!(r.s===204||r.s===200||r.s===404))throw grErr(r);
   a=cur();if(!a)return ch;a.weg=(a.weg||[]).filter(x=>x!==od);if(!a.weg.length)delete a.weg;await put('ausgaben',a,0);ch=true}
- const b=a.beleg;if(!b||!b.f||b.up===b.f)return ch;
+ for(const k of['beleg','xml'])if(await aHochT(id,k))ch=true;return ch}
+// k: 'beleg' oder 'xml' (E-Rechnung, die zusätzlich zum PDF kam)
+async function aHochT(id,k){const cur=()=>D.ausgaben.get(id),ch=false;let a=cur();if(!a)return false;
+ const b=a[k];if(!b||!b.f||b.up===b.f)return ch;
  const m=(S.dat||{})[b.f];if(m){b.od=m.od;b.on=m.on;b.up=b.f;await put('ausgaben',a,0);return true}
  let blob=null;try{blob=await FS.get(b.f)}catch(e){}if(!blob)return ch;   // liegt auf einem anderen Gerät
  let r=null,neu=false;
@@ -2969,8 +2980,8 @@ async function aHoch(id){const cur=()=>D.ausgaben.get(id);let a=cur(),ch=false;i
   if(x.s===200||x.s===201){r=x;neu=true;break}if(x.s===404&&i===0){S.bb=null;continue}throw grErr(x)}
  catch(e){if(e&&e.again&&i===0){S.bb=null;continue}throw e}
  const j=r.j();if(!j.id)throw{error:'OneDrive hat die Datei nicht bestätigt'};
- a=cur();if(!a||!a.beleg||a.beleg.f!==b.f){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(j.id)).catch(()=>{});return ch}   // inzwischen ersetzt oder gelöscht
- merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a.beleg.od=j.id;a.beleg.on=j.name||'';a.beleg.up=b.f;await put('ausgaben',a,0);prot('a','Ablage','Beleg „'+(j.name||a.belegnr||'Ausgabe')+'“ in die Buchhaltung gelegt');return true}
+ a=cur();if(!a||!a[k]||a[k].f!==b.f){if(neu)await gr('DELETE','/me/drive/items/'+encodeURIComponent(j.id)).catch(()=>{});return ch}   // inzwischen ersetzt oder gelöscht
+ merk('dat',b.f,{od:j.id,on:j.name||'',t:Date.now()});a[k].od=j.id;a[k].on=j.name||'';a[k].up=b.f;await put('ausgaben',a,0);prot('a','Ablage','Beleg „'+(j.name||a.belegnr||'Ausgabe')+'“ in die Buchhaltung gelegt');return true}
 // EG-Nummer holen; null, wenn gerade keine sichere Vergabe möglich ist (dann beim nächsten Abgleich)
 async function egVergeben(datum){try{return(await takeNr('EG',datum||today())).nr}catch(e){console.warn('EG-Nummer später',e);return null}}
 async function egNachholen(){let ch=false;
@@ -3076,7 +3087,8 @@ async function exportZip(){if(exBusy)return;exBusy=true;const btn=$('#exZip');bt
   files.push({name:uniq('Einnahmen_'+tag+'.csv'),data:new Blob([csvText([['Bezahlt am','Rechnung-Nr.','Rechnungsdatum','Kunde','Netto','USt-Satz','USt','Brutto','Konto','Gegenkonto']].concat(E.map(x=>[de(x.datum),x.o.nr,de(x.o.datum),kName(kunde(x.o)),d2(x.netto),dez(x.satz),d2(x.ust),d2(x.brutto),konto('bank'),konto(x.kto)])))])});
   const bel=new Map();
   for(const x of A){const a=x.a;if(!a.beleg||!a.beleg.f){if(!a.eigen)fehlen.push(a);continue}
-   const b=await aBelegBlob(a);if(!b){fehlen.push(a);continue}bel.set(a.id,uniq('Belege/'+aBelegName(a,a.beleg.typ)));files.push({name:bel.get(a.id),data:b})}
+   const b=await aBelegBlob(a);if(!b){fehlen.push(a);continue}bel.set(a.id,uniq('Belege/'+aBelegName(a,a.beleg.typ)));files.push({name:bel.get(a.id),data:b});
+   if(a.xml&&a.xml.f){const x=await aBelegBlob(a,'xml');if(x)files.push({name:uniq('Belege/'+aBelegName(a,'xml')),data:x});else fehlen.push(a)}}
   files.push({name:uniq('Ausgaben_'+tag+'.csv'),data:new Blob([csvText([['Bezahlt am','Belegdatum','Lieferant','Beschreibung','Belegnummer','Kategorie','Konto','Gegenkonto','Netto','USt-Satz','Vorsteuer','Brutto','Bezahlt','Beleg-Datei']].concat(A.map(x=>[de(x.datum),de(x.a.datum),x.a.lieferant,x.a.text,x.a.belegnr,katDef(x.a.kat)[1],konto(katDef(x.a.kat)[0]),konto(ZAHLART[x.a.zahlart]?x.a.zahlart:'bank'),d2(x.netto),dez(x.satz),d2(x.vst),d2(x.brutto),ZAHLART[x.a.zahlart]||'',bel.get(x.a.id)||(x.a.eigen?'':'FEHLT')])))])});
   const sum=[['Zeitraum',zrName(y,z)],['Versteuerung','Ist-Versteuerung (nach Zahlungseingang)'],['Kontenrahmen','SKR '+skr()],[],['Einnahmen netto',d2(summe(E,'netto'))],...(kl?[]:[['Umsatzsteuer',d2(summe(E,'ust'))]]),['Einnahmen brutto',d2(summe(E,'brutto'))],
    ['Ausgaben netto',d2(summe(A,'netto'))],...(kl?[]:[['Vorsteuer',d2(summe(A,'vst'))]]),['Ausgaben brutto',d2(summe(A,'brutto'))],['Überschuss (netto)',d2(r2(summe(E,'netto')-summe(A,'netto')))],...(kl?[]:[['USt-Zahllast',d2(r2(summe(E,'ust')-summe(A,'vst')))]]),
@@ -3810,6 +3822,198 @@ function lgStart(){if(D.lager.size||!booted||(cloudTransport()&&syncInfo.state!=
 $('#lgCsv').onclick=()=>{const orte=lgOrte(1);csvOut('Lagerbestand_'+today()+'.csv',[['Material','Einheit',...orte.map(o=>o.n),'Gesamt','Mindestbestand','Lieferant','Bestell-Nr.','Notiz']]
  .concat(lgAktiv().map(m=>[m.text,m.einheit||'',...orte.map(o=>dez(lgBestand(m.id,o.id))),dez(lgBestand(m.id)),lgNum(m.min)?dez(lgNum(m.min)):'',m.lieferant||'',m.bestellnr||'',m.notiz||''])))};
 
+/* ================= Eingangsrechnungen aus Outlook (nur auf Wunsch: Schalter „einr“, anfangs aus) =================
+   Liest nur den Posteingang und nur E-Mails mit Anhang; ändert und löscht dort nichts. PDFs und E-Rechnungen (XML, auch im PDF
+   eingebettet: XRechnung, ZUGFeRD) wertet das Gerät selbst aus. Erkannte Rechnungen stehen in eingang/<id> {mid,p,x,von,betreff,am,
+   lief,nr,datum,faellig,brutto,satz,sicher,hin,st,aus} – die Kennung entsteht aus E-Mail und Dateiname, darum legen zwei Geräte nichts
+   doppelt an. Der Anhang selbst wird erst beim Prüfen geholt. Daraus wird erst durch „Speichern“ eine Ausgabe (Kennung er-<id>).
+   S.er = {seit, z, d}: bis wann dieses Gerät den Posteingang durchsucht hat, letzter Lauf, schon angesehene E-Mails. */
+const ER_TAGE=60,ER_MAX=10*1048576;
+const erAn=()=>fgSt('einr')!=='aus';
+let erPdfLib=null,erLauf=false,erFehler='';
+function erPdfjs(){return erPdfLib||(erPdfLib=import(new URL('lib/pdf.min.js',document.baseURI).href).then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',document.baseURI).href;return m})
+ .catch(e=>{erPdfLib=null;throw{error:'Der PDF-Leser konnte nicht geladen werden',lib:true}}))}
+// Text (zeilenweise, wie er auf der Seite steht) und eingebettete E-Rechnung. Unlesbare oder gesperrte PDFs: leerer Text.
+async function erPdfText(u8){const lib=await erPdfjs();let task=null,t=null;
+ const lesen=async()=>{task=lib.getDocument({data:u8,isEvalSupported:false,disableFontFace:true,verbosity:0});const doc=await task.promise,out=[];let xml='';
+  const at=await doc.getAttachments().catch(()=>null);for(const a of Object.values(at||{}))if(/\.xml$/i.test(a.filename||'')&&a.content&&!xml){const s=new TextDecoder().decode(a.content);if(erXml(s))xml=s}
+  const n=doc.numPages,S1=n>8?[1,2,3,4,5,6,n-1,n]:Array.from({length:n},(_,i)=>i+1);
+  for(const i of S1){const c=await(await doc.getPage(i)).getTextContent(),z=[];
+   for(const x of c.items){if(!x.str||!x.str.trim())continue;const X=x.transform[4],Y=x.transform[5],h=Math.abs(x.transform[3])||x.height||10;
+    let l=z.find(l=>Math.abs(l.y-Y)<Math.min(3,h*.4));if(!l)z.push(l={y:Y,t:[]});l.t.push({X,e:X+x.width,s:x.str,h})}
+   for(const l of z.sort((a,b)=>b.y-a.y)){let s='',e=null;for(const x of l.t.sort((a,b)=>a.X-b.X)){if(e!==null&&x.X-e>x.h*.12)s+=x.X-e>x.h*1.5?'  ':' ';s+=x.s;e=x.e}out.push(s.replace(/\u00a0/g,' ').trim())}}
+  return{text:out.join('\n'),xml}};
+ try{return await Promise.race([lesen(),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('Zeit abgelaufen')),30000)})])}
+ catch(e){console.warn('PDF nicht lesbar',e&&e.message);return{text:'',xml:''}}
+ finally{clearTimeout(t);if(task)task.destroy().catch(()=>{})}}
+
+/* ---- Auswerten: E-Rechnung (CII = XRechnung/ZUGFeRD, UBL = XRechnung) ---- */
+function erXml(s){let d;try{d=new DOMParser().parseFromString(String(s).replace(/^\ufeff/,''),'application/xml')}catch(e){return null}
+ const R=d.documentElement;if(!R||d.getElementsByTagName('parsererror').length)return null;
+ const al=(e,n)=>e?[...e.getElementsByTagNameNS('*',n)]:[],a1=(e,...p)=>{for(const n of p){e=al(e,n)[0];if(!e)return null}return e},t=e=>e?e.textContent.trim():'',kid=(e,n)=>t([...(e?e.children:[])].find(x=>x.localName===n));
+ const dat=v=>{const m=/^(\d{4})-?(\d\d)-?(\d\d)/.exec(v);return m?m[1]+'-'+m[2]+'-'+m[3]:''},zahl=v=>v===''||!isFinite(+v)?null:r2(+v);
+ let o;
+ if(R.localName==='CrossIndustryInvoice'){const h=a1(R,'ApplicableHeaderTradeSettlement'),sm=a1(h,'SpecifiedTradeSettlementHeaderMonetarySummation'),sel=a1(R,'ApplicableHeaderTradeAgreement','SellerTradeParty');
+  const tx=[...(h?h.children:[])].filter(x=>x.localName==='ApplicableTradeTax'),art=kid(a1(R,'ExchangedDocument'),'TypeCode');
+  o={lief:kid(sel,'Name'),nr:kid(a1(R,'ExchangedDocument'),'ID'),datum:dat(t(a1(R,'ExchangedDocument','IssueDateTime','DateTimeString'))),faellig:dat(t(a1(h,'SpecifiedTradePaymentTerms','DueDateDateTime','DateTimeString'))),
+   brutto:zahl(kid(sm,'GrandTotalAmount')),ust:zahl(kid(sm,'TaxTotalAmount')),bez:zahl(kid(sm,'TotalPrepaidAmount')),wae:kid(h,'InvoiceCurrencyCode'),gut:art==='381',
+   st:tx.map(x=>({s:+kid(x,'RateApplicablePercent')||0,k:kid(x,'CategoryCode')})),pos:al(R,'IncludedSupplyChainTradeLineItem').map(p=>[t(a1(p,'SpecifiedTradeProduct','Name')),t(a1(p,'BilledQuantity')),t(a1(p,'LineTotalAmount'))])}}
+ else if(R.localName==='Invoice'||R.localName==='CreditNote'){const sel=a1(R,'AccountingSupplierParty','Party'),sm=a1(R,'LegalMonetaryTotal'),tt=[...R.children].find(x=>x.localName==='TaxTotal');
+  if(!sm)return null;
+  o={lief:t(a1(sel,'PartyLegalEntity','RegistrationName'))||t(a1(sel,'PartyName','Name')),nr:kid(R,'ID'),datum:dat(kid(R,'IssueDate')),faellig:dat(kid(R,'DueDate')||t(a1(R,'PaymentTerms','PaymentDueDate'))),
+   brutto:zahl(kid(sm,'TaxInclusiveAmount')),ust:zahl(kid(tt,'TaxAmount')),bez:zahl(kid(sm,'PrepaidAmount')),wae:kid(R,'DocumentCurrencyCode'),gut:R.localName==='CreditNote'||kid(R,'InvoiceTypeCode')==='381',
+   st:al(tt,'TaxSubtotal').map(x=>({s:+t(a1(x,'TaxCategory','Percent'))||0,k:kid(a1(x,'TaxCategory'),'ID')})),pos:[...al(R,'InvoiceLine'),...al(R,'CreditNoteLine')].map(p=>[t(a1(p,'Item','Name')),t(a1(p,'InvoicedQuantity')||a1(p,'CreditedQuantity')),kid(p,'LineExtensionAmount')])}}
+ else return null;
+ if(!o.nr||o.brutto===null)return null;return o}
+function erAusXml(x){const h=[],sz=[...new Set(x.st.map(y=>y.s))];
+ if(x.gut)h.push('Gutschrift: Betrag mit Minus');
+ const fremd=x.wae&&x.wae!=='EUR';if(fremd)h.push('Betrag in '+x.wae+' ('+d2(x.brutto)+') – bitte den abgebuchten Eurobetrag eintragen');
+ if(sz.length>1)h.push('mehrere Steuersätze ('+sz.map(dez).join(' und ')+' %) – bitte je Satz eine eigene Ausgabe anlegen');
+ if(x.st.some(y=>y.k==='AE'))h.push(ER_13B);
+ if(x.bez&&x.bez>=x.brutto)h.push('laut Rechnung schon bezahlt');
+ const satz=sz.length===1&&[0,7,19].includes(sz[0])?sz[0]:sz.length>1?19:0;
+ return{ist:true,e:1,gut:!!x.gut,lief:x.lief,nr:x.nr,datum:x.datum,faellig:x.faellig,brutto:fremd?null:Math.abs(x.brutto)*(x.gut?-1:1),satz,sicher:!fremd&&sz.length===1,hin:h}}
+
+/* ---- Auswerten: Text aus dem PDF ---- */
+const ER_13B='Steuerschuldnerschaft des Leistungsempfängers (§ 13b) – bitte mit dem Steuerberater klären';
+const ER_MON=['jan','feb','mär','apr','mai','jun','jul','aug','sep','okt','nov','dez'],ER_MON_EN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const ER_DAT='(?:\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{2,4}|\\d{4}-\\d\\d-\\d\\d|\\d{1,2}\\.?\\s+[A-Za-zä]{3,9}\\.?\\s+\\d{4}|[A-Z][a-z]{2,8}\\.?\\s+\\d{1,2},\\s*\\d{4})';
+function erDatum(s){s=String(s||'').trim();let m,y,mo,d;const mon=n=>{n=n.toLowerCase().slice(0,3).replace('mrz','mär');const i=ER_MON.indexOf(n);return(i>=0?i:ER_MON_EN.indexOf(n))+1};
+ if((m=/^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d\d)$/.exec(s)))[y,mo,d]=[+m[3]<100?2000+ +m[3]:+m[3],+m[2],+m[1]];
+ else if((m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s)))[y,mo,d]=[+m[1],+m[2],+m[3]];
+ else if((m=/^(\d{1,2})\.?\s+([A-Za-zä]+)\.?\s+(\d{4})$/.exec(s)))[y,mo,d]=[+m[3],mon(m[2]),+m[1]];
+ else if((m=/^([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})$/.exec(s)))[y,mo,d]=[+m[3],mon(m[1]),+m[2]];else return'';
+ const t=new Date(y,mo-1,d);return mo>=1&&t.getFullYear()===y&&t.getMonth()===mo-1&&t.getDate()===d?y+'-'+pad(mo,2)+'-'+pad(d,2):''}
+// Geldbeträge einer Zeile (1.234,56 oder 1,234.56), keine Datumsangaben und Prozente
+function erGeld(z){const o=[];for(const m of String(z).matchAll(/[-−]?\d[\d.,']*/g)){let s=m[0].replace(/[.,']+$/,''),nach=z.slice(m.index+s.length);const neg=/^[-−]/.test(s);s=s.replace(/^[-−]/,'');
+  if(/^\s?%/.test(nach)||(/^\./.test(nach)&&/^\d{1,2}\.\d{1,2}$/.test(s)))continue;let v=null;
+  if(/^(\d{1,3}(\.\d{3})+|\d+),\d\d$/.test(s))v=+s.replace(/\./g,'').replace(',','.');else if(/^(\d{1,3}([,']\d{3})+|\d+)\.\d\d$/.test(s))v=+s.replace(/[,']/g,'');
+  if(v!==null)o.push(neg?-v:v)}return o}
+function erLesen(text,k){k=k||{};const Z=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean),T=Z.join('\n'),h=[],name=(k.fname||'')+' '+(k.betreff||'');
+ const RE=/rechnung|invoice|quittung/i,NR=/(?:rechnungs?\s?-?\s?(?:nr|nummer|no)\b|rechnung\s+(?:nr|nummer)\b|invoice\s*(?:number|no|nr|#)|belegnummer|beleg-?nr\b)\.?/i;
+ const kopf=/^(?:ihre |unsere )?(?:rechnung|invoice|tax invoice|abschlagsrechnung|teilrechnung|schlussrechnung|sammelrechnung|quittung)(?=$|[\s:#\/-])/im.test(T);
+ const gut=/^(?:gutschrift|rechnungskorrektur|stornorechnung|credit note)\b/im.test(T);
+ const anders=/^(?:\d\.\s*)?(?:mahnung|letzte mahnung|zahlungserinnerung|angebot|kostenvoranschlag|auftragsbest(?:ä|ae)tigung|bestellbest(?:ä|ae)tigung|lieferschein|proforma|kontoauszug|allgemeine gesch(?:ä|ae)ftsbedingungen|widerrufs)/im.test(T);
+ const lesbar=T.length>40;
+ if(!lesbar){if(!RE.test(name)||/mahnung|agb|widerruf/i.test(name))return{ist:false};
+  return{ist:true,gut:false,lief:erLief('',k),nr:'',datum:k.am||'',faellig:'',brutto:null,satz:19,sicher:false,hin:['PDF ohne lesbaren Text – bitte alle Angaben selbst eintragen']}}
+ if(!(gut||kopf||(NR.test(T)&&!anders)))return{ist:false};
+ // Nummer: hinter der Beschriftung, sonst in der Zeile darunter
+ let nr='';const okNr=s=>{s=String(s||'').replace(/[.,;:]+$/,'');return/\d/.test(s)&&s.length>=3&&s.length<=32&&!erDatum(s)&&!/^\d+[.,]\d\d$/.test(s)?s:''};
+ for(let i=0;i<Z.length&&!nr;i++){const m=NR.exec(Z[i]);if(!m)continue;const r=Z[i].slice(m.index+m[0].length).replace(/^[\s:.#]+/,'');nr=okNr((/^[A-Za-z0-9][A-Za-z0-9\/_.\-]*(?:\s\d{3,})*/.exec(r)||[])[0]);
+  if(!nr&&Z[i+1])nr=Z[i+1].split(/\s+/).map(okNr).find(s=>s&&s.length>=4&&!erGeld(s).length)||''}
+ if(!nr){const m=/^(?:ihre |unsere )?(?:rechnung|invoice|gutschrift|quittung)\s*[:#]?\s*([A-Z0-9][A-Z0-9\/_.\-]*)/im.exec(T);if(m)nr=okNr(m[1])}
+ // Datum
+ const D1=re=>{for(let i=0;i<Z.length;i++){const m=re.exec(Z[i]);if(!m)continue;const r=Z[i].slice(m.index+m[0].length),x=new RegExp('^[^0-9A-Za-z]*(?:am|vom)?\\s*('+ER_DAT+')').exec(r)||new RegExp(ER_DAT).exec(Z[i+1]||'');const d=x&&erDatum(x[1]||x[0]);if(d)return d}return''};
+ const am=k.am||today(),plaus=d=>d&&d<=addDays(am,3)&&d>=addDays(am,-400);
+ let datum=[/rechnungs-?\s?datum|invoice date|date of issue|ausstellungsdatum|belegdatum/i,/\bdatum\b|\bdate\b/i,/rechnung\s.*\bvom\b/i].map(D1).find(plaus)||'';
+ if(!datum)datum=[...T.matchAll(new RegExp(ER_DAT,'g'))].map(m=>erDatum(m[0])).find(plaus)||am;
+ // Fällig
+ let fa='';{const T=Z.filter(z=>!/skonto|abzgl|abz(?:ü|ue)glich/i.test(z)).join('\n'),m=new RegExp('(?:zahlbar\\s+bis|f(?:ä|ae)llig(?:keit)?(?:\\s*(?:am|bis|zum))?|zahlungsziel|zahlung\\s+bis|bis\\s+zum|due\\s*(?:date|by|on)?)[^0-9A-Z\\n]{0,20}('+ER_DAT+')','i').exec(T);if(m)fa=erDatum(m[1]);
+  if(!fa){const n=/(?:innerhalb|binnen|zahlbar\s+in|zahlungsziel|net)\D{0,25}(\d{1,2})\s*(?:kalender|werk)?-?\s?(?:tage|days)/i.exec(T);if(n)fa=addDays(datum,+n[1])}
+  if(fa&&(fa<datum||fa>addDays(datum,200)))fa=''}
+ // Betrag: am sichersten, wenn Netto + Umsatzsteuer = Brutto auf der Rechnung zusammenpassen
+ const alle=new Set(Z.flatMap(erGeld).map(v=>Math.round(Math.abs(v)*100))),L=/gesamt-?\s?betrag|rechnungs-?\s?betrag|end-?\s?betrag|zahl-?\s?betrag|zu zahlen|brutto|gesamt-?\s?summe|rechnungs-?\s?summe|gesamtpreis|amount due|(?:^|\s)total\b|(?:^|\s)gesamt\b|summe inkl|betrag inkl/i,kand=[];
+ for(let i=0;i<Z.length;i++){if(!L.test(Z[i])||/skonto|\bnetto(?!.*brutto)|subtotal|zwischensumme/i.test(Z[i]))continue;let g=erGeld(Z[i]);if(!g.length)g=erGeld(Z[i+1]||'');if(g.length)kand.push(Math.round(Math.max(...g.map(Math.abs))*100))}
+ let b=0,satz=null,sicher=false;const mitSt=/ust|mwst|umsatzsteuer|mehrwertsteuer|vat/i.test(T);
+ if(mitSt)for(const s of[19,7])for(const c of alle){if(c<100||c<b)continue;const u=[...alle].find(u=>Math.abs(u-c*s/(100+s))<=1.01);if(u&&alle.has(c-u)&&(c>b||satz===null)){b=c;satz=s;sicher=true}}
+ const S7=/\b7(?:[.,]0{1,2})?\s?%/.test(T),S19=/\b19(?:[.,]0{1,2})?\s?%/.test(T),gr=kand.length?Math.max(...kand):0;
+ if(gr>b){if(b&&!(S7&&S19)){h.push('auf der Rechnung steht auch '+eur(gr/100))}b=gr;sicher=false}
+ if(S7&&S19&&!sicher)h.push('mehrere Steuersätze (19 und 7 %) – bitte je Satz eine eigene Ausgabe anlegen');
+ if(/steuerschuldnerschaft|reverse[\s-]charge|§\s?13\s?b/i.test(T)&&!sicher){satz=0;h.push(ER_13B)}
+ else if(/§\s?19\s?(?:abs\.?\s?1\s?)?ustg|kleinunternehmer/i.test(T)&&!sicher){satz=0;h.push('Kleinunternehmer – keine Umsatzsteuer')}
+ if(satz===null)satz=S7&&!S19?7:S19?19:0;
+ const eu=/€|\beur\b|\beuro\b/i.test(T),fw=!eu&&(/\bUSD\b|\$/.test(T)?'Dollar':/\bCHF\b/.test(T)?'Franken':/£|\bGBP\b/.test(T)?'Pfund':'');
+ if(fw){h.push('Betrag in '+fw+(b?' ('+d2(b/100)+')':'')+' – bitte den abgebuchten Eurobetrag eintragen');b=0;sicher=false}
+ if(!b&&!fw)h.push('Betrag nicht erkannt – bitte eintragen');else if(b&&!sicher)h.push('Betrag bitte mit der Rechnung vergleichen');
+ if(gut)h.push('Gutschrift: Betrag mit Minus');
+ if(/lastschrift|abgebucht|eingezogen|sepa-mandat/i.test(T))h.push('wird vermutlich abgebucht');else if(/(?:bereits|schon) (?:bezahlt|beglichen)|betrag (?:dankend )?erhalten|bezahlt (?:am|mit|per)|paid (?:on|with)|amount paid/i.test(T))h.push('laut Rechnung schon bezahlt');
+ return{ist:true,gut,lief:erLief(T,k),nr,datum,faellig:fa,brutto:b?b/100*(gut?-1:1):null,satz,sicher,hin:h}}
+// Lieferant: bekannter Name im Text, sonst Firma im Text, die zur Absender-Adresse passt, sonst Absender
+const erNorm=s=>ascii(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+function erLief(T,k){const n=erNorm(T),ich=erNorm(CFG.firma),alt=[...new Set([...D.ausgaben.values()].map(a=>(a.lieferant||'').trim()).filter(Boolean))].filter(l=>erNorm(l).length>=4&&erNorm(l)!==ich&&n.includes(erNorm(l))).sort((a,b)=>b.length-a.length)[0];
+ if(alt)return alt;
+ const dom=((/@([^@>\s]+)$/.exec(k.von||'')||[])[1]||'').toLowerCase().split('.').slice(-2)[0]||'',frei=/^(gmail|googlemail|gmx|web|outlook|hotmail|live|yahoo|icloud|t-online|freenet|aol|posteo|mailbox)$/.test(dom);
+ const F=/((?:[A-ZÄÖÜ0-9][\wÄÖÜäöüß.&+\-]*[ \t]+(?:&[ \t]+|und[ \t]+)?){1,6}(?:GmbH(?:[ \t]*&[ \t]*Co\.?[ \t]*(?:KG|OHG)(?:aA)?)?|AG|KG|OHG|UG|SE|e\.\s?K\.|eG|S\.à\s?r\.l\.|Ltd\.?|Limited|Inc\.?))(?![\wäöüß])/g;
+ const l=[...String(T).matchAll(F)].map(m=>m[1].replace(/\s+/g,' ').replace(/^(?:(?:Rechnung|Invoice|Gutschrift|Quittung|Firma|Von|Absender|Verkäufer|Lieferant)\s+)+/,'').trim()).filter(x=>!ich||!erNorm(x).includes(ich)),d=dom.replace(/[^a-z0-9]/g,'');
+ const w=!frei&&d.length>=3&&l.find(x=>erNorm(x).includes(d)||erNorm(x).split(/gmbh|ag$|kg$/)[0]===d);if(w)return w.slice(0,60);
+ const v=String(k.vonName||'').replace(/["<>]/g,'').trim();
+ if(v&&!/@|no-?reply|^(rechnung|buchhaltung|invoice|billing|service|info|kundenservice|support)/i.test(v))return v.slice(0,60);
+ return(l[0]||(!frei&&dom?dom[0].toUpperCase()+dom.slice(1):v)||'').slice(0,60)}
+
+/* ---- Posteingang durchsuchen ---- */
+const erIso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
+const erNr=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^0+/,'');
+async function erId(s){const b=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));return'e'+[...b.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function erAnhang(mail,a){const r=await gr('GET','/me/messages/'+encodeURIComponent(mail)+'/attachments/'+encodeURIComponent(a.id));if(r.s===404)return null;if(r.s!==200)throw grErr(r);const b=r.j().contentBytes;return b?b64Blob(b):null}
+async function erListe(mail){const r=await gr('GET','/me/messages/'+encodeURIComponent(mail)+'/attachments?$select=id,name,contentType,size,isInline');if(r.s===404)return[];if(r.s!==200)throw grErr(r);
+ return(r.j().value||[]).filter(a=>a.size<=ER_MAX).map(a=>({id:a.id,name:a.name||'',art:/\.pdf$/i.test(a.name||'')||/^application\/pdf/i.test(a.contentType||'')?'pdf':/\.xml$/i.test(a.name||'')||/^(application|text)\/xml/i.test(a.contentType||'')?'xml':''})).filter(a=>a.art).slice(0,12)}
+// eine E-Mail auswerten: liefert die erkannten Rechnungen
+async function erMail(m){const l=await erListe(m.id),von=((m.from||{}).emailAddress||{}),k={von:von.address||'',vonName:von.name||'',betreff:m.subject||'',am:isoTag(m.receivedDateTime)},X=[],P=[];
+ for(const a of l.filter(a=>a.art==='xml')){const b=await erAnhang(m.id,a),x=b&&erXml(await b.text());if(x)X.push({a,v:erAusXml(x)})}
+ const pdf=l.filter(a=>a.art==='pdf');
+ for(const a of pdf){const b=await erAnhang(m.id,a);if(!b)continue;const t=await erPdfText(new Uint8Array(await b.arrayBuffer())),x=t.xml&&erXml(t.xml);
+  P.push({a,v:x?erAusXml(x):erLesen(t.text,{...k,fname:a.name})})}
+ const out=[];
+ for(const x of X){const g=P.find(p=>!p.weg&&p.v.ist&&erNr(p.v.nr)===erNr(x.v.nr))||(X.length===1&&P.length===1&&!P[0].weg?P[0]:null);if(g)g.weg=1;out.push({p:g?g.a.name:'',x:x.a.name,v:x.v})}
+ for(const p of P)if(!p.weg&&p.v.ist)out.push({p:p.a.name,x:'',v:p.v});
+ return out.map(o=>({...o,k}))}
+async function erRun(jetzt){if(!erAn()||!cloudTransport()||erLauf)return false;const S0=S.er=S.er||{};if(!jetzt&&Date.now()-(S0.z||0)<10*60000)return false;
+ erLauf=true;erFehler='';erZeigen();let n=0;const erstes=!S0.seit;
+ try{let seit=S0.seit||erIso(Date.now()-ER_TAGE*864e5),ges=new Set(S0.d||[]);const start=seit;let max=S0.max||'';
+  for(let s=0;s<40;s++){
+   const r=await gr('GET','/me/mailFolders/inbox/messages?$select=id,internetMessageId,subject,from,receivedDateTime&$filter=receivedDateTime%20ge%20'+seit+'%20and%20hasAttachments%20eq%20true&$orderby=receivedDateTime&$top=25');
+   if(r.s!==200)throw grErr(r);const v=r.j().value||[];
+   for(const m of v){if(!erAn())return n>0;const mid=m.internetMessageId||m.id,h=(await erId(mid)).slice(0,13);if(ges.has(h))continue;
+    for(const e of await erMail(m))if(await erAnlegen(e,mid))n++;
+    ges.add(h);S0.d=[...ges].slice(-600)}
+   const l=v.length?erIso(Date.parse(v[v.length-1].receivedDateTime)):'';if(l>max)max=S0.max=l;
+   if(v.length<25)break;seit=l>seit?l:erIso(Date.parse(seit)+1000)}
+  if(max)S0.seit=erIso(Math.max(Date.parse(start),Date.parse(max)-864e5));else S0.seit=start;   // einen Tag überlappen, falls eine E-Mail verspätet eintrifft
+  S0.z=Date.now();
+  const alt=addDays(today(),-400);for(const e of[...D.eingang.values()].filter(e=>(e.am||'')<alt).slice(0,5))remove('eingang',e.id)}
+ catch(e){if(e&&(e.net||e.status===401))throw e;erFehler=String((e&&(e.error||e.message))||e);console.warn('Eingangsrechnungen',e);S0.z=Date.now()}
+ finally{erLauf=false;if(n){refresh();toast((n>1?n+' Eingangsrechnungen':'Eingangsrechnung')+' in Outlook gefunden – zum Prüfen auf der Startseite.')}erZeigen()}
+ return n>0}
+async function erAnlegen({p,x,v,k},mid){const id=await erId(mid+'|'+(x||p));if(D.eingang.has(id)||D.ausgaben.has('er-'+id))return false;
+ const nr=erNr(v.nr),br=v.brutto===null?null:r2(v.brutto);
+ if(nr&&[...D.rechnungen.values()].some(o=>o.nr&&erNr(o.nr)===nr))return false;   // eigene Rechnung, zurückgeschickt
+ // dieselbe Rechnung noch einmal geschickt oder schon mit Belegnummer erfasst
+ if(nr.length>=4&&br!==null&&([...D.eingang.values()].some(e=>erNr(e.nr)===nr&&e.brutto===br)||[...D.ausgaben.values()].some(a=>erNr(a.belegnr)===nr&&r2(numIn(a.brutto))===br)))return false;
+ await put('eingang',{id,mid,p,x,von:k.von,betreff:String(k.betreff).slice(0,160),am:k.am,lief:v.lief||'',nr:v.nr||'',datum:v.datum||k.am,faellig:v.faellig||'',brutto:br,satz:v.satz,sicher:!!v.sicher,e:v.e?1:0,gut:v.gut?1:0,hin:v.hin||[],ts:Date.now()},0);
+ prot('a','Eingang','Rechnung '+(v.nr?v.nr+' ':'')+'von '+(v.lief||k.von||'unbekannt')+' in Outlook erkannt');return true}
+// vielleicht schon von Hand erfasst: gleicher Betrag, Datum nah beieinander
+const erDoppelt=e=>e.brutto===null?null:[...D.ausgaben.values()].find(a=>a.id!=='er-'+e.id&&r2(numIn(a.brutto))===e.brutto&&a.datum&&Math.abs((Date.parse(a.datum)-Date.parse(e.datum))/864e5)<=5);
+const erNeu=l=>{const n=erNorm(l);return!!n&&![...D.ausgaben.values()].some(a=>erNorm(a.lieferant)===n)};
+const erOffen=()=>[...D.eingang.values()].filter(e=>!e.st&&!D.ausgaben.has('er-'+e.id));
+
+/* ---- Prüfen: Anhang aus Outlook holen, Ausgabe vorausgefüllt öffnen ---- */
+let erHolt=false;
+async function erOeffnen(id){const e=D.eingang.get(id);if(!e||erHolt)return;if(D.ausgaben.has('er-'+id)){go('ausgaben');return aDialog('er-'+id)}
+ if(!cloudTransport())return toast('Dafür bitte zuerst mit Microsoft 365 anmelden (Einstellungen).');
+ erHolt=true;toast('Die Rechnung wird aus Outlook geholt …');
+ try{const r=await gr('GET','/me/messages?$select=id&$top=5&$filter=internetMessageId%20eq%20'+odq(e.mid));if(r.s!==200)throw grErr(r);
+  let pb=null,xb=null;for(const m of r.j().value||[]){for(const a of await erListe(m.id)){if(e.p&&!pb&&a.art==='pdf'&&a.name===e.p)pb=await erAnhang(m.id,a);else if(e.x&&!xb&&a.art==='xml'&&a.name===e.x)xb=await erAnhang(m.id,a)}if(pb||xb)break}
+  const fehlt=(e.p&&!pb)||(e.x&&!xb),alt=[...D.ausgaben.values()].filter(a=>erNorm(a.lieferant)===erNorm(e.lief)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  const w={id:'er-'+id,er:id,datum:e.datum||today(),lieferant:e.lief,kat:alt?alt.kat:erKat(e),brutto:e.brutto===null?'':d2(e.brutto),satz:String(e.satz??19),zahlart:'offen',bezahltAm:'',faellig:e.faellig||'',belegnr:e.nr};
+  if(pb){const f=uid()+'.pdf';await FS.put(f,new Blob([pb],{type:'application/pdf'}));w.beleg={f,typ:'pdf',od:null}}
+  if(xb){const f=uid()+'.xml';await FS.put(f,new Blob([xb],{type:'application/xml'}));if(w.beleg)w.xml={f,typ:'xml',od:null};else w.beleg={f,typ:'xml',od:null}}
+  if(D.ausgaben.has(w.id))return;
+  go('ausgaben');aDialog(null,null,w);if(fehlt)toast('Die E-Mail oder der Anhang ist in Outlook nicht mehr da. Bitte den Beleg selbst hinzufügen.')}
+ catch(x){toast(x&&x.net?'Dafür wird Internet gebraucht – bitte später noch einmal.':'Die Rechnung konnte nicht geholt werden: '+String((x&&(x.error||x.message))||x).slice(0,140))}
+ finally{erHolt=false}}
+const erKat=e=>{const s=(e.lief+' '+e.betreff).toLowerCase();return/telekom|vodafone|telef|o2|1&1|internet/.test(s)?'telefon':/versicherung|allianz|huk|beitrag/.test(s)?'versich':/tank|aral|shell|esso|jet\b|kfz|autohaus|werkstatt/.test(s)?'kfz':/dhl|dpd|hermes|porto|versand/.test(s)?'porto':/microsoft|adobe|hosting|software|domain|ionos|strato|google|apple/.test(s)?'buero':'material'};
+function erGespeichert(a){const e=D.eingang.get(a.er);if(!e||e.st)return;put('eingang',{...e,st:'fertig'},0);prot('d','Eingang','Rechnung '+(a.belegnr?a.belegnr+' ':'')+'von '+a.lieferant+' als Ausgabe übernommen')}
+function erZeigen(){const el=$('#erInfo'),b=$('#erBtn');if(!el)return;const c=!!cloudTransport();b.hidden=!c;el.hidden=true;if(!c)return;const an=erAn(),n=an?erOffen().length:0,S0=S.er||{};
+ b.textContent=erLauf?'Outlook wird durchsucht …':an?'Rechnungen aus Outlook holen':'Rechnungen aus Outlook übernehmen';b.disabled=erLauf;if(!an)return;
+ el.hidden=false;el.innerHTML=(erFehler?'<span class="warn" style="display:block">Outlook konnte nicht durchsucht werden: '+esc(erFehler.slice(0,160))+'</span>':'Posteingang '+(S0.z?'zuletzt durchsucht am '+de(isoTag(S0.z))+' um '+new Date(S0.z).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'.':'wird beim nächsten Abgleich durchsucht.'))
+  +(n?' <a href="#start">'+n+(n>1?' Rechnungen warten':' Rechnung wartet')+' auf der Startseite.</a>':'')}
+$('#erBtn').onclick=async()=>{if(!erAn())return fgStufe('einr','vor');try{if(!await erRun(true)&&!erFehler)toast('Keine neuen Rechnungen im Posteingang.');else syncSoon(500);await saveNow(true)}catch(e){toast(e&&e.net?'Keine Internetverbindung.':'Outlook konnte nicht durchsucht werden.');erZeigen()}};
+// Offene Ausgabe bezahlt
+function aBezahlt(a){ask('Rechnung bezahlt',(a.lieferant||'Ausgabe')+' · '+eur(aCalc(a).brutto)+'. Wann und wie wurde bezahlt?',[['Abbrechen'],['Eintragen',()=>{const x=D.ausgaben.get(a.id);if(!x)return;x.bezahltAm=$('#abzD').value||today();x.zahlart=$('#abzW').value;x.ts=Date.now();put('ausgaben',x,0);
+  prot('d','Ausgabe','Rechnung '+(x.belegnr?x.belegnr+' ':'')+'von '+x.lieferant+' als bezahlt eingetragen');refresh();toast('Als bezahlt eingetragen.');syncSoon(1500)},1]],
+ `<label for="abzD">Bezahlt am</label><input type="date" id="abzD" value="${today()}" style="margin-bottom:10px"><label for="abzW">Wie</label><select id="abzW" style="margin-bottom:16px"><option value="bank">per Bank oder Karte</option><option value="kasse">bar</option><option value="privat">privat ausgelegt</option></select>`)}
+
 /* ================= Freigabe-Liste, Automatik und Protokoll =================
    Das Programm bereitet die nächsten Schritte vor und zeigt sie auf der Startseite („Zum Freigeben“). fgAlle wertet nur die
    vorhandenen Daten aus und speichert nichts. Nach draußen (E-Mail, Festschreiben, Bestellen, Zahlung) geht nur etwas auf Tippen.
@@ -3832,12 +4036,15 @@ const FG={
  entw:{g:2,l:'Liegengebliebene Entwürfe',h:()=>'Angebote und Rechnungen, an denen du seit 2 Tagen nichts geändert hast.',st:['aus','vor']},
  frist:{g:2,l:'Fristen und Prüfungen',h:()=>'Versicherungen, TÜV, Kalibrierung und alles andere aus „Dokumente und Fristen“.',st:['aus','vor']},
  lager:{g:2,l:'Material nachbestellen',h:()=>'Sobald etwas unter dem Mindestbestand liegt. Bestellt wird nur, wenn du die Bestellliste sendest.',st:['aus','vor']},
+ einr:{g:2,l:'Eingangsrechnungen aus Outlook',h:()=>'Das Programm sucht im Posteingang nach Rechnungen im Anhang (PDF oder E-Rechnung) und bereitet die Ausgabe vor. Gezählt wird sie erst, wenn du sie speicherst.',st:['aus','vor'],def:'aus',
+  frage:()=>'Das Programm liest dann die E-Mails mit Anhang in deinem Posteingang, beim ersten Mal die der letzten '+ER_TAGE+' Tage. Ausgewertet wird nur auf deinen Geräten, nichts geht an andere Dienste. In Outlook wird nichts geändert oder gelöscht. Ordner neben dem Posteingang und Rechnungen, die nur als Link in der E-Mail stehen, findet es nicht. Der Schalter gilt für alle deine Geräte.'},
+ zahl:{g:2,l:'Offene Eingangsrechnungen',h:()=>'Erinnert, wenn eine Ausgabe, die noch nicht bezahlt ist, fällig wird. Überweisen musst du selbst.',st:['aus','vor']},
  beleg:{g:2,l:'Ausgaben ohne Beleg',h:()=>'Ausgaben, zu denen noch kein Foto oder PDF da ist.',st:['aus','vor']},
  ablage:{g:3,l:'PDFs ablegen',h:()=>'Angebote, Rechnungen und Mahnungen kommen als PDF in den Kundenordner, Rechnungen auch in die Buchhaltung.',st:['aus','auto']},
- pruef:{g:3,l:'Outlook-Entwürfe prüfen',h:()=>'Das Programm sieht nach, ob ein Entwurf, den es in Outlook angelegt hat, inzwischen verschickt ist, und trägt das ein. Andere E-Mails liest es nicht.',st:['aus','auto']},
+ pruef:{g:3,l:'Outlook-Entwürfe prüfen',h:()=>'Das Programm sieht nach, ob ein Entwurf, den es in Outlook angelegt hat, inzwischen verschickt ist, und trägt das ein. Andere E-Mails liest es dafür nicht.',st:['aus','auto']},
  kont:{g:3,l:'Kunden als Outlook-Kontakte',h:()=>CFG.kont&&!kontFrei()?'Eingeschaltet, aber Microsoft 365 hat die Freigabe noch nicht erteilt (Buchhaltung → Kunden).':'Jeder Kunde wird ein Kontakt in Outlook und auf dem Handy.',st:['aus','auto'],set:v=>$(v==='auto'?'#kontAn':'#kontAus').click()},
  kal:{g:3,l:'Fristen im Outlook-Kalender',h:()=>CFG.kal&&!kalFrei()?'Eingeschaltet, aber Microsoft 365 hat die Freigabe noch nicht erteilt (Firmenintern → Dokumente und Fristen).':'Fristen und zurückgestellte Vorschläge stehen mit Erinnerung in deinem Kalender.',st:['aus','auto'],set:v=>$(v==='auto'?'#kalAn':'#kalAus').click()}};
-const fgSt=k=>{const a=FG[k];if(!a)return'aus';if(a.set)return CFG[k]?'auto':'aus';const v=(CFG.auto||{})[k];return a.st.includes(v)?v:a.g===3?'auto':'vor'};
+const fgSt=k=>{const a=FG[k];if(!a)return'aus';if(a.set)return CFG[k]?'auto':'aus';const v=(CFG.auto||{})[k];return a.st.includes(v)?v:a.def||(a.g===3?'auto':'vor')};
 
 /* ---- Protokoll ---- */
 function geraetId(){if(!S.gid){let g='';try{g=localStorage.getItem('smb-geraet')||''}catch(e){}
@@ -3909,6 +4116,10 @@ function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);retu
  je(fristenAlle(),x=>{const s=frStand(x);if(s==='ok')return;const inv=x.col==='inventar',id=x.o.id;
   add('frist',x.key.replace('/','-')+'-'+x.datum.replace(/-/g,''),s==='ueber'?1:4,x.datum,x.titel,x.art+' · '+(s==='ueber'?'überfällig seit '+de(x.datum):'fällig am '+de(x.datum)),['Erledigt …',()=>{if(inv){invDialog(id);$('#ivPrAdd').click()}else frErledigt(id)}],{open:()=>{go(inv?'inventar':'fristen');if(inv)invDialog(id);else frDialog(id)}})});
  je([lgNach()],nb=>{if(nb.length)add('lager','alle',4,'',nb.length+' Posten nachbestellen',nb.slice(0,3).map(m=>m.text).join(', ')+(nb.length>3?' …':''),['Bestellliste ansehen',()=>{go('lager');fgRoll('cardNach')}],{nie:false})});
+ je(erOffen(),e=>{const d=erDoppelt(e);
+  add('einr',e.id,e.faellig&&e.faellig<=addDays(H,3)?1:3,e.datum,(e.gut?'Gutschrift':'Rechnung')+' von '+(e.lief||e.von||'unbekannt')+' übernehmen',(e.brutto===null?'Betrag bitte eintragen':eur(e.brutto)+(e.sicher?'':' (bitte prüfen)'))+' · vom '+de(e.datum)+(e.faellig?' · zahlbar bis '+de(e.faellig):'')+(e.nr?' · Nr. '+e.nr:'')+(d?' · Achtung: vielleicht schon erfasst ('+(d.lieferant||'Ausgabe')+' vom '+de(d.datum)+')':''),['Prüfen und übernehmen',()=>erOeffnen(e.id)],{tage:3})});
+ je(D.ausgaben.values(),a=>{if(a.zahlart!=='offen'||!a.datum||numIn(a.brutto)<=0)return;const f=a.faellig||addDays(a.datum,14);if((tageBis(f)??99)>3)return;
+  add('zahl',a.id,f<H?1:2,f,'Rechnung von '+(a.lieferant||'unbekannt')+' bezahlen',eur(aCalc(a).brutto)+' · '+(a.faellig?(f<H?'war zahlbar bis ':'zahlbar bis ')+de(f):'vom '+de(a.datum)+', noch als offen eingetragen')+(a.belegnr?' · Nr. '+a.belegnr:''),['Ist bezahlt',()=>aBezahlt(a)],{open:()=>{go('ausgaben');aDialog(a.id)},tage:3})});
  je([[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen)],l=>{const e=l.length===1;
   if(l.length)add('beleg','alle',5,'',e?'Beleg fehlt noch':l.length+' Ausgaben ohne Beleg',l.slice(0,3).map(a=>(a.lieferant||a.text||'Ausgabe')+(a.datum?' vom '+de(a.datum):'')).join(', ')+(l.length>3?' …':''),[e?'Beleg nachtragen':'Ansehen',()=>{go('ausgaben');if(e)aDialog(l[0].id)}],{nie:false})});
  return out.sort((a,b)=>a.rang-b.rang||String(a.d).localeCompare(String(b.d))||a.key.localeCompare(b.key))}
@@ -3985,7 +4196,7 @@ let prF='alle',prN=50;
 function fgStufe(k,v){const a=FG[k];if(!a||!a.st.includes(v)||fgSt(k)===v)return;
  if(a.set)return cloudTransport()?a.set(v):toast('Bitte zuerst unter Einstellungen mit Microsoft 365 anmelden.');
  const jetzt=()=>{CFG.auto={...(CFG.auto||{}),[k]:v};saveCfg(0);prot('d','Schalter','„'+a.l+'“ auf „'+FG_ST[v]+'“ gestellt');refresh();if(cloudTransport())syncSoon(1500);else autoLauf()};
- if(v==='auto'&&a.frage)return ask(a.l,a.frage(),[['Abbrechen'],['Einschalten',jetzt,1]]);
+ if(a.frage&&(v==='auto'||(a.def==='aus'&&v!=='aus')))return ask(a.l,a.frage(),[['Abbrechen'],['Einschalten',jetzt,1]]);
  if(k==='ablage'&&v==='aus')return ask('Ablage ausschalten','Neue PDFs kommen dann nicht mehr von allein in die Kundenordner und in die Buchhaltung. Was schon da ist, bleibt. Schaltest du es wieder ein, holt das Programm alles nach.',[['Abbrechen'],['Ausschalten',jetzt,1]]);
  jetzt()}
 function renderAutomatik(){

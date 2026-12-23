@@ -317,6 +317,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
         <li><a href="#konto"><span>Kontoumsätze</span><b class="n" id="cBk" hidden></b></a></li>
         <li><a href="#ausgaben" data-aneu="foto"><span>Beleg fotografieren</span></a></li>
         <li><a href="#auswertung"><span>Auswertung</span></a></li>
+        <li id="liUst"><a href="#auswertung" data-scroll="cardUst"><span>Umsatzsteuer-Voranmeldung</span><b class="n" id="cUst" hidden></b></a></li>
         <li><a href="#auswertung" data-scroll="cardExport"><span>Export für Steuerberater</span></a></li>
       </ul>
     </article>
@@ -418,6 +419,13 @@ tr.storno td{text-decoration:line-through;opacity:.6}
   <div class="card"><div class="sec"><h2>Nach Monaten</h2><span class="status">gezählt nach Zahlungsdatum (Ist-Versteuerung)</span></div><div id="awMon"></div></div>
   <div class="card"><div class="sec"><h2>Ausgaben nach Kategorien</h2></div><div id="awKat"></div></div>
   <div class="card"><div class="sec"><h2>Offen und Hinweise</h2></div><div id="awOff"></div></div>
+  <div class="card" id="cardUst"><div class="sec"><h2>Umsatzsteuer-Voranmeldung</h2><select id="uvP" aria-label="Zeitraum der Voranmeldung" style="width:auto"></select></div><div id="uvBox"></div>
+    <details class="note" id="uvEin"><summary style="cursor:pointer">Einstellungen und was nicht enthalten ist</summary>
+      <div class="in" style="padding:10px 0"><div><label for="uv_art" id="uvArtJ">Abgabe</label><select id="uv_art"><option value="">bitte wählen</option><option value="M">monatlich</option><option value="Q">vierteljährlich</option><option value="N">keine Voranmeldung nötig</option></select></div>
+      <div><label for="uv_vst">Vorsteuer zählt nach</label><select id="uv_vst"><option value="beleg">Belegdatum (Regelfall)</option><option value="zahlung">Zahlung (wenn der Steuerberater so bucht)</option></select></div>
+      <div class="w"><label class="chk"><input type="checkbox" id="uv_df"> Dauerfristverlängerung (ein Monat mehr Zeit, muss beim Finanzamt beantragt sein)</label></div></div>
+      <p>Wie oft du abgibst, bestimmt das Finanzamt. Umsätze zählen, wenn das Geld da ist. Vorsteuer zählt nur mit richtiger Rechnung.</p>
+      <p style="margin-bottom:0">Nicht enthalten: Rechnungen aus dem Ausland, bei denen du die Steuer schuldest (§ 13b, oft bei Software und Werbung), Einkäufe aus der EU ohne Umsatzsteuer, Einfuhren und die Sondervorauszahlung bei monatlicher Abgabe mit Dauerfristverlängerung (Kennzahl 39 im Dezember). Das trägst du oder dein Steuerberater selbst ein.</p></details></div>
   <div class="card" id="cardExport"><div class="sec"><h2>Export für den Steuerberater</h2></div>
     <div class="dlgx"><p id="exNote" style="margin-top:0"></p><div class="quick" style="margin-bottom:0"><button class="btn p" id="exZip">ZIP-Datei für den Steuerberater erstellen</button><button class="btn" id="exDatev">Nur DATEV-Datei (CSV)</button></div></div>
     <div class="note" id="exOd">Die ZIP-Datei wird heruntergeladen und zusätzlich in OneDrive im Ordner „Steuerberater“ des Jahres abgelegt. Exportierte Ausgaben werden markiert und lassen sich danach nicht mehr löschen.</div></div>
@@ -898,8 +906,8 @@ const BEREICHE=['Allgemein','Elektro','Netzwerk','Sicherheit','DGUV V3','Energie
 const PREISLISTE=[];
 
 /* ================= Datenspeicher ================= */
-const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','eingang','umsatz','freigaben','protokoll'];
-const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),eingang:new Map(),umsatz:new Map(),freigaben:new Map(),protokoll:new Map()};
+const COLS=['kunden','angebote','rechnungen','artikel','formulare','ausgaben','inventar','fristen','fahrten','lager','lagerbuch','eingang','umsatz','ustva','freigaben','protokoll'];
+const D={kunden:new Map(),angebote:new Map(),rechnungen:new Map(),artikel:new Map(),formulare:new Map(),ausgaben:new Map(),inventar:new Map(),fristen:new Map(),fahrten:new Map(),lager:new Map(),lagerbuch:new Map(),eingang:new Map(),umsatz:new Map(),ustva:new Map(),freigaben:new Map(),protokoll:new Map()};
 let CFG={...DEF}, ZAE={}, db=null, mode='laden', loaded=new Set();
 const pend={}, timers={}, chain={};
 const LKEY='siebenmorgen-buero-v1';
@@ -1016,7 +1024,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.10.0";
+const APP_VER="v1.11.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1523,6 +1531,7 @@ function renderStart(){
   {const nb=lgNach().length;n('cLag',nb?nb+' nachbestellen':(lgAktiv().length?String(lgAktiv().length):''),0)}
   n('cFr',ue?ue+' überfällig':ba?ba+' bald fällig':'',ue);n('cFt',D.fahrten.size?String([...D.fahrten.values()].filter(f=>!f.storno&&String(f.datum).startsWith(today().slice(0,4))).length):'')}
  {const ohne=[...D.ausgaben.values()].filter(a=>!(a.beleg&&a.beleg.f)&&!a.eigen).length;n('cAus',ohne?ohne+' ohne Beleg':(D.ausgaben.size?String(D.ausgaben.size):''),ohne)}
+ {const u=uvOffen();$('#liUst').hidden=!!CFG.klein;n('cUst',u.length?'bis '+de(uvFrist(u[0])).slice(0,6):'',u.some(i=>tageBis(uvFrist(i))<=3))}
  {const b=D.umsatz.size?bkOffen().length:0;n('cBk',b?b+' zu prüfen':'')}
  renderFg();
 }
@@ -3029,7 +3038,7 @@ function renderAusw(){
   ['Einnahmen',eur(en),(kl?'':'netto · brutto '+eur(summe(E,'brutto')))+' · '+E.length+' Zahlung'+(E.length===1?'':'en'),''],
   ['Ausgaben',eur(an),(kl?'':'netto · brutto '+eur(summe(A,'brutto')))+' · '+A.length+' Beleg'+(A.length===1?'':'e'),''],
   ['Überschuss',eur(erg),'Einnahmen minus Ausgaben'+(kl?'':' (netto)'),erg<0?'alarm':''],
-  ...(kl?[]:[['Umsatzsteuer an das Finanzamt',eur(zl),'USt '+eur(ust)+' minus Vorsteuer '+eur(vst),''] ])
+  ...(kl?[]:[['Umsatzsteuer minus Vorsteuer',eur(zl),'nach Zahlungsdatum · USt '+eur(ust)+' minus Vorsteuer '+eur(vst),''] ])
  ].map(([a,b,c,cl])=>`<div class="${cl}"><span>${esc(a)}</span><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
  // nach Monaten
  const ms=[];for(let m=+r[0].slice(5,7);m<=+r[1].slice(5,7);m++)ms.push(pad(m,2));
@@ -3048,9 +3057,9 @@ function renderAusw(){
  // Export
  const fehlt=[!String(CFG.datevB||'').trim()&&'Beraternummer',!String(CFG.datevM||'').trim()&&'Mandantennummer'].filter(Boolean);
  $('#exNote').innerHTML=`Für <b>${esc(zrName(AW.y,AW.z))}</b>: ${E.length} Zahlungseingänge und ${A.length} Ausgaben. Die ZIP-Datei enthält den Buchungsstapel im DATEV-Format (Kontenrahmen SKR ${skr()}), Listen der Einnahmen und Ausgaben, die PDFs deiner Rechnungen und alle Belege.`
-  +(fehlt.length?`<br><span class="warn">Es fehlen noch ${fehlt.join(' und ')} für DATEV – die bekommst du vom Steuerberater. Eintragen unter <a href="#einstellungen" data-scroll="cardBuch">Einstellungen → Buchhaltung</a>.</span>`:'')
-  +(ohne.length?`<br><span class="warn">${ohne.length} ${ohne.length>1?'Ausgaben haben':'Ausgabe hat'} noch keinen Beleg.</span>`:'');
- $('#exOd').hidden=!ablageMoeglich()}
+  +(fehlt.length?`<span class="warn" style="display:block;margin-top:8px">Es fehlen noch ${fehlt.join(' und ')} für DATEV – die bekommst du vom Steuerberater. Eintragen unter <a href="#einstellungen" data-scroll="cardBuch">Einstellungen → Buchhaltung</a>.</span>`:'')
+  +(ohne.length?`<span class="warn" style="display:block;margin-top:8px">${ohne.length} ${ohne.length>1?'Ausgaben haben':'Ausgabe hat'} noch keinen Beleg.</span>`:'');
+ $('#exOd').hidden=!ablageMoeglich();renderUst()}
 $('#awY').onchange=e=>{AW.y=e.target.value;renderAusw()};$('#awZ').onchange=e=>{AW.z=e.target.value;renderAusw()};
 
 /* ---- DATEV-Buchungsstapel (EXTF, Format 700) ---- */
@@ -3520,13 +3529,13 @@ function kalEvent(x){const t=addDays(x.datum,1),v=Math.min(14,Math.max(1,x.vorla
  if(x.wv)return{subject:'Wiedervorlage: '+x.titel,body:{contentType:'text',content:x.info+' – in Siebenmorgen Büro auf der Startseite freigeben.'},   // Termin um 8 Uhr mit Erinnerung
   start:{dateTime:x.datum+'T08:00:00',timeZone:'W. Europe Standard Time'},end:{dateTime:x.datum+'T08:15:00',timeZone:'W. Europe Standard Time'},isAllDay:false,showAs:'free',
   isReminderOn:true,reminderMinutesBeforeStart:0,categories:['Siebenmorgen Büro']};
- return{subject:'Frist: '+x.titel,body:{contentType:'text',content:'Fällig am '+de(x.datum)+' ('+x.art+'). Eingetragen von Siebenmorgen Büro – erledigen und abhaken im Programm unter Firmenintern.'},
+ return{subject:'Frist: '+x.titel,body:{contentType:'text',content:'Fällig am '+de(x.datum)+' ('+x.art+'). Eingetragen von Siebenmorgen Büro – erledigen und abhaken im Programm unter '+(x.col==='ustva'?'Buchhaltung → Auswertung':'Firmenintern')+'.'},
   start:{dateTime:x.datum+'T00:00:00',timeZone:'W. Europe Standard Time'},end:{dateTime:t+'T00:00:00',timeZone:'W. Europe Standard Time'},isAllDay:true,showAs:'free',
   isReminderOn:true,reminderMinutesBeforeStart:v*1440,categories:['Siebenmorgen Büro']}}
 async function kalRun(){if(!kalOk())return false;let ch=false;
  while((S.kw||[]).length){const id=S.kw[0];const r=await gr('DELETE','/me/events/'+encodeURIComponent(id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);S.kw=S.kw.slice(1);ch=true}
- const soll=new Map([...fristenAlle(),...fgWieder()].map(x=>[x.key,x]));
- for(const col of['inventar','fristen','freigaben'])for(const o0 of[...D[col].values()]){const key=col+'/'+o0.id,x=soll.get(key),k=o0.kal;
+ const soll=new Map([...fristenAlle(),...uvTermine(),...fgWieder()].map(x=>[x.key,x]));
+ for(const col of['inventar','fristen','ustva','freigaben'])for(const o0 of[...D[col].values()]){const key=col+'/'+o0.id,x=soll.get(key),k=o0.kal;
   if(!x&&!(k&&k.id))continue;
   if(!x){const r=await gr('DELETE','/me/events/'+encodeURIComponent(k.id));if(!(r.s===204||r.s===404||r.s===200))throw grErr(r);const o=D[col].get(o0.id);if(o){delete o.kal;await put(col,o,0);prot('a','Kalender','Termin am '+de(k.d)+' entfernt: '+k.t);ch=true}continue}
   if(k&&k.id&&k.d===x.datum&&k.t===x.titel&&k.v===x.vorlauf)continue;
@@ -4194,6 +4203,71 @@ $('#bkList').addEventListener('click',e=>{if(e.target.closest('#bkMehrB')){bkMeh
  if(a==='ok'){const x=bkPlan().get(k);if(!x)return renderKonto();if(x.v.skonto)return bkSkonto(u,x.v);bkSetz(u,x.v);return bkFertig('Zugeordnet: '+x.v.p.map(bkWas).join(', ')+'.')}
  if(a==='wahl')return bkWahl(u);if(a==='weg')return bkUebergehen(u);if(a==='neu')return bkAusgabe(u)});
 
+/* ================= Umsatzsteuer-Voranmeldung =================
+   Rechnet die Kennzahlen je Voranmeldungszeitraum aus und erinnert an die Abgabe; abgegeben wird über ELSTER oder den Steuerberater.
+   Umsätze zählen nach Zahlungseingang (Ist-Versteuerung), Vorsteuer nach Belegdatum (§ 15 UStG: Leistung und Rechnung, nicht die
+   Zahlung) – auf Wunsch nach Zahlung (CFG.ustva.vst='zahlung'). Vorsteuer nur mit Beleg, nie aus Eigenbelegen.
+   CFG.ustva={j:{<Jahr>:'M'|'Q'|'N'},df:Dauerfristverlängerung,vst,ab:Tag der Einrichtung}. Sammlung ustva/<Jahr>-<Q4|M01>:
+   ohne am = kommender Termin (für den Kalender), mit am = abgegeben, kz = die gemeldeten Zahlen, h = frühere Meldungen. */
+const UV_ART={M:'monatlich',Q:'vierteljährlich',N:'keine Voranmeldung nötig'};
+const UV_KZ=[['81','Umsätze zu 19 %, netto'],['86','Umsätze zu 7 %, netto'],['87','Umsätze zu 0 % (Photovoltaik), netto'],['60','Umsätze, für die der Kunde die Steuer schuldet (§ 13b), netto'],['66','Vorsteuer aus Rechnungen anderer Unternehmer'],['83','Vorauszahlung']];
+const uvC=()=>CFG.ustva||{},uvArt=y=>(uvC().j||{})[y]||'';
+const uvPer=(y,a)=>(a||uvArt(y)||'Q')==='M'?MONATE.map((m,i)=>'M'+pad(i+1,2)):['Q1','Q2','Q3','Q4'];
+const uvTeil=id=>[id.slice(0,4),id.slice(5)],uvName=id=>zrName(...uvTeil(id)),uvEnde=id=>{const r=zrRange(...uvTeil(id));return addDays(addMon(r[1].slice(0,7)+'-01',1),-1)};
+// Fällt der 10. auf Samstag, Sonntag oder einen Feiertag (bundesweit und Baden-Württemberg), gilt der nächste Werktag (§ 108 AO)
+function uvFeier(iso){const y=+iso.slice(0,4),a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),
+  n=h+l-7*m+114,o=y+'-'+pad(Math.floor(n/31),2)+'-'+pad(n%31+1,2);
+ return[-2,1,39,50,60].some(k=>addDays(o,k)===iso)||['01-01','01-06','05-01','10-03','11-01','12-25','12-26'].includes(iso.slice(5))}
+function uvFrist(id){let d=addMon(uvEnde(id).slice(0,7)+'-10',uvC().df?2:1);for(;;){const [y,m,t]=d.split('-').map(Number),w=new Date(y,m-1,t).getDay();if(w&&w<6&&!uvFeier(d))return d;d=addDays(d,1)}}
+const uvAb=id=>{const o=D.ustva.get(id);return o&&o.am?o:null};
+function uvZahlen(id){const r=zrRange(...uvTeil(id)),n={81:0,86:0,87:0,60:0},st={81:19,86:7},zahl=uvC().vst==='zahlung',U=[],V=[],ohne=[],fremd=[];
+ for(const x of einnahmen(r)){if(x.mahn||x.kto==='eklein')continue;const k=x.kto==='e13b'?'60':x.satz===19?'81':x.satz===7?'86':x.satz?'':'87';if(!k){fremd.push(x);continue}n[k]+=x.netto;U.push({...x,k})}
+ for(const a of D.ausgaben.values()){const d=zahl?aDatum(a):a.datum;if(!inR(d,r))continue;const c=aCalc(a);if(!c.vst)continue;(a.beleg&&a.beleg.f&&!a.eigen?V:ohne).push({a,datum:d,...c})}
+ const kz={};for(const k in n)kz[k]=Math.trunc(r2(n[k]));   // Bemessungsgrundlagen ohne Cent, die Steuer rechnet ELSTER daraus
+ const ust=r2(kz[81]*.19+kz[86]*.07);kz[66]=summe(V,'vst');kz[83]=r2(ust-kz[66]);const s=l=>l.sort((a,b)=>a.datum.localeCompare(b.datum));
+ return{kz,ust:{81:r2(kz[81]*st[81]/100),86:r2(kz[86]*st[86]/100)},U:s(U),V:s(V),ohne:s(ohne),fremd}}
+// Kennzahlen, die sich seit der Abgabe geändert haben
+const uvDiff=(id,x)=>{const o=uvAb(id);if(!o)return[];const k=(x||uvZahlen(id)).kz;return UV_KZ.filter(([n])=>n!=='83'&&Math.abs((k[n]||0)-((o.kz||{})[n]||0))>.004).map(([n])=>[n,(o.kz||{})[n]||0,k[n]||0])};
+// Zeiträume, für die eine Abgabe ansteht: vorbei, nicht abgegeben, Frist nicht vor der Einrichtung
+function uvOffen(){if(CFG.klein||!CFG.ustva)return[];const y=+today().slice(0,4),out=[];for(const j of[y-1,y])if(/[MQ]/.test(uvArt(j)))for(const z of uvPer(j)){const id=j+'-'+z;if(uvEnde(id)<today()&&!uvAb(id)&&uvFrist(id)>=(uvC().ab||''))out.push(id)}return out}
+const uvTermine=()=>CFG.klein?[]:[...D.ustva.values()].filter(o=>!o.am&&/^\d{4}-(Q[1-4]|M\d\d)$/.test(o.id)&&uvArt(o.id.slice(0,4))===o.id[5]).map(o=>({key:'ustva/'+o.id,col:'ustva',o,titel:'Umsatzsteuer-Voranmeldung '+uvName(o.id)+' abgeben',datum:uvFrist(o.id),vorlauf:5,art:'Steuer'}));
+function uvPruef(id,x){const e=uvEnde(id),r=zrRange(...uvTeil(id)),l=[],n=(k,a,b)=>k+' '+(k===1?a:b);
+ if(e>=today())l.push(['Der Zeitraum läuft noch bis '+de(e)+', die Zahlen sind vorläufig.']);
+ if(x.ohne.length)l.push([n(x.ohne.length,'Ausgabe','Ausgaben')+' ohne Rechnung oder mit Eigenbeleg: '+eur(summe(x.ohne,'vst'))+' Vorsteuer sind nicht mitgezählt.','ausgaben','Beleg nachtragen']);
+ if(D.umsatz.size){const o=bkOffen().filter(u=>u.d<=e&&u.d>=r[0]).length,{imp}=bkEnt();if(o)l.push([n(o,'Kontoumsatz','Kontoumsätze')+' aus dem Zeitraum noch nicht zugeordnet.','konto','Ansehen']);if(imp&&imp.bis<e&&e<today())l.push(['Kontoumsätze sind nur bis '+de(imp.bis)+' eingelesen.','konto','Einlesen'])}
+ const m=erOffen().filter(q=>inR(q.datum,r)).length;if(m)l.push([n(m,'Rechnung','Rechnungen')+' aus Outlook noch nicht übernommen.','start','Ansehen']);
+ if(x.kz[87])l.push(['Kennzahl 87 gilt nur für Photovoltaik nach § 12 Abs. 3 UStG. Andere Umsätze ohne Steuer gehören woanders hin – bitte den Steuerberater fragen.']);
+ if(x.fremd.length)l.push([n(x.fremd.length,'Rechnung hat','Rechnungen haben')+' einen anderen Steuersatz als 19 oder 7 % und sind nicht enthalten: '+x.fremd.map(q=>q.o.nr).join(', ')+'.']);
+ return l}
+let UV='',uvJ='';
+const uvJahre=()=>{const y=today().slice(0,4),l=jahre();if(today().slice(5,7)>='11')l.unshift(String(+y+1));return[...new Set(l)].sort().reverse()};
+function renderUst(){const c=$('#cardUst');c.hidden=!!CFG.klein;if(c.hidden)return;const H=today();
+ if(!UV){const o=uvOffen()[0],y=H.slice(0,4),p=uvPer(y).map(z=>y+'-'+z);UV=o||p.filter(i=>uvEnde(i)<H).pop()||p[0]}
+ const js=uvJahre();if(!js.includes(UV.slice(0,4)))UV=H.slice(0,4)+'-'+uvPer(H.slice(0,4))[0];const y=UV.slice(0,4),a=uvArt(y);if(!uvPer(y).includes(UV.slice(5)))UV=y+'-'+uvPer(y)[0];
+ $('#uvP').innerHTML=js.map(j=>`<optgroup label="${j}">${uvPer(j).slice().reverse().map(z=>{const i=j+'-'+z;return`<option value="${i}"${i===UV?' selected':''}>${esc(uvName(i))}${uvAb(i)?' ✓':''}</option>`}).join('')}</optgroup>`).join('');
+ $('#uvArtJ').textContent='Abgabe '+y;$('#uv_art').value=a;$('#uv_df').checked=!!uvC().df;$('#uv_vst').value=uvC().vst||'beleg';$('#uvEin').open=$('#uvEin').open||!a;
+ if(a==='N'){$('#uvBox').innerHTML=`<div class="empty">Für ${y} ist keine Voranmeldung eingetragen. Die Jahreserklärung bleibt trotzdem nötig.</div>`;return}
+ const x=uvZahlen(UV),ab=uvAb(UV),df=uvDiff(UV,x),f=uvFrist(UV),L=uvPruef(UV,x),z=x.kz[83],vor=uvEnde(UV)>=H;
+ $('#uvBox').innerHTML=`<div class="dlgx">${a?'':`<p class="warn" style="display:block;margin-top:0">Lege unten zuerst fest, ob du ${y} monatlich oder vierteljährlich abgibst. Solange zeigt das Programm Quartale und erinnert nicht.</p>`}
+  <p style="margin-top:0">${ab?`<span class="tag bezahlt">abgegeben am ${de(ab.am)}</span>`:`Abgabe und Zahlung bis <b>${de(f)}</b>${uvC().df?' (mit Dauerfristverlängerung)':''}${a&&!vor&&f<H?' <span class="tag ueber">überfällig</span>':''}`}</p>
+  ${df.length?`<p class="warn">Seit der Abgabe geändert: ${df.map(([k,v,n])=>'Kennzahl '+k+' von '+uvW(k,v)+' auf '+uvW(k,n)).join(', ')}. Dafür ist meist eine berichtigte Voranmeldung nötig, im Zweifel den Steuerberater fragen.</p>`:''}
+  </div><table class="stack"><thead><tr><th>Kennzahl</th><th>Bedeutung</th><th class="r">Eintragen</th><th class="r">Steuer</th></tr></thead><tbody>${UV_KZ.filter(([k])=>k==='81'||k==='66'||k==='83'||x.kz[k]).map(([k,l])=>`<tr data-kz="${k}"><td><b>${k}</b></td><td>${esc(k==='83'?(z<0?'Erstattung vom Finanzamt':'Zahlung an das Finanzamt'):l)}</td><td class="r"><b>${uvW(k,x.kz[k])}</b></td><td class="r">${x.ust[k]!==undefined?eur(x.ust[k]):k==='66'?'− '+eur(x.kz[66]):k==='83'?eur(z):'–'}</td></tr>`).join('')}</tbody></table>
+  <div class="dlgx">${L.length?`<ul class="awl">${L.map(([t,v,b])=>`<li style="flex-wrap:wrap;padding-inline:0"><span style="flex:1 1 200px">${esc(t)}</span>${v?`<button type="button" class="btn s" style="flex:none" data-uvgo="${v}">${esc(b)}</button>`:''}</li>`).join('')}</ul>`:`<p>${x.U.length||x.V.length?'Alles vollständig, soweit das Programm es prüfen kann.':'Keine Umsätze und keine Vorsteuer. Eine Voranmeldung mit 0 ist trotzdem nötig.'}</p>`}
+  <div class="quick" style="margin:12px 0 0">${ab?(df.length?'<button type="button" class="btn p" data-uv="ab">Berichtigung ist abgegeben</button>':'')+'<button type="button" class="btn" data-uv="weg">Abgabe zurücknehmen</button>':`<button type="button" class="btn p" data-uv="ab"${vor?' disabled':''}>Als abgegeben eintragen</button>`}<button type="button" class="btn" data-uv="csv">Liste zum Prüfen (CSV)</button></div></div>`}
+const uvW=(k,v)=>k==='66'||k==='83'?eur(v):new Intl.NumberFormat('de-DE').format(v)+' €';
+$('#uvP').onchange=e=>{UV=e.target.value;renderUst()};
+$('#uvBox').addEventListener('click',e=>{const g=e.target.closest('[data-uvgo]');if(g){if(g.dataset.uvgo==='ausgaben')auF='ohne';if(g.dataset.uvgo==='konto')bkF='offen';return go(g.dataset.uvgo)}const b=e.target.closest('[data-uv]');if(!b)return;const id=UV,x=uvZahlen(id),n=uvName(id);
+ if(b.dataset.uv==='csv')return csvOut('Umsatzsteuer_'+id+'.csv',[['Kennzahl','Bedeutung','Wert','Steuer'],...UV_KZ.map(([k,l])=>[k,l,k==='66'||k==='83'?d2(x.kz[k]):String(x.kz[k]),x.ust[k]!==undefined?d2(x.ust[k]):'']),[],['Kennzahl','Datum','Nummer','Kunde / Lieferant','Netto','Satz','Steuer','Brutto'],
+  ...x.U.map(q=>[q.k,de(q.datum),q.o.nr,kName(kunde(q.o)),d2(q.netto),dez(q.satz)+' %',d2(q.ust),d2(q.brutto)]),...x.V.map(q=>['66',de(q.datum),q.a.belegnr||'',q.a.lieferant||'',d2(q.netto),dez(q.satz)+' %',d2(q.vst),d2(q.brutto)]),...x.ohne.map(q=>['nicht gezählt (keine Rechnung)',de(q.datum),q.a.belegnr||'',q.a.lieferant||'',d2(q.netto),dez(q.satz)+' %',d2(q.vst),d2(q.brutto)])]);
+ if(b.dataset.uv==='weg')return ask('Abgabe zurücknehmen','Der Eintrag „abgegeben“ für '+n+' wird entfernt. Beim Finanzamt ändert sich dadurch nichts.',[['Abbrechen'],['Zurücknehmen',()=>{const o=clone(D.ustva.get(id));delete o.am;delete o.kz;put('ustva',o,0);prot('d','Steuer','Voranmeldung '+n+': Eintrag „abgegeben“ zurückgenommen');refresh();syncSoon(1500)},1]]);
+ ask('Voranmeldung abgegeben',n+': '+(x.kz[83]<0?'Erstattung ':'zu zahlen ')+eur(Math.abs(x.kz[83]))+'. Das Programm merkt sich die Zahlen und meldet sich, wenn sich daran später etwas ändert. Übermittelt wird nichts.',[['Abbrechen'],['Eintragen',()=>{const d=$('#uvD').value||today(),v=D.ustva.get(id)||{id},o={...clone(v),am:d,kz:x.kz};if(v.am)o.h=[...(v.h||[]),{am:v.am,kz:v.kz}];put('ustva',o,0);prot('d','Steuer','Voranmeldung '+n+(v.am?' berichtigt, ':'')+' als abgegeben eingetragen ('+de(d)+')');refresh();toast('Eingetragen.');syncSoon(1500)},1]],
+  `<label for="uvD">Abgegeben am</label><input type="date" id="uvD" value="${today()}" max="${today()}" style="margin-bottom:16px">`)});
+$('#uvEin').addEventListener('change',e=>{const c={...uvC(),j:{...(uvC().j||{})}},y=UV.slice(0,4);
+ if(e.target.id==='uv_art'){if(e.target.value)c.j[y]=e.target.value;else delete c.j[y]}else if(e.target.id==='uv_df')c.df=e.target.checked?1:0;else if(e.target.id==='uv_vst')c.vst=e.target.value;else return;
+ c.ab=c.ab||today();CFG.ustva=c;saveCfg(0);
+ if(/[MQ]/.test(uvArt(y)))for(const z of uvPer(y)){const id=y+'-'+z;if(!D.ustva.has(id)&&uvFrist(id)>=today())put('ustva',{id},0)}   // Termine für den Kalender
+ prot('d','Steuer','Voranmeldung '+y+': '+(UV_ART[uvArt(y)]||'nicht festgelegt')+(c.df?', mit Dauerfristverlängerung':''));refresh();toast('Gespeichert.');syncSoon(1500)});
+
 /* ================= Freigabe-Liste, Automatik und Protokoll =================
    Das Programm bereitet die nächsten Schritte vor und zeigt sie auf der Startseite („Zum Freigeben“). fgAlle wertet nur die
    vorhandenen Daten aus und speichert nichts. Nach draußen (E-Mail, Festschreiben, Bestellen, Zahlung) geht nur etwas auf Tippen.
@@ -4220,6 +4294,7 @@ const FG={
   frage:()=>'Das Programm liest dann die E-Mails mit Anhang in deinem Posteingang, beim ersten Mal die der letzten '+ER_TAGE+' Tage. Ausgewertet wird nur auf deinen Geräten, nichts geht an andere Dienste. In Outlook wird nichts geändert oder gelöscht. Ordner neben dem Posteingang und Rechnungen, die nur als Link in der E-Mail stehen, findet es nicht. Der Schalter gilt für alle deine Geräte.'},
  zahl:{g:2,l:'Offene Eingangsrechnungen',h:()=>'Erinnert, wenn eine Ausgabe, die noch nicht bezahlt ist, fällig wird. Überweisen musst du selbst.',st:['aus','vor']},
  bank:{g:2,l:'Kontoumsätze zuordnen',h:()=>'Zeigt nach dem Einlesen der Umsatzdatei, welche Zahlungen zu Rechnungen und Ausgaben passen, und erinnert nach einer Woche an die nächste Datei.',st:['aus','vor']},
+ ustva:{g:2,l:'Umsatzsteuer-Voranmeldung',h:()=>'Erinnert nach jedem Zeitraum an die Abgabe, und wenn sich danach noch Zahlen ändern. Übermittelt wird nichts.',st:['aus','vor']},
  beleg:{g:2,l:'Ausgaben ohne Beleg',h:()=>'Ausgaben, zu denen noch kein Foto oder PDF da ist.',st:['aus','vor']},
  ablage:{g:3,l:'PDFs ablegen',h:()=>'Angebote, Rechnungen und Mahnungen kommen als PDF in den Kundenordner, Rechnungen auch in die Buchhaltung.',st:['aus','auto']},
  pruef:{g:3,l:'Outlook-Entwürfe prüfen',h:()=>'Das Programm sieht nach, ob ein Entwurf, den es in Outlook angelegt hat, inzwischen verschickt ist, und trägt das ein. Andere E-Mails liest es dafür nicht.',st:['aus','auto']},
@@ -4304,6 +4379,10 @@ function fgAlle(){const out=[],H=today(),nie=k=>{const d=D.freigaben.get(k);retu
   add('einr',e.id,e.faellig&&e.faellig<=addDays(H,3)?1:3,e.datum,(e.gut?'Gutschrift':'Rechnung')+' von '+(e.lief||e.von||'unbekannt')+' übernehmen',(e.brutto===null?'Betrag bitte eintragen':eur(e.brutto)+(e.sicher?'':' (bitte prüfen)'))+' · vom '+de(e.datum)+(e.faellig?' · zahlbar bis '+de(e.faellig):'')+(e.nr?' · Nr. '+e.nr:'')+(d?' · Achtung: vielleicht schon erfasst ('+(d.lieferant||'Ausgabe')+' vom '+de(d.datum)+')':''),['Prüfen und übernehmen',()=>erOeffnen(e.id)],{tage:3})});
  je(D.ausgaben.values(),a=>{if(a.zahlart!=='offen'||!a.datum||numIn(a.brutto)<=0||bz.has(a.id))return;const f=a.faellig||addDays(a.datum,14);if((tageBis(f)??99)>3)return;
   add('zahl',a.id,f<H?1:2,f,'Rechnung von '+(a.lieferant||'unbekannt')+' bezahlen',eur(aCalc(a).brutto)+' · '+(a.faellig?(f<H?'war zahlbar bis ':'zahlbar bis ')+de(f):'vom '+de(a.datum)+', noch als offen eingetragen')+(a.belegnr?' · Nr. '+a.belegnr:''),['Ist bezahlt',()=>aBezahlt(a)],{open:()=>{go('ausgaben');aDialog(a.id)},tage:3})});
+ if(CFG.ustva&&!CFG.klein){const y=H.slice(0,4),zu=i=>()=>{UV=i;go('auswertung');renderUst();fgRoll('cardUst')};
+  if(!uvArt(y))add('ustva','art-'+y,2,y+'-01-01','Umsatzsteuer-Voranmeldung '+y+': Zeitraum festlegen','monatlich oder vierteljährlich, das bestimmt das Finanzamt',['Festlegen',zu(y+'-Q1')],{nie:false});
+  je(uvOffen(),i=>{const f=uvFrist(i),z=uvZahlen(i).kz[83],t=tageBis(f);add('ustva',i,t<=3?1:2,f,'Umsatzsteuer-Voranmeldung '+uvName(i)+' abgeben',(t<0?'war fällig am ':'bis ')+de(f)+' · '+(z<0?'Erstattung ':'zu zahlen ')+eur(Math.abs(z)),['Ansehen',zu(i)],{tage:2})});
+  je([...D.ustva.values()].filter(o=>o.am&&o.id>=(+y-1)+''),o=>{const d=uvDiff(o.id);if(d.length)add('ustva',o.id+'-neu-'+bkHash(JSON.stringify(d)),3,o.am,'Voranmeldung '+uvName(o.id)+' hat sich geändert','seit der Abgabe am '+de(o.am)+': Kennzahl '+d.map(x=>x[0]).join(', '),['Ansehen',zu(o.id)])})}
  je([bkEnt().imp],imp=>{if(!imp)return;const s=[...bp.values()].filter(x=>x.v.sicher&&!bkEinz.has(x.u.k)).length,n=bkOffen().length-bkEinz.size,off=[...D.rechnungen.values()].filter(o=>o.status==='offen'&&o.nr&&o.art!=='Stornorechnung').length;
   if(n>0)add('bank','pruef',4,imp.bis,n+(n>1?' Kontoumsätze':' Kontoumsatz')+' prüfen',s?s+(s>1?' davon passen':' davon passt')+' eindeutig':'Zuordnen, Ausgabe anlegen oder übergehen',['Ansehen',()=>{bkF='offen';go('konto')}],{nie:false,tage:3});
   else if(addDays(isoTag(imp.am),7)<=H&&off)add('bank','neu',4,isoTag(imp.am),'Neue Kontoumsätze einlesen','zuletzt am '+de(isoTag(imp.am))+' · '+off+(off>1?' Rechnungen sind':' Rechnung ist')+' noch offen',['Einlesen',()=>go('konto')],{nie:false})});

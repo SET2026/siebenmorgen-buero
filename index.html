@@ -177,7 +177,7 @@ body.v-beleg .dock{display:block}
 .fsec h3{margin:16px 0 8px;font-size:15px}
 .fgrid{display:grid;gap:10px 12px;margin-bottom:10px}
 .fsec textarea{min-height:110px}
-.fnote{font-size:13px;margin:10px 0 0}
+.fnote{font-size:13px;margin:10px 0}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 14px;margin-bottom:10px}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:7px;cursor:pointer;font-size:15px;margin:0}
 .ck:hover{background:var(--field)}
@@ -188,13 +188,26 @@ body.v-beleg .dock{display:block}
 .ftab td.n{font-size:13px;text-align:center;width:30px}.ftab td.c{text-align:center}
 .ftab input,.ftab select{min-height:44px;padding:6px 7px;font-size:15px}
 .fadd{width:100%;min-height:46px;margin-top:10px;border:2px dashed var(--acc);border-radius:8px;color:var(--acc);font-weight:bold;background:var(--card);cursor:pointer}
-.mx{display:grid;gap:8px}
+.mx{display:grid;gap:8px;margin-bottom:12px}
 .mr{display:grid;grid-template-columns:minmax(0,2.2fr) auto minmax(0,2fr);gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .mr .cols{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .fseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
 .fseg button{border:0;min-width:64px;min-height:44px;font-size:14px;padding:6px 10px;background:var(--card);cursor:pointer}
 .fseg button+button{border-left:1px solid var(--line)}
 .fseg button.on{background:var(--acc);color:#fff;font-weight:bold}.fseg button.on.bad{background:#C0392B}
+.mr .it small{display:block;font-size:13px;color:var(--ink);margin-top:2px}
+.msg{margin-bottom:12px}.mseg{display:flex;flex-wrap:wrap;gap:6px}.mseg.lang{flex-direction:column}
+.mseg button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--head);font-size:15px;cursor:pointer;text-align:left}
+.mseg button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:bold}
+.mka{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px;background:var(--bg)}
+.mkk{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:32px}.mkk b{flex:1;color:var(--head)}
+.mkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
+.mev{font-size:14px;font-weight:bold;border-radius:6px;padding:4px 10px;background:var(--field);color:var(--ink)}
+.mev.ok{background:#E7F2DB;color:#2f6b12}.mev.bad{background:#FBE9E7;color:#B3261E}.mev.mid{background:#FFF4D6;color:#7a5600}
+.mk{background:var(--accl);border-left:4px solid var(--acc);border-radius:0 7px 7px 0;padding:10px 12px;margin:10px 0;font-size:15px;color:var(--head)}.mk>b:first-child{display:block;margin-bottom:2px}
+.mk.bad{background:#FBE9E7;border-left-color:#B3261E;color:#8c1d18}.mk.ok{background:#E7F2DB;border-left-color:#58A52B;color:#2f6b12}.mk.bad b{color:#8c1d18}.mk.ok b{color:#2f6b12}
+.manl{margin:10px 0 14px}.manl details{border:1px solid var(--line);border-radius:8px;margin:6px 0}.manl summary{padding:12px;color:var(--head);font-weight:bold;cursor:pointer}
+.manl ol{margin:0;padding:0 14px 12px 34px;font-size:15px}.manl li{margin-bottom:6px}.manl table{width:auto;border-collapse:collapse;margin-top:4px}.manl th,.manl td{border:1px solid var(--line);padding:4px 12px;text-align:left}
 .photos,.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .ph{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--bg)}
 .ph b,.sig b{display:block;color:var(--head);font-size:14px;margin-bottom:6px}
@@ -235,6 +248,7 @@ body.v-formular #fmDock{display:block}body.v-beleg #fmDock{display:none}
 .fhint{font-size:13px;margin:10px 0 0;padding:8px 10px;background:var(--field);border-radius:6px;word-break:break-word}
 .fkl{display:grid;gap:4px;padding:10px 14px}
 .zr label{margin-top:10px}.zr table{margin-bottom:6px}
+@media(max-width:560px){.mkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.mr{grid-template-columns:minmax(0,1fr)}.mr .cols{grid-auto-flow:row}}
 @media(max-width:640px){.fgrid,.photos,.sigs{grid-template-columns:minmax(0,1fr)!important}.fdg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){body.v-formular #toast{bottom:calc(130px + env(safe-area-inset-bottom))}}
@@ -334,9 +348,11 @@ tr.storno td{text-decoration:line-through;opacity:.6}
         <li><button type="button" data-fneu="E-01"><span>Kunden- und Objektaufnahme</span></button></li>
         <li><button type="button" data-fneu="E-05"><span>Fotodokumentation</span></button></li>
         <li><button type="button" data-fneu="E-08"><span>Stundennachweis (Arbeitszeit)</span></button></li>
+        <li><button type="button" data-fneu="E-09S"><span>Schnellprotokoll Steckdosentausch</span></button></li>
+        <li><button type="button" data-fneu="E-10S"><span>Schnellprotokoll Leuchtentausch</span></button></li>
         <li><button type="button" data-new="K"><span>Neuen Kunden anlegen</span></button></li>
         <li><button type="button" data-new="AN"><span>Neues Angebot schreiben</span></button></li>
-        <li class="soon">Weitere Formulare (Aufmaß, Prüfprotokolle …)<small>folgt</small></li>
+        <li class="soon">Weitere Formulare (Aufmaß, Abnahme …)<small>folgt</small></li>
       </ul>
     </article>
     <article class="tile t-set">
@@ -595,6 +611,7 @@ tr.storno td{text-decoration:line-through;opacity:.6}
       <div><label for="z_AN">Nächste Angebots-Nr. <span class="yr"></span></label><input id="z_AN" data-z="AN" inputmode="numeric"></div>
       <div><label for="z_RE">Nächste Rechnungs-Nr. <span class="yr"></span></label><input id="z_RE" data-z="RE" inputmode="numeric"></div>
       <div><label for="z_EG">Nächste Eigenbeleg-Nr. (EG) <span class="yr"></span></label><input id="z_EG" data-z="EG" inputmode="numeric"></div>
+      <div><label for="z_PR">Nächste Prüfprotokoll-Nr. (PR) <span class="yr"></span></label><input id="z_PR" data-z="PR" inputmode="numeric"></div>
     </div>
     <div class="note">Nummern werden nur hochgezählt, nie zurück. Vergebene Nummern bleiben gesperrt, auch bei stornierten Rechnungen.</div></div>
   <div class="card"><div class="sec"><h2>Standardtexte</h2></div><div class="in" id="setTexte"></div></div>
@@ -1035,7 +1052,7 @@ function firstLoad(){if(booted)return;booted=true;
 // Die Gesamtdatei „daten.json“ wird weiter mitgeführt: als Sicherung und für Geräte, auf denen noch Version 1.1 läuft.
 const IS_WEB=!window.desktopStore&&!window.claude;
 const WEB_URL="https://set2026.github.io/siebenmorgen-buero/",WEB_CID="3a0a842b-0b5a-493c-8baa-4625dce25a66",WEB_TID="siebenmorgen-energie-technik.de";
-const APP_VER="v1.12.0";
+const APP_VER="v1.13.0";
 if(!APP_VER.startsWith('%%'))$('#verNote').textContent='Programmversion: '+APP_VER;
 const CLOUD_PATH='/me/drive/root:/Siebenmorgen%20B%C3%BCro/daten.json';
 const SAMMLUNGEN=[...COLS,'config'];
@@ -1355,7 +1372,8 @@ async function webBoot(){
 // die beim nächsten Abgleich bestätigt oder – falls inzwischen woanders vergeben – geändert wird.
 // Rechnungsnummern gibt es bei eingerichtetem Abgleich nur mit Verbindung (GoBD: jede Nummer genau einmal).
 function usedMax(col,key){let m=0;for(const x of D[col].values()){const n=String(x.nr||x.knr||'');if(n.startsWith(key)){const v=parseInt(n.slice(key.length),10);if(v>m)m=v}}return m}
-const NRK={K:'kunden',AN:'angebote',RE:'rechnungen'},VF={kunden:'knr',angebote:'nr',inventar:'nr'};
+const NRK={K:'kunden',AN:'angebote',RE:'rechnungen',PR:'formulare'},VF={kunden:'knr',angebote:'nr',inventar:'nr',formulare:'nr'};
+const nrWort=col=>({kunden:'Kunde ',inventar:'Gerät ',formulare:'Prüfprotokoll '}[col]||'Angebot ');
 const isSET=k=>/^SET-[A-Z]{2}$/.test(k);   // Inventar: SET-KK-NNN (Fahrzeuge SET-FZ-NN), ohne Jahr
 const nrKey=(kind,datum)=>kind==='K'||isSET(kind)?kind:kind+'-'+(datum||today()).slice(0,4);
 const nrFmt=(kind,key,n)=>kind==='K'?'K'+pad(n,5):isSET(kind)?key+'-'+pad(n,kind==='SET-FZ'?2:3):kind==='EG'?key+'-'+pad(n,3):key+'-'+pad(n,4);
@@ -1396,22 +1414,22 @@ async function confirmVorl(){
  for(const p in L){const i=p.indexOf('/'),col=p.slice(0,i),d=L[p];if(!VF[col]||!d||!d.nrV)continue;
   const k=col+'|'+d.nrV;if(!fam.has(k))fam.set(k,{col,tok:d.nrV,nr:String(d[VF[col]]||''),ids:[]});fam.get(k).ids.push(p.slice(i+1))}
  for(const f of [...fam.values()].sort((a,b)=>a.nr.localeCompare(b.nr,'de',{numeric:true}))){
-  const m=f.col==='kunden'?/^K(\d+)$/.exec(f.nr):f.col==='inventar'?/^(SET-[A-Z]{2})-(\d+)$/.exec(f.nr):/^(AN-\d{4})-(\d+)$/.exec(f.nr);let nr=f.nr;
-  if(m){const kind=f.col==='kunden'?'K':f.col==='inventar'?m[1]:'AN',key=kind==='K'?'K':m[1],n=+m[m.length-1];
+  const m=f.col==='kunden'?/^K(\d+)$/.exec(f.nr):f.col==='inventar'?/^(SET-[A-Z]{2})-(\d+)$/.exec(f.nr):/^((?:AN|PR)-\d{4})-(\d+)$/.exec(f.nr);let nr=f.nr;
+  if(m){const kind=f.col==='kunden'?'K':f.col==='inventar'?m[1]:m[1].slice(0,2),key=kind==='K'?'K':m[1],n=+m[m.length-1];
    const frei=!Object.keys(L).some(p=>p.startsWith(f.col+'/')&&L[p]&&L[p][VF[f.col]]===f.nr&&L[p].nrV!==f.tok);
    if(!(frei&&await casNr(key,n,true)))nr=nrFmt(kind,key,await casNr(key,nrFloor(kind,key),false))}
   nrSetzen(f,nr)}}
 function patchL(p,fn){const i=p.indexOf('/'),col=p.slice(0,i),id=p.slice(i+1);
  if(L[p]){const d=clone(L[p]);fn(d);d._m=Date.now();L[p]=d}
- if(pend[p])fn(pend[p]);if(E&&eCol===col&&E.id===id)fn(E);if(col==='kunden'&&kCur&&kCur.id===id)fn(kCur);chg=true}
+ if(pend[p])fn(pend[p]);if(E&&eCol===col&&E.id===id)fn(E);if(col==='kunden'&&kCur&&kCur.id===id)fn(kCur);if(col==='formulare'&&FE&&FE.id===id)fn(FE);chg=true}
 function nrSetzen(f,nr){const fld=VF[f.col],alt=f.nr,ids=new Set(f.ids);
- for(const id of ids)patchL(f.col+'/'+id,o=>{o[fld]=nr;delete o.nrV});
- prot('a','Nummer',(f.col==='kunden'?'Kunde ':f.col==='inventar'?'Gerät ':'Angebot ')+(nr===alt?nr+': vorläufige Nummer bestätigt':alt+' in '+nr+' geändert (die Nummer war schon vergeben)'));
+ for(const id of ids)patchL(f.col+'/'+id,o=>{o[fld]=nr;delete o.nrV;if(f.col==='formulare'&&nr!==alt)delete o.pdf});   // im PDF stünde sonst die alte Nummer
+ prot('a','Nummer',nrWort(f.col)+(nr===alt?nr+': vorläufige Nummer bestätigt':alt+' in '+nr+' geändert (die Nummer war schon vergeben)'));
  if(nr===alt)return;
  for(const p in L){const d=L[p];if(p==='_del'||!d)continue;
   if(f.col==='kunden'&&/^(angebote|rechnungen)\//.test(p)&&ids.has(d.kundeId)&&d.kunde&&d.kunde.knr===alt&&(p.startsWith('angebote/')||d.status==='entwurf'))patchL(p,o=>{o.kunde={...o.kunde,knr:nr}});
   if(f.col==='angebote'&&p.startsWith('rechnungen/')&&d.status==='entwurf'&&ids.has(d.angebotId)&&String(d.angebotNr||'').startsWith(alt))patchL(p,o=>{o.angebotNr=nr+String(o.angebotNr).slice(alt.length)})}
- hinweise.push((f.col==='kunden'?'Kunde ':f.col==='inventar'?'Gerät ':'Angebot ')+alt+' hat jetzt die Nummer '+nr+(f.col==='inventar'?' – bitte den Aufkleber ändern.':'.'))}
+ hinweise.push(nrWort(f.col)+alt+' hat jetzt die Nummer '+nr+(f.col==='inventar'?' – bitte den Aufkleber ändern.':f.col==='formulare'?' – bitte das PDF neu erstellen.':'.'))}
 function nrFehler(e){const msg=String((e&&(e.error||e.message))||'keine Verbindung'),
   t='Rechnungsnummern vergibt das Programm über OneDrive, damit auf PC, iPhone und Tablet keine Nummer doppelt vorkommt. ';
  if(e&&e.login)return ask('Noch nicht festgeschrieben',t+(DS?'Bitte zuerst unter Einstellungen → E-Mail-Versand wieder mit Microsoft 365 anmelden.':'Bitte zuerst unter Einstellungen → Abgleich mit Microsoft 365 anmelden.')+' Der Entwurf bleibt gespeichert.',[['Später'],['Zu den Einstellungen',()=>go('einstellungen'),1]]);
@@ -2132,6 +2150,7 @@ function renderSet(){
  $('#z_AN').value=Math.max(+ZAE['AN-'+y]||1,usedMax('angebote','AN-'+y+'-')+1);
  $('#z_RE').value=Math.max(+ZAE['RE-'+y]||1,usedMax('rechnungen','RE-'+y+'-')+1);
  $('#z_EG').value=Math.max(+ZAE['EG-'+y]||1,egMax('EG-'+y)+1);
+ $('#z_PR').value=Math.max(+ZAE['PR-'+y]||1,usedMax('formulare','PR-'+y+'-')+1);
  $('#kordnerBox').hidden=$('#kordnerNote').hidden=!ablageMoeglich();
  $('#bordnerBox').hidden=$('#bordnerNote').hidden=!ablageMoeglich();renderKonten();
  $('#fordnerBox').hidden=$('#fordnerNote').hidden=!ablageMoeglich();
@@ -2179,7 +2198,7 @@ $('#v-einstellungen').addEventListener('input',e=>{
  if(el.dataset.s){CFG[el.dataset.s]=el.type==='checkbox'?el.checked:el.value;saveCfg()}
 });
 $('#v-einstellungen').addEventListener('change',e=>{const el=e.target;if(!el.dataset.z)return;const y=today().slice(0,4),z=el.dataset.z,v=parseInt(el.value,10);
- const key=z==='K'?'K':z+'-'+y,min=z==='K'?usedMax('kunden','K')+1:z==='EG'?egMax(key)+1:usedMax(z==='AN'?'angebote':'rechnungen',key+'-')+1;
+ const key=z==='K'?'K':z+'-'+y,min=z==='K'?usedMax('kunden','K')+1:z==='EG'?egMax(key)+1:usedMax(NRK[z],key+'-')+1;
  if(!(v>=min)){toast('Nummern unter '+min+' sind schon vergeben.');renderSet();return}
  if(z!=='K'&&v<(+ZAE[key]||1)){toast('Nummernkreise können nur hochgezählt werden.');renderSet();return}
  ZAE[key]=v;saveZae();toast('Nächste Nummer gespeichert.')});
@@ -2228,6 +2247,174 @@ addEventListener('claude:export',e=>{try{e.detail.setRows('#v-'+view,(view==='ku
 // Fotos und PDFs sind Dateien: Sie liegen zuerst nur auf dem Gerät (FS) und kommen nach dem Abgleich in den
 // Kundenordner: <Ablage>/K10001_Name/<Datum>_<Anlass>/ (PDF) und …/Fotos/ (Fotos). Andere Geräte laden Fotos bei Bedarf.
 const FORMS={"E-01":{"code":"E-01","file":"E-01_Kunden-und-Objektaufnahme","eb":false,"title":"Kunden- und Objektaufnahme","sub":"E-01 · ELEKTROHANDWERK","landscape":false,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":354.1},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":165.2}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":284},{"id":"f4","l":"PLZ","t":"num","w":75.7},{"id":"f5","l":"Ort","t":"text","w":151.5}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":173.1,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":346.2,"me":1}]}]},{"title":"Kundendaten","items":[{"t":"row","f":[{"id":"f8","l":"Anrede","t":"sel","w":85.2,"opt":["Herr","Frau","Divers","Firma / WEG"]},{"id":"f9","l":"Vorname, Nachname","t":"text","w":213},{"id":"f10","l":"Firma / Eigentümergemeinschaft","t":"text","w":213}]},{"t":"row","f":[{"id":"f11","l":"Telefon (Festnetz)","t":"text","w":142},{"id":"f12","l":"Mobil","t":"text","w":142},{"id":"f13","l":"E-Mail","t":"text","w":227.2}]},{"t":"row","f":[{"id":"f14","l":"Rechnungsadresse (falls abweichend)","t":"text","w":262.2},{"id":"f15","l":"PLZ","t":"num","w":78.7},{"id":"f16","l":"Ort","t":"text","w":170.4}]},{"t":"row","f":[{"id":"f17","l":"Kunde ist","t":"sel","w":154.9,"opt":["Eigentümer","Mieter","Hausverwaltung","Gewerblicher Kunde"]},{"id":"f18","l":"Bevorzugte Erreichbarkeit","t":"text","w":201.4},{"id":"f19","l":"Bevorzugter Kontaktweg","t":"sel","w":154.9,"opt":["Telefon","E-Mail","Messenger","Brief"]}]}]},{"title":"Objektdaten","items":[{"t":"row","f":[{"id":"f20","l":"Objektart","t":"sel","w":161.3,"opt":["Einfamilienhaus","Mehrfamilienhaus","Wohnung","Gewerbeobjekt","Industrie / Halle","Landwirtschaft","Neubau","Sonstiges"]},{"id":"f21","l":"Baujahr","t":"num","w":80.6},{"id":"f22","l":"Geschosse","t":"num","w":80.6},{"id":"f23","l":"Einheiten","t":"num","w":80.6},{"id":"f24","l":"Fläche (m²)","t":"num","w":92.1}]},{"t":"row","f":[{"id":"f25","l":"Ansprechpartner vor Ort","t":"text","w":201.8},{"id":"f26","l":"Telefon vor Ort","t":"text","w":134.5},{"id":"f27","l":"Schlüssel / Zugang","t":"text","w":174.9}]},{"t":"label","s":"Zugang und Rahmenbedingungen"},{"t":"checks","f":[{"id":"f28","l":"Objekt bewohnt"},{"id":"f29","l":"Objekt leer stehend"},{"id":"f30","l":"Parkplatz vorhanden"},{"id":"f31","l":"Baustellenstrom vorhanden"},{"id":"f32","l":"Baustellenwasser vorhanden"},{"id":"f33","l":"Haustiere im Objekt"},{"id":"f34","l":"Aufzug vorhanden"},{"id":"f35","l":"Denkmalschutz"},{"id":"f36","l":"Asbestverdacht / Altlasten"}]}]},{"title":"Anliegen und Auftragsart","items":[{"t":"label","s":"Auftragsart"},{"t":"checks","f":[{"id":"f37","l":"Neuinstallation"},{"id":"f38","l":"Erweiterung / Umbau"},{"id":"f39","l":"Störung / Reparatur"},{"id":"f40","l":"Wartung / Prüfung (E-Check)"},{"id":"f41","l":"Zählerschrank / Verteilung"},{"id":"f42","l":"Beleuchtung"},{"id":"f43","l":"PV-Anlage / Speicher"},{"id":"f44","l":"Wallbox / E-Mobilität"},{"id":"f45","l":"Smart Home / KNX"},{"id":"f46","l":"Netzwerk / Kommunikation"},{"id":"f47","l":"Brandmeldetechnik"},{"id":"f48","l":"Sonstiges"}]},{"t":"row","f":[{"id":"f49","l":"Beschreibung des Kundenwunsches / der Störung","t":"area","w":527.3}]},{"t":"row","f":[{"id":"f50","l":"Wunschtermin","t":"date","w":119.8},{"id":"f51","l":"Dringlichkeit","t":"sel","w":143.8,"opt":["Notfall / Störung","innerhalb 1 Woche","innerhalb 4 Wochen","flexibel"]},{"id":"f52","l":"Budgetrahmen (€)","t":"num","w":119.8},{"id":"f53","l":"Angebot gewünscht","t":"sel","w":119.8,"opt":["ja","nein","nach Besichtigung"]}]}]},{"title":"Fotos","items":[{"t":"photos","slots":["Foto 1","Foto 2","Foto 3","Foto 4","Foto 5","Foto 6"],"kat":null,"id":"f54"}]},{"title":"Einwilligung und Unterschriften","items":[{"t":"checks","f":[{"id":"f55","l":"Datenschutzhinweise wurden ausgehändigt / erläutert."},{"id":"f56","l":"Der Kunde ist mit der Speicherung seiner Daten zur Auftragsbearbeitung einverstanden."}]},{"t":"sigs","s":[{"l":"Unterschrift Kunde","id":"f57","own":0,"name":"f59","od":"f60"},{"l":"Unterschrift Mitarbeiter Siebenmorgen","id":"f58","own":1,"name":"f61","od":"f62"}]}]}]},"E-05":{"code":"E-05","file":"E-05_Fotodokumentation","eb":false,"title":"Fotodokumentation","sub":"E-05 · ELEKTROHANDWERK","landscape":false,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":354.1},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":165.2}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":284},{"id":"f4","l":"PLZ","t":"num","w":75.7},{"id":"f5","l":"Ort","t":"text","w":151.5}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":173.1,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":346.2,"me":1}]},{"t":"row","f":[{"id":"f8","l":"Dokumentationsart","t":"sel","w":188.4,"opt":["Bestandsaufnahme","Baufortschritt","Mängeldokumentation","Abnahme","Schadensfall"]},{"id":"f9","l":"Fotograf / Mitarbeiter","t":"text","w":188.4,"me":1},{"id":"f10","l":"Aufnahmedatum","t":"date","w":134.5,"today":1}]}]},{"title":"Fotos","items":[{"t":"photos","slots":["Foto 1","Foto 2","Foto 3","Foto 4","Foto 5","Foto 6","Foto 7","Foto 8","Foto 9","Foto 10","Foto 11","Foto 12"],"kat":["Übersicht / Gebäude","Zählerschrank / Verteilung","Leitungsführung","Installationsgeräte","Beleuchtung","Mangel / Schaden","Baufortschritt","Detail","Sonstiges"],"id":"f11"}]},{"title":"Bemerkungen","items":[{"t":"row","f":[{"id":"f12","l":"Allgemeine Bemerkungen zur Dokumentation","t":"area","w":527.3}]},{"t":"sigs","s":[{"l":"Erstellt durch","id":"f13","own":1,"name":"f15","od":"f16"},{"l":"Gesehen / Kunde","id":"f14","own":0,"name":"f17","od":"f18"}]}]}]},"E-08":{"code":"E-08","file":"E-08_Stundennachweis","eb":false,"title":"Stundennachweis","sub":"E-08 · ELEKTROHANDWERK","landscape":true,"sections":[{"title":"Kopfdaten","items":[{"t":"row","f":[{"id":"f1","l":"Kunde / Firma","t":"text","w":522.2},{"id":"f2","l":"Projekt- / Auftragsnummer","t":"text","w":243.7}]},{"t":"row","f":[{"id":"f3","l":"Objektadresse (Straße, Hausnummer)","t":"text","w":421},{"id":"f4","l":"PLZ","t":"num","w":112.3},{"id":"f5","l":"Ort","t":"text","w":224.6}]},{"t":"row","f":[{"id":"f6","l":"Datum","t":"date","w":255.3,"today":1},{"id":"f7","l":"Bearbeiter / Mitarbeiter","t":"text","w":510.6,"me":1}]},{"t":"row","f":[{"id":"f8","l":"Mitarbeiter","t":"text","w":300,"me":1},{"id":"f9","l":"Personal-Nr.","t":"text","w":150},{"id":"f10","l":"Kalenderwoche / Monat","t":"text","w":150},{"id":"f11","l":"Fahrzeug / Kennzeichen","t":"text","w":150}]}]},{"title":"Arbeitszeiten","items":[{"t":"table","id":"f12","cols":[{"l":"Datum","t":"date","w":60.4},{"l":"Auftrag / Projekt-Nr.","t":"text","w":85.4},{"l":"Kunde / Baustelle","t":"text","w":122.8},{"l":"Tätigkeit","t":"text","w":185.2},{"l":"Beginn","t":"time","w":41.7},{"l":"Ende","t":"time","w":41.7},{"l":"Pause (min)","t":"num","w":41.7},{"l":"Std. gesamt","t":"num","w":47.9},{"l":"Fahrzeit (Std.)","t":"num","w":47.9},{"l":"Zuschlag","t":"sel","w":79.1,"opt":["keiner","Überstunden","Nachtarbeit","Sonn- / Feiertag","Bereitschaft"]}],"rows":16}]},{"title":"Summen","items":[{"t":"row","f":[{"id":"f13","l":"Summe Stunden","t":"num","w":187.5},{"id":"f14","l":"Davon Überstunden","t":"num","w":187.5},{"id":"f15","l":"Summe Fahrzeit","t":"num","w":187.5},{"id":"f16","l":"Urlaub / Krank (Tage)","t":"num","w":187.5}]},{"t":"row","f":[{"id":"f17","l":"Besonderheiten","t":"area","w":773.9}]}]},{"title":"Fotos / Belege","items":[{"t":"photos","slots":["Beleg 1","Beleg 2","Beleg 3","Beleg 4"],"kat":null,"id":"f18"}]},{"title":"Unterschriften","items":[{"t":"sigs","s":[{"l":"Mitarbeiter","id":"f19","own":1,"name":"f21","od":"f22"},{"l":"Vorgesetzter / Auftraggeber","id":"f20","own":0,"name":"f23","od":"f24"}]}]}]}};
+/* ---- Schnellprotokolle E-09S (Steckdosentausch) und E-10S (Leuchtentausch), ab v1.13 ----
+   Inhalt, Grenzwerte und Texte wie in den Tablet-Vorlagen (09_Vorlagen/Tablet). Eingaben stehen in f.v/f.t/f.m wie bei
+   den anderen Formularen, die Zeilen der Tabellen in der Reihenfolge der Spalten; bewertet wird nur beim Anzeigen und im PDF.
+   Neue Bausteine: 'seg' (Auswahlknöpfe), 'table' mit karten:1 (Zeilen als Karten), 'info' (berechneter Text),
+   'geraet' (Messgerät aus dem Inventar), 'anleitung' (nur am Bildschirm). zeig: Baustein nur unter dieser Bedingung zeigen. */
+const MP_ANL={"E-09S": "<div class=\"mk\"><b>Messanleitung, nur für dich</b>Erscheint nicht im PDF und klappt beim Unterschreiben automatisch zu. Es gilt immer zuerst die Anleitung deines Prüfgeräts.</div><details open><summary>Schritt 1 · Freischalten und Anschlussart feststellen</summary><ol><li>Prüfgerät und Leitungen ansehen, Kalibrierdatum prüfen. Alle Geräte am Stromkreis ausstecken, auch in Nachbarräumen und hinter Möbeln.</li><li>Sicherung aus und gegen Wiedereinschalten sichern.</li><li>Zweipoligen Spannungsprüfer an einer bekannten Spannung testen, dann an der Steckdose L-N, L-PE und N-PE messen. Danach den Spannungsprüfer noch einmal testen.</li><li>Alte Steckdose abnehmen, Foto vom Anschluss machen. <b>Aderfarben nie vertrauen:</b> In alten Anlagen war Rot oft der Schutzleiter und Grau der Nullleiter.</li><li><b>Drei Adern, Schutzkontakt an eigener Ader:</b> „PE angeschlossen“ wählen.</li><li><b>Zwei Adern, Brücke zwischen Schutzkontakt und N:</b> „klassische Nullung“ wählen.</li><li><b>Schutzkontakt ohne Anschluss oder alte Steckdose ohne Schutzkontakt:</b> Stopp. Keine neue Schutzkontakt-Steckdose ohne wirksamen Schutzleiter setzen. Neue Leitung anbieten.</li></ol></details><details><summary>Schritt 2 · Isolation R iso (spannungsfrei, neue Steckdose noch nicht montiert)</summary><ol><li><b>Bei drei Adern den N vom Netz trennen:</b> RCD ausschalten oder den N des Stromkreises im Verteiler abklemmen. Sonst misst du im TN-Netz über die N-PE-Verbindung fast 0 MΩ.</li><li>Fest angeschlossene Geräte, USB-Steckdosen, RCD-Steckdosen und Überspannungsschutz abklemmen. Sie verfälschen den Wert oder können bei 500 V kaputtgehen. Bei ausgeschaltetem RCD betrifft das über den N auch die anderen Stromkreise dahinter.</li><li>500 V DC. Drei Adern: L und N verbunden gegen PE. <b>Klassische Nullung:</b> L gegen PEN, der PEN bleibt angeklemmt.</li><li>Währenddessen darf niemand die Leitung berühren.</li><li><b>Grenzwert:</b> mindestens 1 MΩ. Gesunde Leitungen liegen meist weit darüber, ein Wert knapp über dem Grenzwert ist ein Anlass zur Fehlersuche.</li><li>Leitung entladen lassen, Verbindung L-N entfernen. Den N noch getrennt lassen, das brauchst du in Schritt 4.</li></ol></details><details><summary>Schritt 3 · Steckdose montieren</summary><ol><li><b>Drei Adern:</b> zuerst PE, dann N, dann L anschließen.</li><li><b>Klassische Nullung:</b> Den PEN zuerst an den Schutzkontakt, von dort eine Brücke zum N. Nie umgekehrt. Löst sich sonst die Brücke, ist der Schutzkontakt ohne Schutz.</li><li>Unter jede Schutzleiterklemme nur einen Leiter setzen, außer der Hersteller lässt mehr zu. Führt der PEN weiter zur nächsten Dose, eine zusätzliche Klemme nehmen.</li><li>Alu-Leiter: nur Klemmen verwenden, die dafür zugelassen sind.</li><li>Zugprobe an jeder Ader. Möglichst mit Geräteschrauben befestigen, Krallen halten in alten Dosen schlecht. Leiter nicht einklemmen.</li></ol></details><details><summary>Schritt 4 · Schutzleiter R PE (spannungsfrei, nur bei drei Adern)</summary><ol><li>Funktion Niederohm (R<sub>LO</sub>, mindestens 200 mA) wählen, Messleitungen auf null abgleichen. Bei Gleichstrommessung auch umgepolt messen, viele Geräte machen das selbst.</li><li>Vom Schutzkontakt <b>jeder</b> getauschten Steckdose zur PE-Schiene im Verteiler messen. Der N ist dabei noch getrennt. So fällt auch auf, wenn N und PE vertauscht sind.</li><li><b>Richtwert:</b> 1,5 mm² Kupfer hat rund 0,012 Ω je Meter, 2,5 mm² rund 0,007 Ω. 20 m mit 2,5 mm² ergeben etwa 0,15 Ω plus Klemmen. Deutlich mehr oder ein schwankender Wert heißt: Klemme suchen.</li><li>Danach <b>N wieder fest anklemmen</b>.</li><li>Bei klassischer Nullung entfällt dieser Schritt. Dort weist Zs an jeder Steckdose den Schutzkontakt nach.</li></ol></details><details><summary>Schritt 5 · Spannung und Schleifenimpedanz Zs (unter Spannung)</summary><ol><li>Erst alle Abdeckungen montieren, dann einschalten.</li><li>Spannung an jeder Steckdose: L-N und L-PE rund 230 V, N-PE nahe 0 V.</li><li>Zs zwischen L und Schutzkontakt messen, am besten an jeder Steckdose mit dem Prüfstecker. Mindestens an der Steckdose, die am weitesten vom Verteiler entfernt ist. Bei klassischer Nullung an <b>jeder</b>.</li><li>Bei RCD die Funktion „Zs ohne RCD-Auslösung“ wählen.</li><li><b>Zs in Ω:</b><table><tr><th>Automat</th><th>gut bis</th><th>Grenzwert</th></tr><tr><td>B 10</td><td>3,06</td><td>4,60</td></tr><tr><td>B 16</td><td>1,91</td><td>2,87</td></tr><tr><td>C 10</td><td>1,53</td><td>2,30</td></tr><tr><td>C 16</td><td>0,95</td><td>1,43</td></tr></table></li><li>Schmelzsicherungen (gG) und alte L- oder H-Automaten: Abschaltstrom beim Hersteller oder in der Kennlinie nachsehen und selbst bewerten.</li><li>Im TT-Netz schaltet in der Regel der RCD ab. Dort selbst bewerten.</li></ol></details><details><summary>Schritt 6 · RCD und Funktion</summary><ol><li>Kunden vorwarnen: Alle Stromkreise hinter dem RCD fallen aus. PC und Router vorher herunterfahren lassen.</li><li>Auslösezeit an einer getauschten Steckdose mit 1 × I<sub>Δn</sub> (30 mA) messen, bei 0° und 180°. Den höheren Wert eintragen. RCD-Steckdosen einzeln messen. <b>Grenzwert:</b> 300 ms, üblich sind meist unter 40 ms.</li><li>Prüftaste drücken, wieder einschalten.</li><li>Stecker in jede Steckdose stecken: fester Sitz, Schutzkontakte greifen, nichts wackelt.</li></ol></details><details><summary>Entscheidungshilfe · Muss ein RCD nachgerüstet werden?</summary><ol><li><b>Reiner 1:1-Tausch:</b> Nach Fachbeiträgen (Elektropraktiker 1/2008, „de“ 11/2009) keine Nachrüstpflicht. Trotzdem empfehlen, das Protokoll nimmt den Hinweis automatisch auf.</li><li><b>Zusätzliche oder versetzte Steckdose, verlängerte Leitung:</b> Das ist eine Erweiterung, RCD bis 30 mA ist Pflicht. Aus einer Steckdose zwei machen: im Zweifel genauso behandeln. Dann E-09 nehmen.</li><li><b>Stromkreis ab Februar 2009 errichtet:</b> Der RCD war für normale Steckdosen schon beim Bau gefordert. Fehlt er, ist das ein Mangel. In Bad und Außenbereich galt die Pflicht schon früher, dort genauer hinsehen.</li><li><b>Klassische Nullung:</b> Ein RCD im Verteiler ist nicht zulässig, weil der PEN hindurchgeführt würde. Möglich ist eine RCD-Steckdose (so die DKE). Für Außensteckdosen hält „de“ 11/2009 das für unzulässig. Dort und im Bad eine neue dreiadrige Leitung anbieten.</li></ol></details>", "E-10S": "<div class=\"mk\"><b>Messanleitung, nur für dich</b>Erscheint nicht im PDF und klappt beim Unterschreiben automatisch zu. Es gilt immer zuerst die Anleitung deines Prüfgeräts.</div><details open><summary>Schritt 1 · Freischalten</summary><ol><li>Prüfgerät und Leitungen ansehen, Kalibrierdatum prüfen.</li><li>Sicherung des Lichtstromkreises aus und gegen Wiedereinschalten sichern. Der Lichtschalter allein reicht nicht.</li><li>Zweipoligen Spannungsprüfer an einer bekannten Spannung testen, dann am Auslass L-N, L-PE und N-PE messen. Danach den Spannungsprüfer noch einmal testen.</li><li>Alte Leuchte abnehmen. Leitung, Dose und Befestigung ansehen, Foto machen.</li><li><b>Nur zwei Adern?</b> Dann keine Leuchte der Schutzklasse I anschließen. Schutzklasse II wählen oder neue Leitung anbieten.</li></ol></details><details><summary>Schritt 2 · Schutzleiter R PE (spannungsfrei)</summary><ol><li>Funktion Niederohm (R<sub>LO</sub>, mindestens 200 mA) wählen. Messleitungen kurzschließen und auf null abgleichen. Bei Gleichstrommessung auch umgepolt messen, viele Geräte machen das selbst.</li><li>Eine Spitze an den PE am Auslass, die andere an die PE-Schiene im Verteiler.</li><li><b>Richtwert:</b> 1,5 mm² Kupfer hat rund 0,012 Ω je Meter. 20 m ergeben etwa 0,24 Ω plus Klemmen. Deutlich mehr oder ein schwankender Wert heißt: Klemme suchen.</li><li>Schutzklasse I: nach der Montage auch zum Metallgehäuse der Leuchte messen. Den höheren Wert eintragen.</li></ol></details><details><summary>Schritt 3 · Isolation R iso (spannungsfrei, Leuchte noch nicht angeschlossen)</summary><ol><li><b>N vom Netz trennen:</b> RCD ausschalten oder den N des Stromkreises im Verteiler abklemmen. Sonst misst du im TN-Netz über die N-PE-Verbindung fast 0 MΩ.</li><li>Dimmer, Bewegungsmelder, andere Leuchten und Geräte im Stromkreis abklemmen. Bei ausgeschaltetem RCD betrifft das über den N auch die anderen Stromkreise dahinter.</li><li>Lichtschalter schließen, damit der geschaltete Draht mitgemessen wird. Bei Wechselschaltung beide Stellungen messen.</li><li>500 V DC, L und N verbunden gegen PE. Währenddessen darf niemand die Leitung berühren.</li><li><b>Grenzwert:</b> mindestens 1 MΩ. Gesunde Leitungen liegen meist weit darüber, ein Wert knapp über dem Grenzwert ist ein Anlass zur Fehlersuche.</li><li>Leitung entladen lassen, Verbindung L-N entfernen, <b>N wieder fest anklemmen</b>.</li></ol></details><details><summary>Schritt 4 · Leuchte montieren</summary><ol><li>Zuerst PE, dann N, dann L anschließen. Bei Schutzklasse II den PE isoliert ablegen, nicht abschneiden.</li><li>Zugprobe an jeder Ader, Zugentlastung, Befestigung mit dem Gewicht der Leuchte prüfen.</li></ol></details><details><summary>Schritt 5 · Schleifenimpedanz Zs (unter Spannung)</summary><ol><li>Achtung: Hier liegt Spannung an. Isolierte Prüfspitzen benutzen, freiliegende Teile abdecken, Messspitzen möglichst spannungsfrei ansetzen und erst dann einschalten.</li><li>Bei RCD die Funktion „Zs ohne RCD-Auslösung“ wählen.</li><li>L gegen PE am Auslass messen, Lichtschalter ein. Ohne PE am Auslass ist die Messung nicht möglich, dann im Feld „Nicht gemessen“ begründen.</li><li><b>Zs in Ω:</b><table><tr><th>Automat</th><th>gut bis</th><th>Grenzwert</th></tr><tr><td>B 10</td><td>3,06</td><td>4,60</td></tr><tr><td>B 16</td><td>1,91</td><td>2,87</td></tr><tr><td>C 10</td><td>1,53</td><td>2,30</td></tr><tr><td>C 16</td><td>0,95</td><td>1,43</td></tr></table></li><li>Im TT-Netz schaltet in der Regel der RCD ab. Dort selbst bewerten.</li></ol></details><details><summary>Schritt 6 · RCD und Funktion</summary><ol><li>Kunden vorwarnen: Alle Stromkreise hinter dem RCD fallen aus. PC und Router vorher herunterfahren lassen.</li><li>Auslösezeit mit 1 × I<sub>Δn</sub> (30 mA) messen, bei 0° und 180°. Den höheren Wert eintragen. <b>Grenzwert:</b> 300 ms, üblich sind meist unter 40 ms.</li><li>Prüftaste drücken, wieder einschalten.</li><li>Leuchte an allen Schaltstellen und am Dimmer testen.</li></ol></details>"};
+const MP_PE='PE angeschlossen',MP_PEN='klassische Nullung (PEN)',MP_OHNE='kein Schutzleiter';
+const MP_RCD={'E-09S':'Kein RCD (Fehlerstrom-Schutzschalter) bis 30 mA für diesen Steckdosenstromkreis. Eine Nachrüstung wird empfohlen.','E-10S':'Kein RCD bis 30 mA für den Beleuchtungsstromkreis'};
+const MP_RCDNEU='Kein RCD (Fehlerstrom-Schutzschalter) bis 30 mA, obwohl er bei Errichtung ab Februar 2009 gefordert war. Er ist nachzurüsten.';
+const MP_PENTXT='Klassische Nullung: Schutz- und Neutralleiter sind in der Zuleitung nicht getrennt. Bei einer Unterbrechung kann der Schutzkontakt unter Spannung stehen. Eine neue dreiadrige Leitung wird empfohlen.';
+const MP_PENRCD='Klassische Nullung hinter einem RCD im Verteiler: nicht zulässige Kombination, vor der Nutzung zu beseitigen.';
+const MP_OHNETXT='Steckdose ohne wirksamen Schutzleiter: nicht benutzen, bis eine neue Leitung verlegt ist.';
+function mpVorlage(code,x){const E9=code==='E-09S',c=(k,l,t,opt)=>({k,l,t:t||'text',w:80,...(opt?{opt}:{})});
+ return{code,file:code+'_Schnellprotokoll_'+x.kurz,eb:false,mess:1,anlass:'Prüfung',title:'Schnellprotokoll '+x.kurz,sub:code+' · ELEKTROHANDWERK',landscape:false,kurz:x.kurz,ding:x.ding,dinge:x.dinge,pre:x.pre,arbeit:x.arbeit,sections:[
+  {title:'1 · Auftrag',items:[{t:'note',s:x.hinweis},{t:'info',fn:'nr'},
+   {t:'row',f:[{id:'datum',l:'Prüfdatum',t:'date',w:120,today:1},{id:'kunde',l:'Auftraggeber / Kunde',t:'text',w:300}]},
+   {t:'row',f:[{id:'anschrift',l:'Anschrift',t:'text',w:420}]},
+   {t:'geraet'},
+   {t:'row',f:[{id:'geraet',l:'Prüfgerät (wird beim nächsten Mal vorgeschlagen)',t:'text',w:200},{id:'seriennr',l:'Seriennummer / Inventar-Nr.',t:'text',w:160},{id:'kalib',l:'Kalibriert bis',t:'date',w:120}]},
+   {t:'info',fn:'kalib'}]},
+  {title:'2 · '+x.ding+(E9?'n':'')+' und Messung',items:[{t:'anleitung'},
+   ...(E9?[]:x.liste(c)),
+   {t:'label',s:x.kreis},
+   {t:'seg',id:'netz',l:'Netzform',opt:['TN-C-S','TN-S','TT','TN-C']},
+   {t:'seg',id:'rcdv',l:'RCD ≤ 30 mA',opt:x.rcd},
+   {t:'row',zeig:'rcd',f:[{id:'rcdt',l:'RCD-Auslösezeit bei IΔn in ms (höchster Wert)',t:'num',w:200}]},
+   ...(E9?[{t:'seg',id:'bau',zeig:'bau',l:'Stromkreis errichtet',opt:['vor Februar 2009','ab Februar 2009','unbekannt']}]:[]),
+   {t:'table',id:'sk',karten:1,fest:1,rows:1,vor:{nr:'F1'},cols:[c('nr','Stromkreis'),c('ch','Charakteristik','sel',E9?['B','C','D','gG','L/H alt']:['B','C','D','gG']),c('in','Nennstrom in A','num'),c('riso','Riso in MΩ','num'),...(E9?[]:[c('zs','Zs in Ω','num')]),c('m',E9?'Abschaltung (nur gG, L/H, TT)':'Abschaltung (nur gG, TT)','sel',['i.O.','Mangel'])]},
+   {t:'info',fn:'netz'},
+   ...(E9?x.liste(c):[]),
+   {t:'row',f:[{id:'grund',l:'Nicht gemessen, weil … (erscheint im PDF)',t:'text',w:420}]}]},
+  {title:'3 · Sichtprüfung und Funktion',items:[{t:'matrix',id:'bes',status:['i.O.','Mangel','n.v.'],cols:[],rows:x.bes.map(b=>b[0]),hint:x.bes.map(b=>b[1])}]},
+  {title:'4 · Fotos (optional)',items:[{t:'photos',id:'fotos',slots:['Foto 1','Foto 2','Foto 3'],kat:['Vorher','Anschluss','Messung','Typenschild','Fertig','Mangel','Sonstiges']}]},
+  {title:'5 · Ergebnis',items:[{t:'label',s:'Mängel der bestehenden Anlage'},
+   {t:'matrix',id:'bst',status:['festgestellt','nein'],bad:'^festgestellt$',cols:[],rows:x.bst},
+   {t:'row',f:[{id:'bstText',l:'Weitere Mängel und Bemerkungen für den Kunden',t:'area',w:500}]},
+   {t:'seg',id:'ergebnis',l:'Ergebnis',lang:1,opt:x.erg},
+   {t:'info',fn:'offen'},
+   {t:'sigs',s:[{l:'Prüfer (Elektrofachkraft)',id:'sigP',own:1,name:'sigPn',od:'sigPo'},{l:'Auftraggeber',id:'sigK',own:0,name:'sigKn',od:'sigKo'}]}]}]}}
+const MP_LIEF=['Siebenmorgen','Auftraggeber'];
+FORMS['E-09S']=mpVorlage('E-09S',{kurz:'Steckdosentausch',ding:'Steckdose',dinge:'Steckdosen',pre:'SD',arbeit:'Austausch vorhandener Steckdosen (1:1)',kreis:'Stromkreis',
+ hinweis:'Nur für den 1:1-Tausch von Steckdosen: ein Stromkreis, gleiche Stelle, gleiche Anzahl, Leitung bleibt unverändert. Mehrere Stromkreise: je Stromkreis ein Protokoll. Neue, zusätzliche oder versetzte Steckdosen: Vorlage E-09 nehmen.',
+ rcd:['im Verteiler','RCD-Steckdose','nicht vorhanden'],
+ liste:c=>[{t:'label',s:'Getauschte Steckdosen'},{t:'table',id:'l',karten:1,rows:1,pre:'SD',neu:'+ Steckdose',kopie:['ort','typ','lief','art'],cols:[c('ort','Raum / Ort'),c('typ','Hersteller / Typ'),c('lief','Geliefert von','sel',MP_LIEF),c('art','Schutzkontakt','sel',[MP_PE,MP_PEN,MP_OHNE]),c('rpe','R PE in Ω','num'),c('zs','Zs in Ω','num')]},
+  {t:'note',s:'Jede Steckdose einzeln eintragen, auch in Mehrfachrahmen. „+ Steckdose“ übernimmt Raum, Typ, Lieferant und Anschluss der letzten Zeile.'}],
+ bes:[['Steckdosen unbeschädigt, mit Prüfzeichen, für den Einbauort geeignet','IP-Schutzart, Bad: Schutzbereiche, außen: Klappdeckel'],['Fest in der Dose befestigt, Abdeckung schließt, keine aktiven Teile berührbar',''],['Vorhandene Leitung in Ordnung, Klemmen fest, Leiter richtig angeschlossen','L, N und PE, bei klassischer Nullung PEN zuerst am Schutzkontakt'],['Spannung und Funktion an jeder Steckdose geprüft, Stecker sitzt fest','L-N und L-PE rund 230 V, N-PE nahe 0 V']],
+ bst:['Spröde oder beschädigte Leitungen','Aluminiumleiter im Stromkreis','Beschädigte, zu kleine oder lose Gerätedosen','Weitere Steckdosen im Raum beschädigt oder ohne wirksamen Schutzkontakt','Veraltete oder unpassende Schutzorgane','Keine Stromkreisbeschriftung'],
+ erg:['Keine Mängel am Prüfumfang','Mängel festgestellt, Betrieb bis zur Beseitigung möglich','Mängel festgestellt, Steckdose nicht in Betrieb nehmen']});
+FORMS['E-10S']=mpVorlage('E-10S',{kurz:'Leuchtentausch',ding:'Leuchte',dinge:'Leuchten',pre:'L',arbeit:'Austausch einer vorhandenen Leuchte',kreis:'Lichtstromkreis',
+ hinweis:'Nur für den 1:1-Tausch einer Leuchte: ein Lichtstromkreis, vorhandener Auslass, Leitung bleibt unverändert. Sonst Vorlage E-10 (Anschluss, mehrere Stromkreise) oder E-09 (neuer Auslass) nehmen.',
+ rcd:['vorhanden','nicht vorhanden'],
+ liste:c=>[{t:'label',s:'Leuchte'},{t:'table',id:'l',karten:1,rows:1,pre:'L',neu:'+ Leuchte',kopie:[],cols:[c('ort','Raum / Ort'),c('typ','Hersteller / Typ'),c('lief','Geliefert von','sel',MP_LIEF),c('kl','Schutzklasse','sel',['I','II','III']),c('pe','Schutzleiter','sel',['angeschlossen','isoliert abgelegt','nicht vorhanden']),c('rpe','R PE in Ω','num')]}],
+ bes:[['Leuchte unbeschädigt, CE-Kennzeichnung, für den Einbauort geeignet','IP-Schutzart, Bad: Schutzbereiche, brennbare Montagefläche'],['Nach Herstelleranleitung montiert, Befestigung tragfähig','mindestens 5 kg, bei schweren Leuchten mehr'],['Vorhandene Leitung in Ordnung, Klemmen fest, L/N/PE richtig angeschlossen','keine blanken Stellen, Zugentlastung'],['Funktion an allen Schaltstellen, Dimmer passend',''],['Bedienungsanleitung übergeben','']],
+ bst:['Kein Schutzleiter am Leuchtenauslass (zweiadrige Leitung)','Klassische Nullung (PEN im Endstromkreis)','Spröde oder beschädigte Leitungen','Auslass ohne Dose oder ohne tragfähige Befestigung','Veraltete oder unpassende Schutzorgane','Keine Stromkreisbeschriftung'],
+ erg:['Keine Mängel festgestellt','Mängel festgestellt, Betrieb bis zur Beseitigung möglich','Mängel festgestellt, Leuchte nicht in Betrieb nehmen']});
+
+/* Bewertung – dieselben Regeln wie in den Vorlagen */
+function mpNum(v){v=String(v??'').trim().replace(',','.').replace(/^[<>≥≤=]+\s*/,'');return v===''?NaN:parseFloat(v)}
+const mpFmt=n=>isNaN(n)?'':n.toLocaleString('de-DE',{maximumFractionDigits:2});
+function mpDaten(f){const sc=fDef(f.code),z=id=>{const it=fFind(sc,id);return((f.t||{})[id]||[]).map(r=>{const o={};it.cols.forEach((c,i)=>o[c.k]=String(r[i]??'').trim());return o})};
+ const m=id=>((f.m||{})[id]||[]).map(x=>x&&x.s||'');return{c:f.code,v:f.v||{},g:f.g||{},sk:z('sk')[0]||{},l:z('l'),bes:m('bes'),bst:m('bst')}}
+const mpArt=(d,a)=>d.l.some(r=>r.art===a);
+const mpRcdDa=d=>!!d.v.rcdv&&d.v.rcdv!=='nicht vorhanden';
+const mpRcdFehlt=d=>d.c==='E-09S'&&d.v.rcdv==='nicht vorhanden'&&d.v.bau==='ab Februar 2009';
+// Größte zulässige Schleifenimpedanz: 230 V / (Faktor × Nennstrom); im TT-Netz und bei Schmelzsicherungen selbst bewerten
+function mpGrenze(d){if(d.v.netz==='TT')return null;const i=mpNum(d.sk.in),k={B:5,C:10,D:20}[d.sk.ch];return i>0&&k?230/(k*i):null}
+function mpZs(d){if(d.c!=='E-09S')return mpNum(d.sk.zs);const z=d.l.map(r=>mpNum(r.zs)).filter(x=>!isNaN(x));return z.length?Math.max(...z):NaN}
+const mpZsBew=(z,l)=>isNaN(z)?'offen':z<=l*2/3?'i.O.':z<=l?'grenzw.':'Mangel';
+function mpBewSk(d){const r=d.sk,l=mpGrenze(d),ri=mpNum(r.riso),z=mpZs(d),zb=l?mpZsBew(z,l):'';
+ if((!isNaN(ri)&&ri<1)||r.m==='Mangel'||zb==='Mangel')return'Mangel';
+ if(isNaN(ri)||(l?isNaN(z):r.m!=='i.O.'))return'offen';
+ if(d.c==='E-09S'&&(isNaN(z)||!r.ch||isNaN(mpNum(r.in))))return'offen';
+ return zb==='grenzw.'?'grenzw.':'i.O.'}
+function mpBewRcd(d){const t=mpNum(d.v.rcdt);return isNaN(t)?'offen':t<=300?'i.O.':'Mangel'}
+function mpBewL(d,r){const rp=mpNum(r.rpe);
+ if(d.c==='E-10S'){if(r.kl==='I'&&r.pe&&r.pe!=='angeschlossen')return'Mangel';
+  if(!r.ort||!r.kl||!r.pe||(r.kl==='I'&&isNaN(rp)))return'offen';return rp>1?'prüfen':'i.O.'}
+ const l=mpGrenze(d),z=mpNum(r.zs),zb=l?mpZsBew(z,l):'';
+ if(r.art===MP_OHNE||(r.art===MP_PEN&&d.v.rcdv==='im Verteiler')||zb==='Mangel')return'Mangel';
+ if(!r.ort||!r.art||(r.art===MP_PE&&isNaN(rp))||(r.art===MP_PEN&&isNaN(z)))return'offen';
+ if(r.art===MP_PE&&rp>1)return'prüfen';
+ return zb==='grenzw.'?'grenzw.':'i.O.'}
+function mpMaengel(d){return d.bes.filter(x=>x==='Mangel').length+(mpBewSk(d)==='Mangel')+(mpRcdDa(d)&&mpBewRcd(d)==='Mangel')+mpRcdFehlt(d)+d.l.filter(r=>mpBewL(d,r)==='Mangel').length}
+function mpOffen(f){const d=mpDaten(f),v=d.v,sc=fDef(f.code),o=[],need=(k,t)=>{if(!String(v[k]||'').trim())o.push(t)};
+ need('datum','Prüfdatum');need('kunde','Auftraggeber');need('anschrift','Anschrift');need('geraet','Prüfgerät');need('seriennr','Seriennummer des Prüfgeräts');need('kalib','Kalibrierdatum');
+ if(v.kalib&&v.kalib<(v.datum||today()))o.push('Kalibrierung des Prüfgeräts war am Prüfdatum abgelaufen');
+ d.l.forEach((r,i)=>{if(mpBewL(d,r)==='offen')o.push(sc.ding+' '+sc.pre+'-'+pad(i+1,2)+': Angaben unvollständig')});
+ need('netz','Netzform');need('rcdv','Angabe zum RCD');
+ if(mpBewSk(d)==='offen')o.push('Messwerte am Stromkreis unvollständig');
+ if(mpRcdDa(d)&&mpBewRcd(d)==='offen')o.push('RCD-Auslösezeit fehlt');
+ if(v.netz==='TT'&&v.rcdv==='nicht vorhanden')o.push('TT-Netz ohne RCD: Abschaltbedingung gesondert nachweisen');
+ if(d.c==='E-09S'&&v.rcdv==='nicht vorhanden'&&!v.bau)o.push('Errichtung des Stromkreises (vor oder ab Februar 2009)');
+ if(v.netz==='TT'&&mpArt(d,MP_PEN))o.push('Klassische Nullung passt nicht zum TT-Netz: Netzform oder Anschlussart prüfen');
+ const b=d.bes.filter(x=>!x).length;if(b)o.push('Sichtprüfung: '+b+' Punkt(e) offen');
+ need('ergebnis','Ergebnis');
+ if(/^Keine Mängel/.test(v.ergebnis||'')&&mpMaengel(d))o.push('Ergebnis widerspricht den festgestellten Mängeln');
+ if(!sigOk(d.g.sigP))o.push('Unterschrift Prüfer');
+ return o}
+function mpHinweise(f){const d=mpDaten(f),l=fFind(fDef(f.code),'bst').rows.filter((_,i)=>d.bst[i]==='festgestellt');
+ if(mpArt(d,MP_PEN))l.unshift(d.v.rcdv==='im Verteiler'?MP_PENRCD:MP_PENTXT);
+ if(d.v.rcdv==='nicht vorhanden')l.unshift(mpRcdFehlt(d)?MP_RCDNEU:MP_RCD[d.c]);
+ if(mpArt(d,MP_OHNE))l.unshift(MP_OHNETXT);
+ const t=String(d.v.bstText||'').trim();if(t)l.push(t);return l}
+
+/* Anzeige: Bewertungen, Hinweise und bedingte Felder nach jeder Eingabe auffrischen */
+const mpKl=b=>b==='i.O.'?'ok':b==='Mangel'?'bad':b==='offen'?'':'mid';
+const mpKasten=(t,s,art)=>`<div class="mk${art?' '+art:''}"><b>${esc(t)}</b>${s}</div>`;
+const MP_INFO={
+ nr:f=>`<p class="fnote" style="margin:0 0 10px">Protokoll-Nr.: <b>${f.nr?esc(f.nr)+(f.nrV?' (vorläufig, wird beim nächsten Abgleich bestätigt)':''):'wird beim ersten PDF automatisch vergeben'}</b></p>`,
+ kalib:f=>{const k=f.v.kalib;return!k?'':k<(f.v.datum||today())?mpKasten('Kalibrierung abgelaufen!','Die Messwerte sind nicht belastbar.','bad'):'<p class="fnote" style="margin:0">Kalibrierung gültig.</p>'},
+ netz:(f,d)=>(d.v.netz==='TT'?mpKasten('TT-Netz','Zs wird nicht automatisch bewertet. Trag die Abschaltbedingung selbst ein.'):'')
+  +(d.v.rcdv==='im Verteiler'&&mpArt(d,MP_PEN)?mpKasten('Klassische Nullung hinter einem RCD im Verteiler','Diese Kombination ist nicht zulässig, der PEN darf nicht durch den RCD laufen. Steckdose so nicht in Betrieb nehmen.','bad'):''),
+ offen:(f,d)=>{const m=mpMaengel(d),o=mpOffen(f),sc=fDef(f.code);
+  return(m?mpKasten(m+(m>1?' Prüfpunkte':' Prüfpunkt')+' mit Mangel',sc.ding+' erst nach der Beseitigung in Betrieb nehmen oder das Ergebnis entsprechend wählen.','bad'):'')
+   +(o.length?mpKasten('Noch offen ('+o.length+')',o.map(esc).join('<br>')):mpKasten('Vollständig','Alle Pflichtangaben sind ausgefüllt.','ok'))
+   +(!sigOk(d.g.sigK)&&mpHinweise(f).length?mpKasten('Unterschrift des Auftraggebers fehlt','Im Protokoll stehen Hinweise zur bestehenden Anlage. Lass dir die Kenntnisnahme bestätigen.','bad'):'')}};
+const MP_ZEIG={rcd:d=>mpRcdDa(d),bau:d=>d.v.rcdv==='nicht vorhanden'};
+let mpAnl=false;   // Messanleitung offen? Klappt beim Unterschreiben zu
+function mpStand(){const f=FE;if(!f||!FSC||!FSC.mess||view!=='formular')return;const d=mpDaten(f);
+ $$('#fmMain [data-ev]').forEach(el=>{const [id,r]=el.dataset.ev.split('|'),b=id==='sk'?mpBewSk(d):mpBewL(d,d.l[+r]||{});el.textContent=b;el.className='mev '+mpKl(b)});
+ $$('#fmMain [data-info]').forEach(el=>{const h=MP_INFO[el.dataset.info](f,d);if(el.innerHTML!==h)el.innerHTML=h});
+ $$('#fmMain [data-zeig]').forEach(el=>{el.hidden=!MP_ZEIG[el.dataset.zeig](d)})}
+function mpItem(it){const s=FE;switch(it.t){
+ case 'info':return`<div data-info="${it.fn}"></div>`;
+ case 'seg':return`<div class="msg"><label>${esc(it.l)}</label><div class="mseg${it.lang?' lang':''}" role="group" aria-label="${esc(it.l)}">${it.opt.map(o=>`<button type="button" data-seg="${it.id}" data-sv="${esc(o)}" class="${s.v[it.id]===o?'on':''}">${esc(o)}</button>`).join('')}</div></div>`;
+ case 'anleitung':return`<button type="button" class="btn s" data-anl="1">${mpAnl?'Messanleitung ausblenden':'Messanleitung anzeigen (nur für dich)'}</button><div class="manl"${mpAnl?'':' hidden'}>${mpAnl?MP_ANL[s.code]||'':''}</div>`;
+ case 'geraet':{const l=mpGeraete();return l.length?`<div style="margin-bottom:10px"><label for="mpG">Messgerät aus dem Inventar übernehmen</label><select id="mpG" data-mg="1"><option value="">– auswählen –</option>${l.map(o=>`<option value="${esc(o.id)}"${s.v.mg===o.id?' selected':''}>${esc([o.nr,o.bez,o.typ].filter(Boolean).join(' · '))}</option>`).join('')}</select></div>`:''}
+ case 'table':{const rows=s.t[it.id]||[];return rows.map((r,ri)=>{const n=it.pre?it.pre+'-'+pad(ri+1,2):'Absicherung und Messwerte';
+   return`<div class="mka"><div class="mkk"><b>${esc(n)}</b><span class="mev" data-ev="${it.id}|${ri}"></span>${it.fest?'':`<button type="button" class="ic" data-tdel="${it.id}|${ri}" aria-label="${esc(n)} löschen">✕</button>`}</div><div class="mkg">${it.cols.map((c,ci)=>`<div><label for="ft_${it.id}_${ri}_${ci}">${esc(c.l)}</label>${fCtl(c.t,c.opt,r[ci],`id="ft_${it.id}_${ri}_${ci}" data-t="${it.id}|${ri}|${ci}"`,c.t==='sel'?'–':'')}</div>`).join('')}</div></div>`}).join('')
+   +(it.fest?'':`<button type="button" class="fadd" data-tadd="${it.id}">${esc(it.neu)}</button>`)}}
+ return''}
+// Messgerät: aus dem Inventar (Kalibrierung + Prüfintervall) oder wie im letzten Schnellprotokoll
+const mpGeraete=()=>[...D.inventar.values()].filter(o=>o.kat==='MG'&&o.status==='aktiv').sort((a,b)=>String(a.nr||'').localeCompare(String(b.nr||'')));
+function mpKalib(o){const p=(o.pruef||[]),k=p.filter(x=>x.art==='Kalibrierung'&&x.datum).map(x=>x.datum).sort().pop();return addMon(k||(p.length?'':o.letzte),o.intervall)||''}
+function mpGeraetVon(o,v){v.mg=o.id;v.geraet=[o.bez,o.typ].filter(Boolean).join(' ');v.seriennr=[o.sn,o.nr].filter(Boolean).join(' · ');v.kalib=mpKalib(o)}
+function mpVorGeraet(v){const g=mpGeraete(),l=[...D.formulare.values()].filter(f=>fDef(f.code)&&fDef(f.code).mess&&f.v&&f.v.geraet).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+ const o=l?g.find(x=>x.id===l.v.mg):g.length===1?g[0]:null;if(o)return mpGeraetVon(o,v);
+ if(l){v.geraet=l.v.geraet;v.seriennr=l.v.seriennr||'';v.kalib=l.v.kalib||''}}
+
+/* PDF: das Protokoll in einfache Bausteine umsetzen, gezeichnet wird mit fPdfBauen */
+const mpTxt=s=>String(s??'').replace(/MΩ/g,'MOhm').replace(/Ω/g,'Ohm').replace(/Δ/g,'d').replace(/≥/g,'mind. ').replace(/≤/g,'bis ').replace(/≈/g,'ca. ');
+function mpDruck(f,sc){const d=mpDaten(f),v={},k=D.kunden.get(f.kundeId),E9=d.c==='E-09S',offen=mpOffen(f),hin=mpHinweise(f),items=[];for(const x in d.v)v[x]=mpTxt(d.v[x]);
+ const T={},tab=(id,cols,rows)=>{T[id]=rows.map(r=>r.map(mpTxt));return{t:'table',id,ohneNr:1,cols:cols.map(([l,w,bew])=>({l,w,t:'text',bew}))}};
+ const z=mpZs(d),l=mpGrenze(d),ri=mpNum(d.sk.riso),da=mpRcdDa(d),grund=String(v.grund||'').trim(),ohm=x=>x?x+' Ohm':'–';
+ const lv=E9?tab('pl',[['Nr.',30],['Raum / Ort',78],['Hersteller / Typ',88],['Geliefert von',66],['Schutzkontakt',88],['R PE Ohm',42],['Zs Ohm',42],['Bewertung',50,1]],d.l.map((r,i)=>['SD-'+pad(i+1,2),r.ort,r.typ,r.lief,r.art,r.art===MP_PE?r.rpe||'–':'entfällt',r.zs||'–',mpBewL(d,r)]))
+  :tab('pl',[['Nr.',30],['Raum / Ort',80],['Hersteller / Typ',96],['Geliefert von',66],['Schutzklasse',56],['Schutzleiter',78],['R PE Ohm',42],['Bewertung',50,1]],d.l.map((r,i)=>['L-'+pad(i+1,2),r.ort,r.typ,r.lief,r.kl,r.pe,r.rpe||'–',mpBewL(d,r)]));
+ const auto=((d.sk.ch||'')+' '+(d.sk.in||'')).trim()+(d.sk.in?' A':'');
+ v.nr=f.nr||'';v.kdnr=k&&k.knr||'';v.arbeit=sc.arbeit;
+ const S=[{title:'',items:[{t:'absatz',s:'Prüfung in Anlehnung an DIN VDE 0100-600:2017-06 · Prüfumfang: genannte '+sc.dinge+' und deren Stromkreis'},
+   ...(offen.length?[{t:'kasten',rot:1,titel:'PROTOKOLL UNVOLLSTÄNDIG',s:mpTxt('Noch offen: '+offen.join('; ')+(grund?'. Grund siehe Abschnitt 3.':'.'))}]:[])]},
+  {title:'1 · Auftrag',items:[{t:'row',f:[{id:'nr',l:'Protokoll-Nr.',t:'text',w:120},{id:'datum',l:'Prüfdatum',t:'date',w:90},{id:'kdnr',l:'Kunden-Nr.',t:'text',w:80},{id:'kunde',l:'Auftraggeber',t:'text',w:230}]},
+   {t:'row',f:[{id:'anschrift',l:'Anschrift',t:'text',w:290},{id:'arbeit',l:'Ausgeführte Arbeit',t:'text',w:230}]},
+   {t:'row',f:[{id:'geraet',l:'Prüfgerät',t:'text',w:220},{id:'seriennr',l:'Seriennummer / Inventar-Nr.',t:'text',w:200},{id:'kalib',l:'Kalibriert bis',t:'date',w:100}]}]},
+  {title:'2 · '+(E9?'Getauschte Steckdosen':'Leuchte'),items:[lv]},
+  {title:'3 · Messung am '+(E9?'Stromkreis':'Lichtstromkreis'),items:[tab('pm',[['Messung',230],['Messwert',90],['Grenzwert',110],['Bewertung',60,1]],[
+    ['Isolationswiderstand (500 V DC)',d.sk.riso?d.sk.riso+' MOhm':'–','mindestens 1 MOhm',isNaN(ri)?'offen':ri>=1?'i.O.':'Mangel'],
+    ['Schleifenimpedanz Zs'+(E9?' (höchster Wert)':'')+', Stromkreis '+[d.sk.nr,auto].filter(Boolean).join(', '),ohm(mpFmt(z)),l?'höchstens '+mpFmt(Math.floor(l*100+1e-6)/100)+' Ohm':'Abschaltung gesondert bewertet',l?mpZsBew(z,l):d.sk.m||'offen'],
+    ['RCD bis 30 mA'+(E9&&da?' ('+v.rcdv+')':'')+', Auslösezeit',da?(v.rcdt?v.rcdt+' ms':'–'):v.rcdv||'–',v.rcdv==='nicht vorhanden'?'–':'höchstens 300 ms',da?mpBewRcd(d):v.rcdv?(mpRcdFehlt(d)?'Mangel':'siehe Hinweise'):'offen']]),
+   {t:'absatz',s:'Netzform: '+(v.netz||'–')+'. Prüfumfang: genannte '+(E9?'Steckdosen':'Leuchte')+' und deren Stromkreis, keine Prüfung der übrigen Anlage.'+(grund?' Nicht gemessen, weil: '+grund:'')}]},
+  {title:'4 · Sichtprüfung und Funktion',items:[tab('pb',[['Prüfpunkt',420],['Ergebnis',60,1]],fFind(sc,'bes').rows.map((r,i)=>[r,d.bes[i]||'–']))]},
+  {title:'5 · Ergebnis',items:[...(hin.length?[tab('ph',[['Nr.',24],['Hinweise und Mängel der bestehenden Anlage'+(E9?'':' (nicht Gegenstand des Auftrags)'),456]],hin.map((x,i)=>['B'+(i+1),x])),
+    {t:'absatz',b:1,s:'Diese Punkte können die Sicherheit beeinträchtigen. Wir empfehlen die Beseitigung bzw. Nachrüstung'+(E9?' durch einen Fachbetrieb.':'.')}]:[]),
+   {t:'kasten',rot:/^Mängel/.test(v.ergebnis||''),titel:'Ergebnis: '+(v.ergebnis||'–'),s:''},
+   {t:'absatz',s:(offen.length?'Dieses Protokoll ist unvollständig. Es weist nur die eingetragenen Prüfungen nach.':(E9?'Die genannten Steckdosen und ihr Stromkreis wurden besichtigt, gemessen und erprobt.':'Die Leuchte und ihr Stromkreis wurden besichtigt, gemessen und erprobt.')+' Die Ergebnisse gelten für den Zustand am Prüfdatum.')+' Mit der Unterschrift bestätigt der Auftraggeber den Erhalt und die Kenntnisnahme der Hinweise. Gesetzliche Rechte bleiben unberührt.'},
+   sc.sections[4].items.find(x=>x.t==='sigs')]},
+  ...((f.p.fotos||[]).some(p=>p&&p.f)?[{title:'Anhang · Fotos',items:[fFind(sc,'fotos')]}]:[])];
+ return{f:{...f,v,t:T},sc:{...sc,title:'Prüfprotokoll '+sc.kurz,sections:S,sub:sc.sub+(f.nr?' · '+f.nr:''),fuss:[CFG.firma,CFG.strasse,CFG.plzort,CFG.tel,CFG.mail].filter(Boolean).join(' · ')}}}
+
 const FORM_ORDER=Object.keys(FORMS);
 const ANLAESSE=['Besichtigung','Montage','Baustelle','Störung','Wartung','Prüfung','Abnahme','Energieberatung'];
 const F_BAD=/^(Mangel|nein|fehlt)$/;
@@ -2240,11 +2427,12 @@ const ichName=()=>String(CFG.vName||CFG.inhaber||'').trim();
 const ablageMoeglich=()=>!!(IS_WEB||(DS&&DS.drive));   // Fotos und PDFs kommen nach OneDrive (nicht in der Claude-Ansicht)
 const pDe=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?m[3]+'.'+m[2]+'.'+m[1]:String(s||'')};
 const sigOk=v=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v||'');
-const fRow=it=>it.cols.map(c=>c.t==='chk'?false:'');
+const fRow=it=>it.cols.map(c=>c.t==='chk'?false:(it.vor&&it.vor[c.k])||'');
 function fBlank(sc,datum){const s={v:{},t:{},m:{},p:{},g:{}},me=ichName(),d=datum||today();
  fWalk(sc,it=>{
   if(it.t==='row')it.f.forEach(f=>s.v[f.id]=f.me?me:(f.today?d:''));
   if(it.t==='checks')it.f.forEach(f=>s.v[f.id]=false);
+  if(it.t==='seg')s.v[it.id]='';
   if(it.t==='table')s.t[it.id]=Array.from({length:Math.min(3,it.rows)},()=>fRow(it));
   if(it.t==='matrix')s.m[it.id]=it.rows.map(()=>({s:'',c:it.cols.map(()=>'')}));
   if(it.t==='photos')s.p[it.id]=it.slots.map(l=>({l,kat:'',txt:''}));
@@ -2254,6 +2442,7 @@ function fBlank(sc,datum){const s={v:{},t:{},m:{},p:{},g:{}},me=ichName(),d=datu
 function fVorWerte(sc,k){const o={},m=/^\s*(\d{4,5})\s+(.+)$/.exec(k.plzort||'');
  const set=(l,v)=>{const f=fByL(sc,l);if(f&&v)o[f.id]=String(v)};
  set('Kunde / Firma',kName(k));set('Objektadresse (Straße, Hausnummer)',k.strasse);set('PLZ',m?m[1]:'');set('Ort',m?m[2]:k.plzort);
+ set('Auftraggeber / Kunde',kName(k));set('Anschrift',[k.strasse,k.plzort].filter(Boolean).join(', '));
  set('Vorname, Nachname',k.name);set('Firma / Eigentümergemeinschaft',k.firma);set('Telefon (Festnetz)',k.tel);set('E-Mail',k.email);
  const an=fByL(sc,'Anrede');if(an){const v=(an.opt||[]).includes(k.anrede)?k.anrede:(k.typ!=='privat'&&!k.name?'Firma / WEG':'');if(v)o[an.id]=v}
  if(k.typ==='gewerbe')set('Kunde ist','Gewerblicher Kunde');
@@ -2294,11 +2483,11 @@ function fTag(f){const n=ablageMoeglich()?fOffen(f):0;
  if(f.pdf&&f.pdf.f)return`<span class="tag bezahlt">PDF${ablageMoeglich()&&f.pdf.od?' in OneDrive':''}</span>`;
  return'<span class="tag">Entwurf</span>'}
 function fZeile(f){const k=D.kunden.get(f.kundeId),sc=fDef(f.code);
- return`<tr class="click" data-fm="${esc(f.id)}"><td>${esc(pDe(f.datum))}</td><td><b>${esc(k?k.knr:'')}</b> ${esc(k?kName(k):'Kunde fehlt')}</td><td>${esc(sc?sc.title:f.code)}</td><td>${esc(f.anlass||'')}</td><td>${fTag(f)}</td></tr>`}
+ return`<tr class="click" data-fm="${esc(f.id)}"><td>${esc(pDe(f.datum))}</td><td><b>${esc(k?k.knr:'')}</b> ${esc(k?kName(k):'Kunde fehlt')}</td><td>${esc(sc?sc.title:f.code)}${f.nr?'<br><span style="font-size:13px">'+esc(f.nr)+(f.nrV?' (vorläufig)':'')+'</span>':''}</td><td>${esc(f.anlass||'')}</td><td>${fTag(f)}</td></tr>`}
 function renderVorort(){
  $('#fmNeu').innerHTML=FORM_ORDER.map(c=>{const sc=FORMS[c];return`<button class="fnb" type="button" data-fneu="${c}"><b>${esc(sc.title)}</b><span>${esc(sc.code)} · ${sc.eb?'Energieberatung':'Elektro'}</span></button>`}).join('');
  const q=($('#fmQ').value||'').toLowerCase(),all=[...D.formulare.values()].sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||(b.ts||0)-(a.ts||0));
- const list=all.filter(f=>{if(!q)return true;const k=D.kunden.get(f.kundeId),sc=fDef(f.code);return[k&&k.knr,k&&kName(k),sc&&sc.title,f.code,f.anlass,pDe(f.datum)].join(' ').toLowerCase().includes(q)});
+ const list=all.filter(f=>{if(!q)return true;const k=D.kunden.get(f.kundeId),sc=fDef(f.code);return[k&&k.knr,k&&kName(k),sc&&sc.title,f.code,f.nr,f.anlass,pDe(f.datum)].join(' ').toLowerCase().includes(q)});
  $('#fmNote').textContent=ablageMoeglich()?'Fotos, Unterschriften und das PDF kommen beim Abgleich in den Kundenordner in OneDrive. Ohne Netz bleibt alles auf dem Gerät gespeichert und wird später übertragen.':'In dieser Ansicht gibt es keine Ablage in OneDrive: Das PDF lädst du nach dem Erstellen herunter.';
  $('#fmCount').textContent=all.length?all.length+' Formular'+(all.length===1?'':'e'):'Ausgefüllte Formulare';
  $('#fmList').innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Kunde</th><th>Formular</th><th>Anlass</th><th>Stand</th></tr></thead><tbody>${list.map(fZeile).join('')}</tbody></table>`
@@ -2322,14 +2511,14 @@ function fDialog(code,kundeId,edit){const sc=fDef(code);if(!sc)return;fdC=code;f
  $('#fdOk').textContent=edit?'Übernehmen':'Formular öffnen';fdRender();$('#fdlg').style.display='flex';
  if(!fdK)setTimeout(()=>$('#fdQ').focus(),30)}
 function fdAnlass(){const v=$('#fdAnl').value.trim();if(v)return v;const d=$('#fdDat').value;
- const f=[...D.formulare.values()].find(x=>x.kundeId===fdK&&x.datum===d&&x.anlass&&x!==fdEdit);return f?f.anlass:'Besichtigung'}
+ const f=[...D.formulare.values()].find(x=>x.kundeId===fdK&&x.datum===d&&x.anlass&&x!==fdEdit);return f?f.anlass:(fDef(fdC)||{}).anlass||'Besichtigung'}
 function fdRender(){const k=fdK&&D.kunden.get(fdK);
  $('#fdSel').innerHTML=k?`<div class="fdk"><div><b>${esc(k.knr)}</b> ${esc(kName(k))}<span>${esc([k.strasse,k.plzort].filter(Boolean).join(', '))}</span></div><button class="btn s" type="button" id="fdWechsel">anderer Kunde</button></div>`:'';
  for(const id of ['#fdQL','#fdQ','#fdList','#fdNeuK'])$(id).hidden=!!k;
  if(!k){const q=($('#fdQ').value||'').toLowerCase();
   const list=[...D.kunden.values()].filter(x=>!q||[x.knr,x.firma,x.name,x.plzort,x.strasse].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);
   $('#fdList').innerHTML=list.map(x=>`<button type="button" class="fdi" data-fdk="${esc(x.id)}"><b>${esc(x.knr)}</b> ${esc(kName(x))}<span>${esc(x.plzort||'')}</span></button>`).join('')||`<div class="empty">${D.kunden.size?'Kein Treffer.':'Noch keine Kunden.'}</div>`}
- $('#fdAnl').placeholder=k?fdAnlass():'Besichtigung';
+ $('#fdAnl').placeholder=k?fdAnlass():(fDef(fdC)||{}).anlass||'Besichtigung';
  const o=$('#fdOrd');o.hidden=!k||!ablageMoeglich();
  if(k)o.textContent='Ablage in OneDrive: '+(String(CFG.kordner||DEF.kordner).split('/').filter(Boolean).pop()||'')+' › '+(k.nrV?'(Kundennummer folgt)':k.knr+'_…')+' › '+vOrdner({datum:$('#fdDat').value,anlass:fdAnlass()})
   +(fdEdit&&fDateien(fdEdit).some(x=>x.od)?'. Schon abgelegte Dateien bleiben im bisherigen Ordner.':'')}
@@ -2347,7 +2536,7 @@ $('#fdOk').onclick=()=>{if(!fdK||!D.kunden.has(fdK))return toast('Bitte einen Ku
  fNeu(fdC,fdK,d,an)};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;$('#fdlg').style.display='none';if(sigOv.classList.contains('on'))sigClose()});
 function fNeu(code,kundeId,datum,anlass){const sc=fDef(code),k=D.kunden.get(kundeId);if(!sc)return;
- const s=fBlank(sc,datum);if(k)fVorbelegen(sc,s,k);
+ const s=fBlank(sc,datum);if(k)fVorbelegen(sc,s,k);if(sc.mess)mpVorGeraet(s.v);
  const f={id:uid(),code,kundeId,datum:datum||today(),anlass:anlass||'Besichtigung',...s,ts:Date.now()};
  put('formulare',f,0);fOpen(f.id)}
 
@@ -2357,7 +2546,7 @@ function fOpen(id){const f=D.formulare.get(id);if(!f)return toast('Formular nich
  if(!sc)return toast('Das Formular „'+f.code+'“ kennt diese Programmversion noch nicht. Bitte das Programm aktualisieren.');
  $('#kdlg').style.display='none';$('#fdlg').style.display='none';
  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
- show('formular');FE=f;FSC=sc;fRender();window.scrollTo(0,0);fFotos()}
+ show('formular');FE=f;FSC=sc;mpAnl=false;$('#fmMain').innerHTML='';fRender();window.scrollTo(0,0);fFotos()}
 const fIcon={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16"/><path d="M14.5 4.5l3 3L8 17H5v-3z"/></svg>',
  gal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'};
@@ -2370,14 +2559,15 @@ function fFotoBox(it,p,i){const k=it.id+'|'+i;
  if(!p.f)return`<div class="drop"><div class="src2"><button type="button" class="cam" data-cam="${k}">${fIcon.cam}Kamera</button><button type="button" data-pick="${k}">${fIcon.gal}Galerie</button></div></div>`;
  const u=fURL.get(p.f);if(u)return`<div class="drop has"><img alt="${esc(p.l)}" src="${u}"></div>`;
  return`<div class="drop has wait"><span>${!fMiss.has(p.f)?'Foto wird geladen …':p.od?'Das Foto liegt in OneDrive und wird geladen, sobald Internet da ist.':'Das Foto ist noch auf dem Gerät, mit dem es aufgenommen wurde. Es erscheint hier, sobald es in OneDrive liegt.'}</span></div>`}
-function fItem(it,sec){const s=FE;switch(it.t){
+const fBad=(it,x)=>(it&&it.bad?new RegExp(it.bad):F_BAD).test(x);
+function fItem(it,sec){const s=FE;if(it.karten||/^(info|seg|anleitung|geraet)$/.test(it.t))return mpItem(it);switch(it.t){
  case 'row':return`<div class="fgrid" style="grid-template-columns:${it.f.map(f=>`minmax(0,${Math.max(1,Math.round(f.w))}fr)`).join(' ')}">${it.f.map(f=>`<div><label for="fv_${f.id}">${esc(f.l)}</label>${fCtl(f.t,f.opt,s.v[f.id],`id="fv_${f.id}" data-v="${f.id}"`)}</div>`).join('')}</div>`;
  case 'checks':return`<div class="checks">${it.f.map(f=>`<label class="ck"><input type="checkbox" data-v="${f.id}"${s.v[f.id]?' checked':''}>${esc(f.l)}</label>`).join('')}</div>`;
  case 'label':return`<h3>${esc(it.s)}</h3>`;
  case 'note':return`<p class="fnote">${esc(it.s)}</p>`;
  case 'table':{const rows=s.t[it.id]||[],cw=c=>c.t==='chk'?56:c.t==='date'?150:c.t==='time'?110:Math.max(76,Math.round(c.w*1.45));
   return`<div class="fscroll"><table class="ftab"><thead><tr><th>Nr.</th>${it.cols.map(c=>`<th style="min-width:${cw(c)}px">${esc(c.l)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,ri)=>`<tr><td class="n">${ri+1}</td>${it.cols.map((c,ci)=>`<td${c.t==='chk'?' class="c"':''}>${fCtl(c.t,c.opt,r[ci],`data-t="${it.id}|${ri}|${ci}" aria-label="${esc(c.l)} Zeile ${ri+1}"`,c.t==='sel'?'–':'')}</td>`).join('')}<td><button type="button" class="ic" data-tdel="${it.id}|${ri}" aria-label="Zeile ${ri+1} löschen">✕</button></td></tr>`).join('')}</tbody></table></div><button type="button" class="fadd" data-tadd="${it.id}">+ Zeile hinzufügen</button>`}
- case 'matrix':return`<div class="mx">${it.rows.map((r,ri)=>{const st=s.m[it.id][ri];return`<div class="mr"><div class="it">${esc(r)}</div>${it.status.length?`<div class="fseg">${it.status.map(x=>`<button type="button" class="${st.s===x?'on'+(F_BAD.test(x)?' bad':''):''}" data-ms="${it.id}|${ri}" data-sv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'<div></div>'}<div class="cols">${it.cols.map((c,ci)=>fCtl(c.t,c.opt,st.c[ci],`data-m="${it.id}|${ri}|${ci}" aria-label="${esc(c.l)}: ${esc(r)}"`,c.l+(c.t==='sel'?' …':''))).join('')}</div></div>`}).join('')}</div>`;
+ case 'matrix':return`<div class="mx">${it.rows.map((r,ri)=>{const st=s.m[it.id][ri];return`<div class="mr"><div class="it">${esc(r)}${it.hint&&it.hint[ri]?`<small>${esc(it.hint[ri])}</small>`:''}</div>${it.status.length?`<div class="fseg">${it.status.map(x=>`<button type="button" class="${st.s===x?'on'+(fBad(it,x)?' bad':''):''}" data-ms="${it.id}|${ri}" data-sv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'<div></div>'}<div class="cols">${it.cols.map((c,ci)=>fCtl(c.t,c.opt,st.c[ci],`data-m="${it.id}|${ri}|${ci}" aria-label="${esc(c.l)}: ${esc(r)}"`,c.l+(c.t==='sel'?' …':''))).join('')}</div></div>`}).join('')}</div>`;
  case 'photos':{const ps=s.p[it.id]||[],head=/Foto|Beleg/.test(sec.title)?'':'<h3>Fotos</h3>';
   return head+`<div class="photos">${ps.map((p,i)=>`<div class="ph"><b>${esc(p.l)}</b>${fFotoBox(it,p,i)}
    ${it.kat?`<select data-pk="${it.id}|${i}" aria-label="Kategorie ${esc(p.l)}"><option value="">– Kategorie wählen –</option>${it.kat.map(k=>`<option${p.kat===k?' selected':''}>${esc(k)}</option>`).join('')}</select>`:''}
@@ -2390,16 +2580,18 @@ function fRender(){const f=FE,sc=FSC;if(!f||!sc||view!=='formular')return;const 
  document.body.classList.toggle('eb',!!sc.eb);
  $('#fmT').textContent=sc.title;
  $('#fmSub').innerHTML=`<span class="tag">${esc(sc.code)}</span> <b>${esc(k?k.knr+' '+kName(k):'Kunde nicht gefunden')}</b> · ${esc(pDe(f.datum))} · ${esc(f.anlass||'')}`;
- $('#fmMain').innerHTML=sc.sections.map(sec=>`<section class="fsec">${sec.title?`<h2>${esc(sec.title)}</h2>`:''}${sec.items.map(it=>fItem(it,sec)).join('')}</section>`).join('');
- fStand();window.scrollTo(0,y)}
+ const auf=$$('#fmMain details').map((x,i)=>x.open?i:-1).filter(i=>i>=0);
+ $('#fmMain').innerHTML=sc.sections.map(sec=>`<section class="fsec">${sec.title?`<h2>${esc(sec.title)}</h2>`:''}${sec.items.map(it=>it.zeig?`<div data-zeig="${it.zeig}">${fItem(it,sec)}</div>`:fItem(it,sec)).join('')}</section>`).join('');
+ auf.forEach(i=>{const x=$$('#fmMain details')[i];if(x)x.open=true});mpStand();fStand();window.scrollTo(0,y)}
 function fStand(){const f=FE;if(!f||view!=='formular')return;const n=ablageMoeglich()?fOffen(f):0,pdf=f.pdf&&f.pdf.zeit;
  $('#fmSt').textContent=(pdf?'PDF vom '+new Date(f.pdf.zeit).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr':'Entwurf · wird automatisch gespeichert')
   +(n?' · '+n+(n>1?' Dateien warten':' Datei wartet')+' auf OneDrive':(pdf&&f.pdf.od?' · in OneDrive abgelegt ✓':''));
  $('#fmRe').hidden=!fZeitTab(FSC)}
-function fSave(){const f=FE;if(!f)return;f.ts=Date.now();put('formulare',f,700);clearTimeout(fT);fT=setTimeout(fStand,800)}
+function fSave(){const f=FE;if(!f)return;f.ts=Date.now();put('formulare',f,700);mpStand();clearTimeout(fT);fT=setTimeout(fStand,800)}
 const fKey=s=>s.split('|').map((v,i)=>i?+v:v);
 $('#fmMain').addEventListener('input',e=>{const el=e.target,d=el.dataset,s=FE;if(!s)return;const val=el.type==='checkbox'?el.checked:el.value;
  if(d.v)s.v[d.v]=val;
+ else if(d.mg){const o=D.inventar.get(val);if(o){mpGeraetVon(o,s.v);for(const i of['geraet','seriennr','kalib'])$('#fv_'+i).value=s.v[i]}else s.v.mg=''}
  else if(d.t){const[i,r,c]=fKey(d.t);if(!s.t[i]||!s.t[i][r])return;s.t[i][r][c]=val;fZeit(i,r,c)}
  else if(d.m){const[i,r,c]=fKey(d.m);s.m[i][r].c[c]=val}
  else if(d.pk){const[i,n]=fKey(d.pk);s.p[i][n].kat=val}
@@ -2409,10 +2601,15 @@ $('#fmMain').addEventListener('input',e=>{const el=e.target,d=el.dataset,s=FE;if
 $('#fmMain').addEventListener('focusin',e=>{const el=e.target,s=FE;if(!s||!el.dataset.od||el.value)return;   // „Ort, Datum“ beim Antippen vorschlagen
  const o=fByL(FSC,'Ort');el.value=(o&&s.v[o.id]?s.v[o.id]+', ':'')+pDe(today());s.v[el.dataset.v]=el.value;fSave()});
 $('#fmMain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!FE)return;const d=b.dataset,s=FE;
- if(d.tadd){const it=fFind(FSC,d.tadd);s.t[d.tadd].push(fRow(it));fRender();fSave()}
- else if(d.tdel){const[i,r]=fKey(d.tdel);const it=fFind(FSC,i);if(s.t[i].length>1)s.t[i].splice(r,1);else s.t[i][0]=fRow(it);fSummen();fRender();fSave()}
+ if(d.seg){s.v[d.seg]=s.v[d.seg]===d.sv?'':d.sv;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.sv===s.v[d.seg]));fSave()}
+ else if(d.anl){mpAnl=!mpAnl;fRender()}
+ else if(d.tadd){const it=fFind(FSC,d.tadd),l=s.t[d.tadd],alt=l[l.length-1],neu=fRow(it);
+  if(it.kopie&&alt)it.cols.forEach((c,i)=>{if(it.kopie.includes(c.k))neu[i]=alt[i]});l.push(neu);fRender();fSave();
+  if(it.karten){const el=$('#ft_'+it.id+'_'+(l.length-1)+'_0');if(el)el.closest('.mka').scrollIntoView({block:'center'})}}
+ else if(d.tdel){const[i,r]=fKey(d.tdel);const it=fFind(FSC,i),row=s.t[i][r],weg=()=>{const n=s.t[i].indexOf(row);if(n<0||FE!==s)return;if(s.t[i].length>1)s.t[i].splice(n,1);else s.t[i][0]=fRow(it);fSummen();fRender();fSave()};
+  if(it.karten&&row.some(x=>x))ask('Eintrag löschen',it.pre+'-'+pad(r+1,2)+' mit allen Angaben löschen?',[['Abbrechen'],['Löschen',weg,1]]);else weg()}
  else if(d.ms){const[i,r]=fKey(d.ms);const st=s.m[i][r];st.s=st.s===d.sv?'':d.sv;
-  b.parentNode.querySelectorAll('button').forEach(x=>x.className=st.s===x.dataset.sv?'on'+(F_BAD.test(st.s)?' bad':''):'');fSave()}
+  b.parentNode.querySelectorAll('button').forEach(x=>x.className=st.s===x.dataset.sv?'on'+(fBad(fFind(FSC,i),st.s)?' bad':''):'');fSave()}
  else if(d.pick||d.cam){fPick=fKey(d.pick||d.cam);const inp=$(d.cam?'#fmCam':'#fmPick');inp.value='';inp.click()}
  else if(d.pdel){const[i,n]=fKey(d.pdel);fFotoWeg(s,s.p[i][n]);fRender();fSave()}
  else if(d.padd){const ps=s.p[d.padd],pre=/^Beleg/.test((ps[0]&&ps[0].l)||'')?'Beleg':'Foto';ps.push({l:pre+' '+(ps.length+1),kat:'',txt:''});fRender();fSave()}
@@ -2458,7 +2655,8 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(!sigOv.classList.contains('o
 addEventListener('orientationchange',()=>setTimeout(()=>{if(sigOv.classList.contains('on')){sigOv.style.height=innerHeight+'px';sigLW=0;sigSize()}},350));
 sigOv.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
 sigOv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-function sigOpen(id,titel,cb){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+function sigOpen(id,titel,cb){if(mpAnl){mpAnl=false;fRender()}   // Messanleitung ist nicht für den Kunden
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  sigY=scrollY;document.body.style.top=-sigY+'px';document.body.classList.add('lock');sigOv.style.height=innerHeight+'px';sigLW=0;
  let g=null;if(!cb)fWalk(FSC,it=>{if(it.t==='sigs')it.s.forEach(x=>{if(x.id===id)g=x})});
  sigId=id;sigCb=cb||null;sigSt=[];sigCur=null;$('#sigTitle').textContent=titel||(g?g.l:'Unterschrift');sigOv.classList.add('on');requestAnimationFrame(sigSize)}
@@ -2472,7 +2670,9 @@ $('#sigOk').onclick=()=>{if(!sigSt.length||!(sigCb||(FE&&sigId)))return;
  const pad=lw*3;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W,x1+pad);y1=Math.min(H,y1+pad);
  const tw=Math.max(1,Math.round(x1-x0)),th=Math.max(1,Math.round(y1-y0)),sc=Math.min(1,600/tw);   // klein halten: steckt im Datensatz
  const o=document.createElement('canvas');o.width=Math.max(1,Math.round(tw*sc));o.height=Math.max(1,Math.round(th*sc));o.getContext('2d').drawImage(c,x0,y0,tw,th,0,0,o.width,o.height);
- const u=o.toDataURL('image/png');if(sigCb){const f=sigCb;sigClose();f(u);return}FE.g[sigId]=u;sigClose();fRender();fSave()};
+ const u=o.toDataURL('image/png');if(sigCb){const f=sigCb;sigClose();f(u);return}FE.g[sigId]=u;
+ if(FSC.mess)fWalk(FSC,it=>{if(it.t==='sigs')it.s.forEach(x=>{if(x.id===sigId&&!FE.v[x.od])FE.v[x.od]=pDe(today())})});
+ sigClose();fRender();fSave()};
 
 /* ---- Stundennachweis: Stunden ausrechnen, Summen bilden, in eine Rechnung übernehmen ---- */
 const fStd=a=>/^(std|stunde|h\b)/i.test(String((a&&a.einheit)||'').trim());   // Artikel wird nach Stunden abgerechnet
@@ -2574,7 +2774,7 @@ class FPDF{
   push(`xref\n0 ${n}\n0000000000 65535 f \n`);for(let i=1;i<n;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   push(`trailer\n<< /Size ${n} /Root 1 0 R /Info << /Title (${pWin(title)}) /Author (${pWin(author)}) >> >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'})}}
-async function fPdfBauen(f,sc,bild){
+async function fPdfBauen(f,sc,bild){if(sc.mess)({f,sc}=mpDruck(f,sc));
  const P=new FPDF(sc.landscape),M=40,CW=P.W-80,BOT=P.H-50;
  const ACC=sc.eb?'#58A52B':'#006DB8',ACCBG=sc.eb?'#E7F2DB':'#E3EEF8',DARK='#0D3C5F',GREY='#5B6B7B',FIELD='#EEF3F9',LINE='#C9D6E3';
  const shown=(t,v)=>t==='date'?pDe(v):(t==='chk'?(v?'X':''):String(v??''));
@@ -2606,19 +2806,22 @@ async function fPdfBauen(f,sc,bild){
       ls[k].forEach((l,j)=>P.text(l,x+13,y+8.5+j*9.5,7.8))});y+=h}
     y+=4}
    else if(it.t==='label')sub(it.s);
+   else if(it.t==='absatz'){const ls=pWrap(it.s,8,CW,it.b);need(ls.length*10+6);ls.forEach((l,j)=>P.text(l,M,y+7+j*10,8,{c:it.b?DARK:GREY,bold:it.b}));y+=ls.length*10+6}
+   else if(it.t==='kasten'){const tl=pWrap(it.titel,9.5,CW-16,1),ls=it.s?pWrap(it.s,8.2,CW-16):[],h=tl.length*12+ls.length*10.5+10;need(h+6);P.rect(M,y,CW,h,it.rot?'#FBE9E7':FIELD);P.rect(M,y,3,h,it.rot?'#B3261E':ACC);
+    tl.forEach((l,j)=>P.text(l,M+10,y+14+j*12,9.5,{bold:1,c:it.rot?'#B3261E':DARK}));ls.forEach((l,j)=>P.text(l,M+10,y+14+tl.length*12+j*10.5-1,8.2,{c:it.rot?'#B3261E':DARK}));y+=h+6}
    else if(it.t==='note'){const ls=pWrap(it.s,7.5,CW);need(ls.length*9+6);ls.forEach((l,j)=>P.text(l,M,y+7+j*9,7.5,{c:GREY}));y+=ls.length*9+6}
    else if(it.t==='table'){
     const rows=(f.t[it.id]||[]).filter(r=>r.some(c=>c!==''&&c!==false));
-    const nw=18,ws=it.cols.map(c=>c.t==='chk'?Math.max(40,c.w):c.w),sw=ws.reduce((a,b)=>a+b,0),cws=ws.map(w=>(CW-nw)*w/sw);
+    const nw=it.ohneNr?0:18,ws=it.cols.map(c=>c.t==='chk'?Math.max(40,c.w):c.w),sw=ws.reduce((a,b)=>a+b,0),cws=ws.map(w=>(CW-nw)*w/sw);
     const hsz=it.cols.map((c,i)=>{let z=6.8;const lw=Math.max(...c.l.split(/\s+/).map(w=>pTw(w,1,1)));while(z>5.2&&lw*z>cws[i]-4)z-=0.2;return z});
-    const hdr=()=>{const ls=it.cols.map((c,i)=>pWrap(c.l,hsz[i],cws[i]-4,1)),h=Math.max(...ls.map(l=>l.length))*8+6;need(h+16);P.rect(M,y,CW,h,ACCBG);P.text('Nr.',M+2,y+9,6.8,{bold:1,c:DARK});
+    const hdr=()=>{const ls=it.cols.map((c,i)=>pWrap(c.l,hsz[i],cws[i]-4,1)),h=Math.max(...ls.map(l=>l.length))*8+6;need(h+16);P.rect(M,y,CW,h,ACCBG);if(nw)P.text('Nr.',M+2,y+9,6.8,{bold:1,c:DARK});
      let x=M+nw;ls.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,x+2,y+9+j*8,hsz[i],{bold:1,c:DARK}));x+=cws[i]});y+=h};
     hdr();
     if(!rows.length){P.text('Keine Einträge.',M+nw+2,y+10,7.5,{c:GREY});y+=16}
     rows.forEach((r,ri)=>{const ls=it.cols.map((c,i)=>c.t==='chk'?[r[i]?'X':'']:pWrap(shown(c.t,r[i]),7.5,cws[i]-4)),h=Math.max(...ls.map(l=>l.length))*9+5;
-     if(need(h))hdr();if(ri%2)P.rect(M,y,CW,h,'#F6F8FB');P.line(M,y+h,M+CW,y+h,LINE,0.4);P.text(String(ri+1),M+2,y+8.5,7.5,{c:GREY});
-     let x=M+nw;ls.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,it.cols[i].t==='chk'?x+cws[i]/2:x+2,y+8.5+j*9,7.5,it.cols[i].t==='chk'?{align:'center',bold:1}:{}));x+=cws[i]});y+=h});
-    y+=8}
+     if(need(h))hdr();if(ri%2)P.rect(M,y,CW,h,'#F6F8FB');P.line(M,y+h,M+CW,y+h,LINE,0.4);if(nw)P.text(String(ri+1),M+2,y+8.5,7.5,{c:GREY});
+     let x=M+nw;ls.forEach((l,i)=>{l.forEach((t,j)=>P.text(t,it.cols[i].t==='chk'?x+cws[i]/2:x+2,y+8.5+j*9,7.5,it.cols[i].t==='chk'?{align:'center',bold:1}:it.cols[i].bew?{bold:1,c:r[i]==='Mangel'?'#B3261E':/^(grenzw\.|prüfen|offen)$/.test(r[i])?'#7A5600':DARK}:{}));x+=cws[i]});y+=h});
+    y+=it.ohneNr?3:8}
    else if(it.t==='matrix'){
     const sw=30,stw=it.status.length*sw,wt=it.cols.map(c=>c.t==='sel'?1.1:2),wsum=wt.reduce((a,b)=>a+b,0);
     const iw=it.cols.length?(CW-stw)*(it.status.length?0.42:0.3):CW-stw,rest=CW-stw-iw,cws=wt.map(w=>rest*w/wsum);
@@ -2644,7 +2847,7 @@ async function fPdfBauen(f,sc,bild){
      y+=ch}
     y+=4}
    else if(it.t==='sigs'){
-    y+=6;need(130);const g=14,sw=(CW-g)/2;
+    y+=6;need(sc.mess?118:130);const g=14,sw=(CW-g)/2;
     for(const [k,sg] of it.s.entries()){const x=M+(k%2)*(sw+g);P.text(sg.l,x,y+9,9,{bold:1,c:DARK});P.rect(x,y+14,sw,70,null,'#8A9BAD',0.8);
      if(sigOk(f.g[sg.id])){const im=await pJpeg(f.g[sg.id]),s2=Math.min((sw-6)/im.w,66/im.h);P.image(P.addImg(im.d,im.w,im.h),x+3,y+16,im.w*s2,im.h*s2)}
      P.line(x+8,y+70,x+sw-8,y+70,'#B8C4D0');P.text('x',x+9,y+79,7,{c:'#B8C4D0'});
@@ -2652,12 +2855,15 @@ async function fPdfBauen(f,sc,bild){
      P.text('Ort, Datum',x+w1+8,yy+6,6.8,{c:GREY});P.rect(x+w1+8,yy+9,sw-w1-8,17,FIELD);P.text(pFit(v(sg.od),9,sw-w1-16),x+w1+12,yy+21,9)}
     y+=124}}
   y+=4}
- const N=P.pages.length,foot=(CFG.firma||'')+'  ·  '+(sc.eb?'Energieberatung':'Elektrohandwerk');
- P.pages.forEach((pg,i)=>{P.cur=pg;P.line(M,P.H-36,M+CW,P.H-36,LINE);P.text(foot,M,P.H-24,7.5,{c:GREY});
-  P.text(sc.code,P.W/2,P.H-24,7.5,{align:'center',c:GREY});P.text('Seite '+(i+1)+' von '+N,M+CW,P.H-24,7.5,{align:'right',c:GREY})});
+ const N=P.pages.length,foot=sc.fuss||(CFG.firma||'')+'  ·  '+(sc.eb?'Energieberatung':'Elektrohandwerk');
+ P.pages.forEach((pg,i)=>{P.cur=pg;P.line(M,P.H-36,M+CW,P.H-36,LINE);if(sc.fuss)P.text(pFit(foot,7,CW-60),M,P.H-24,7,{c:GREY});else{P.text(foot,M,P.H-24,7.5,{c:GREY});P.text(sc.code,P.W/2,P.H-24,7.5,{align:'center',c:GREY})}
+  P.text('Seite '+(i+1)+' von '+N,M+CW,P.H-24,7.5,{align:'right',c:GREY})});
  return P.build(sc.code+' '+sc.title,CFG.firma||'')}
-const fPdfName=(f,sc)=>{const k=D.kunden.get(f.kundeId);return dName(f.datum+'_'+(k&&k.knr||'Kunde')+'_'+sc.file+'_V'+pad((f.pdf&&f.pdf.v)||1,2))+'.pdf'};
-$('#fmPdf').onclick=async()=>{const f=FE,sc=FSC,b=$('#fmPdf');if(!f||b.disabled)return;b.disabled=true;b.textContent='Erstelle PDF …';
+const fPdfName=(f,sc)=>{const k=D.kunden.get(f.kundeId);if(sc.mess&&f.nr)return dName(f.nr+'_'+(f.v.datum||f.datum)+'_'+(k&&k.knr||'Kunde')+'_'+sc.file+'_V'+pad((f.pdf&&f.pdf.v)||1,2))+'.pdf';
+ return dName(f.datum+'_'+(k&&k.knr||'Kunde')+'_'+sc.file+'_V'+pad((f.pdf&&f.pdf.v)||1,2))+'.pdf'};
+$('#fmPdf').onclick=()=>{const f=FE;if(!f)return;const o=FSC.mess?mpOffen(f):[];if(!o.length)return fPdfMachen();
+ ask('Protokoll noch unvollständig','Das PDF wird deutlich als UNVOLLSTÄNDIG gekennzeichnet. Noch offen:',[['Zurück'],['Trotzdem erstellen',()=>{if(FE===f)fPdfMachen()},1]],'<ul style="margin:8px 0 0;padding-left:20px">'+o.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')};
+async function fPdfMachen(){const f=FE,sc=FSC,b=$('#fmPdf');if(!f||b.disabled)return;b.disabled=true;b.textContent='Erstelle PDF …';
  try{const alt=f.pdf||null;
   if(alt&&alt.f&&alt.ts===f.ts){let bl=null;try{bl=await FS.get(alt.f)}catch(e){}if(bl)return fPdfFertig(f,sc,bl)}   // nichts geändert: vorhandenes PDF
   const bild={},fehlt=[];
@@ -2666,6 +2872,7 @@ $('#fmPdf').onclick=async()=>{const f=FE,sc=FSC,b=$('#fmPdf');if(!f||b.disabled)
    if(!bl){fehlt.push(p.l);continue}
    const u=URL.createObjectURL(bl);try{bild[p.f]=await pJpeg(u,1400)}finally{URL.revokeObjectURL(u)}}
   if(fehlt.length)return ask('Fotos fehlen auf diesem Gerät',fehlt.join(', ')+(fehlt.length>1?' sind':' ist')+' noch nicht hier. Sie liegen auf dem Gerät, mit dem sie aufgenommen wurden, oder es fehlt gerade die Internetverbindung. Bitte später erneut versuchen.',[['OK',null,1]]);
+  if(sc.mess&&!f.nr){const n=await takeNr('PR',f.v.datum||f.datum);if(!f.nr){f.nr=n.nr;if(n.vorl)f.nrV=f.id;await put('formulare',f,0);if(FE===f)mpStand()}}
   const blob=await fPdfBauen(f,sc,bild),id=uid()+'.pdf';await FS.put(id,blob);
   if(alt&&alt.f&&alt.f!==id)FS.del(alt.f).catch(()=>{});
   // Schon in OneDrive abgelegt: das neue PDF wird die nächste Fassung (…_V02.pdf), das bisherige bleibt dort. Sonst ersetzt es den Entwurf.
@@ -2673,7 +2880,7 @@ $('#fmPdf').onclick=async()=>{const f=FE,sc=FSC,b=$('#fmPdf');if(!f||b.disabled)
   f.ts=Date.now();f.pdf={f:id,zeit:Date.now(),ts:f.ts,v};clearTimeout(fT);await put('formulare',f,0);
   fPdfFertig(f,sc,blob)}
  catch(e){console.error(e);toast('PDF konnte nicht erstellt werden: '+((e&&e.message)||e))}
- finally{b.disabled=false;b.textContent='PDF erstellen'}};
+ finally{b.disabled=false;b.textContent='PDF erstellen'}}
 function fPdfFertig(f,sc,blob){const name=fPdfName(f,sc),url=URL.createObjectURL(blob);
  const wo=!ablageMoeglich()?'Bitte herunterladen und selbst ablegen.':cloudTransport()&&navigator.onLine!==false&&!(syncInfo&&syncInfo.state==='offline')?'Es wird jetzt im Kundenordner in OneDrive abgelegt.':'Es kommt in den Kundenordner in OneDrive, sobald wieder Internet da ist.';
  let share=false;try{share=!DS&&!!(navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/pdf'})]}))}catch(e){}
@@ -2789,7 +2996,7 @@ async function dateienRun(){
   for(const f0 of[...D.formulare.values()].sort((a,b)=>(b.ts||0)-(a.ts||0))){
    if(datNachtrag(f0)){await put('formulare',f0,0);ch=true}
    if(!fOffen(f0))continue;
-   const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV)continue;   // erst mit endgültiger Kundennummer
+   const k=D.kunden.get(f0.kundeId);if(!k||!k.knr||k.nrV||f0.nrV)continue;   // erst mit endgültiger Kunden- und Protokollnummer
    try{if(await datForm(f0.id,k))ch=true}
    catch(e){if(e&&(e.net||e.status===401||e.status===403))throw e;fehler=String((e&&(e.error||e.message))||e);console.warn('Ablage in OneDrive',e)}}
   if(ablageMoeglich()){const kz=await kundenRun();if(kz.ch)ch=true;if(kz.fehler)fehler=fehler||kz.fehler}
